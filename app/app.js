@@ -4,170 +4,187 @@
 const DB = window.DB;
 const LANGS = Object.keys(DB.langs);
 
-// ---------------------------------------------------------------- UI strings
-const UI = {
-  it: {
-    app: 'MHTri Database', monsters: 'Mostri', weapons: 'Armi', armor: 'Armature', items: 'Oggetti', decos: 'Gioielli', skills: 'Abilità',
-    settings: 'Impostazioni', about: 'Informazioni', other: 'Altro', search: 'Cerca', noResults: 'Nessun risultato',
-    summary: 'Riepilogo', damage: 'Danni', lr: 'Basso rango', hr: 'Alto rango', status: 'Stati', traps: 'Trappole', breaks: 'Parti rompibili',
-    hp: 'HP', hpBase: 'HP base', hpVillage: 'Villaggio', hpCity: 'Città', part: 'Parte', cut: 'Taglio', impact: 'Impatto', shot: 'Proiettili', ko: 'KO',
-    stun: 'Stordimento', exhaust: 'Sfinimento', immune: 'Immune', initial: 'Soglia', increase: 'Aumento', max: 'Massimo', duration: 'Durata', decay: 'Calo',
-    pit: 'Trappola a fossa', shock: 'Trappola shock', normal: 'Normale', enraged: 'Furia', tired: 'Sfinito', attempt: 'Cattura',
-    brk: 'si rompe', sev: 'si taglia', noData: 'Nessun dato', poisonDmg: 'danni totali',
-    materials: 'Materiali', chance: 'Prob. stimata', chanceNote: 'Probabilità stimata di ottenere il materiale in una caccia (intaglio, cattura, rotture e ricompense), dai dati del disco.',
-    attack: 'Attacco', affinity: 'Affinità', element: 'Elemento', sharpness: 'Affilatura', sharpUp: 'con Affilatura +1', slots: 'Spazi', rarity: 'Rarità', phial: 'Fiala',
-    defense: 'Difesa', gender: 'Sesso', male: 'Maschio', female: 'Femmina', both: 'Entrambi', class: 'Classe', blade: 'Spadaccino', gun: 'Artigliere', bothCls: 'Entrambe',
-    create: 'Creazione', upgrade: 'Potenziamento', upgradesFrom: 'Deriva da', upgradesTo: 'Si potenzia in', capacity: 'Capacità', levels: 'Livelli',
-    level: 'Livello', usedIn: 'Usato per', source: 'Si ottiene da', activations: 'Attivazioni', armorPieces: 'Pezzi d\'armatura', points: 'Punti',
-    hidden: 'nascosto (serve Risveglio)', none: 'Nessuno', language: 'Lingua', all: 'Tutti', set: 'Set', pieces: 'pezzi',
-    g_m: 'Materiali di mostri', g_gen: 'Minerali e raccolta', g_oth: 'Altri oggetti', g_coin: 'Monete e ticket', elders: 'Draghi anziani',
-    ph: ['', 'Potere', 'Elemento', 'Paralisi', 'Drago'], st: ['', 'Veleno', 'Paralisi', 'Sonno'],
-    sh: ['Rosso', 'Arancione', 'Giallo', 'Verde', 'Blu', 'Bianco'], sec: 's', every: 'ogni',
-    aboutText: 'Database non ufficiale e offline di Monster Hunter Tri (Wii, versione europea RMHP08). Tutti i valori vengono dai file del disco PAL, letti con l\'aiuto della decompilazione della comunità.',
-    styleText: 'Aspetto e organizzazione delle schermate ripresi dalle app di Gathering Hall Studios (MHGU Database, MHWorld Database), progetti open source con licenza MIT.',
-    legal: 'Progetto amatoriale, non affiliato a Capcom. Monster Hunter, i nomi, le icone e le immagini dei mostri sono © CAPCOM.',
-    dataVer: 'Dati generati il',
-    recoil: 'Rinculo', deviation: 'Deviazione', devDir: ['', 'Sinistra', 'Destra', 'Entrambe'], devLv: ['lieve', 'forte'],
-    asb: 'Costruttore set', newSet: 'Nuovo set', asbEmpty: 'Nessun set. Tocca + per crearne uno.', equipment: 'Equipaggiamento', weapon: 'Arma', talisman: 'Talismano', addDeco: 'Aggiungi gioiello', freeSlots: 'Spazi liberi', choose: 'Tocca per scegliere', torsoNote: 'Ogni pezzo con Busto su ripete i punti del pettorale e dei suoi gioielli.',
-    combos: 'Combinazioni', comboNote: 'Probabilità di riuscita senza abilità né libri delle combinazioni; quantità ottenuta per combinazione.',
-    locations: 'Luoghi', points: 'punti', point: 'Punto', table: 'Tabella', gathering: 'Raccolta', gatherNote: "Punti di raccolta della mappa con le probabilità di ogni oggetto. Il disco ha due tabelle per mappa; in quale area si trovi ogni punto e quale tabella usi ciascuna quest non è ancora stato decodificato.",
-    large: 'Grandi', small: 'Piccoli', wishlists: 'Liste desideri', wishlist: 'Lista', newWishlist: 'Nuova lista', addToWishlist: 'Aggiungi alla lista', addedTo: 'Aggiunto a', cancel: 'Annulla', del: 'Elimina', wlItems: 'Contenuto', wishEmpty: 'Nessuna lista. Tocca + per crearne una.', wishHint: 'Aggiungi armi, armature e gioielli con il segnalibro in alto nella loro scheda.', ownedNote: 'Tocca + e − per segnare quanti materiali hai già.',
-    weight: 'Peso', reload: 'Ricarica', range: 'Gittata',
-    quests: 'Quest', village: 'Villaggio', city: 'Città', arena: 'Arena', goal: 'Obiettivo', subquest: 'Sottoquest', fee: 'Costo', rewardZ: 'Premio', time: 'Tempo', minutes: 'min', location: 'Luogo', client: 'Cliente', hrp: 'Punti GR', faint: 'Penalità svenimento', failCond: 'Fallimento', mainRewards: 'Ricompense principali', subRewards: 'Ricompense sottoquest', questOf: 'Quest',
-    carveBody: 'Intaglio corpo', carveTail: 'Intaglio coda', carveOther: 'Altro intaglio', carves: 'intagli', carve1: 'intaglio', shiny: 'Oggetto luccicante', capture: 'Cattura', breakOf: 'Rottura:', questReward: 'Ricompense quest', carry: 'Max', buy: 'Acquisto', sell: 'Vendita', g_ammo: 'Munizioni',
-  },
-  en: {
-    app: 'MHTri Database', monsters: 'Monsters', weapons: 'Weapons', armor: 'Armor', items: 'Items', decos: 'Decorations', skills: 'Skills',
-    settings: 'Settings', about: 'About', other: 'Other', search: 'Search', noResults: 'No results',
-    summary: 'Summary', damage: 'Damage', lr: 'Low Rank', hr: 'High Rank', status: 'Status', traps: 'Traps', breaks: 'Breakable parts',
-    hp: 'HP', hpBase: 'Base HP', hpVillage: 'Village', hpCity: 'City', part: 'Part', cut: 'Cut', impact: 'Impact', shot: 'Shot', ko: 'KO',
-    stun: 'Stun', exhaust: 'Exhaust', immune: 'Immune', initial: 'Initial', increase: 'Increase', max: 'Max', duration: 'Duration', decay: 'Decay',
-    pit: 'Pitfall Trap', shock: 'Shock Trap', normal: 'Normal', enraged: 'Enraged', tired: 'Exhausted', attempt: 'Capture',
-    brk: 'breakable', sev: 'severable', noData: 'No data', poisonDmg: 'total damage',
-    materials: 'Materials', chance: 'Est. chance', chanceNote: 'Estimated chance to get the material from one hunt (carves, capture, breaks and rewards), from the disc data.',
-    attack: 'Attack', affinity: 'Affinity', element: 'Element', sharpness: 'Sharpness', sharpUp: 'with Sharpness +1', slots: 'Slots', rarity: 'Rarity', phial: 'Phial',
-    defense: 'Defense', gender: 'Gender', male: 'Male', female: 'Female', both: 'Both', class: 'Class', blade: 'Blademaster', gun: 'Gunner', bothCls: 'Both',
-    create: 'Create', upgrade: 'Upgrade', upgradesFrom: 'Upgrades from', upgradesTo: 'Upgrades into', capacity: 'Capacity', levels: 'Levels',
-    level: 'Level', usedIn: 'Used in', source: 'Obtained from', activations: 'Activations', armorPieces: 'Armor pieces', points: 'Points',
-    hidden: 'hidden (needs Awaken)', none: 'None', language: 'Language', all: 'All', set: 'Set', pieces: 'pieces',
-    g_m: 'Monster materials', g_gen: 'Ores and gathering', g_oth: 'Other items', g_coin: 'Coins and tickets', elders: 'Elder Dragons',
-    ph: ['', 'Power', 'Element', 'Paralysis', 'Dragon'], st: ['', 'Poison', 'Paralysis', 'Sleep'],
-    sh: ['Red', 'Orange', 'Yellow', 'Green', 'Blue', 'White'], sec: 's', every: 'every',
-    aboutText: 'Unofficial offline database for Monster Hunter Tri (Wii, European release RMHP08). Every value comes from the PAL disc files, read with help from the community decompilation.',
-    styleText: 'Look and screen layout follow the Gathering Hall Studios apps (MHGU Database, MHWorld Database), open source projects under the MIT license.',
-    legal: 'Fan project, not affiliated with Capcom. Monster Hunter and the monster names, icons and images are © CAPCOM.',
-    dataVer: 'Data built on',
-    recoil: 'Recoil', deviation: 'Deviation', devDir: ['', 'Left', 'Right', 'Both'], devLv: ['slight', 'strong'],
-    asb: 'Armor Set Builder', newSet: 'New set', asbEmpty: 'No sets yet. Tap + to create one.', equipment: 'Equipment', weapon: 'Weapon', talisman: 'Talisman', addDeco: 'Add decoration', freeSlots: 'Free slots', choose: 'Tap to choose', torsoNote: 'Each Torso Up piece repeats the points of the chest and its decorations.',
-    combos: 'Combining', comboNote: 'Success rate without skills or Combo Books; quantity made per combination.',
-    locations: 'Locations', points: 'points', point: 'Point', table: 'Table', gathering: 'Gathering', gatherNote: "Gathering points of the map with the chance of each item. The disc has two tables per map; which area each point is in, and which table each quest uses, is not decoded yet.",
-    large: 'Large', small: 'Small', wishlists: 'Wishlists', wishlist: 'Wishlist', newWishlist: 'New wishlist', addToWishlist: 'Add to wishlist', addedTo: 'Added to', cancel: 'Cancel', del: 'Delete', wlItems: 'Items', wishEmpty: 'No wishlists yet. Tap + to create one.', wishHint: 'Add weapons, armor and decorations with the bookmark button on their page.', ownedNote: 'Tap + and − to track how many materials you already have.',
-    weight: 'Weight', reload: 'Reload', range: 'Range',
-    quests: 'Quests', village: 'Village', city: 'City', arena: 'Arena', goal: 'Goal', subquest: 'Subquest', fee: 'Fee', rewardZ: 'Reward', time: 'Time', minutes: 'min', location: 'Location', client: 'Client', hrp: 'HRP', faint: 'Faint penalty', failCond: 'Failure', mainRewards: 'Main rewards', subRewards: 'Subquest rewards', questOf: 'Quest',
-    carveBody: 'Body carve', carveTail: 'Tail carve', carveOther: 'Other carve', carves: 'carves', carve1: 'carve', shiny: 'Shiny drop', capture: 'Capture', breakOf: 'Break:', questReward: 'Quest rewards', carry: 'Carry', buy: 'Buy', sell: 'Sell', g_ammo: 'Ammo',
-  },
-  fr: {
-    app: 'MHTri Database', monsters: 'Monstres', weapons: 'Armes', armor: 'Armures', items: 'Objets', decos: 'Joyaux', skills: 'Talents',
-    settings: 'Paramètres', about: 'À propos', other: 'Autre', search: 'Rechercher', noResults: 'Aucun résultat',
-    summary: 'Résumé', damage: 'Dégâts', lr: 'Rang inférieur', hr: 'Rang supérieur', status: 'États', traps: 'Pièges', breaks: 'Parties destructibles',
-    hp: 'PV', hpBase: 'PV de base', hpVillage: 'Village', hpCity: 'Ville', part: 'Partie', cut: 'Tranchant', impact: 'Contondant', shot: 'Munitions', ko: 'KO',
-    stun: 'Étourdissement', exhaust: 'Épuisement', immune: 'Immunisé', initial: 'Seuil', increase: 'Hausse', max: 'Max', duration: 'Durée', decay: 'Baisse',
-    pit: 'Piège-trappe', shock: 'Piège électrique', normal: 'Normal', enraged: 'Enragé', tired: 'Épuisé', attempt: 'Capture',
-    brk: 'destructible', sev: 'tranchable', noData: 'Aucune donnée', poisonDmg: 'dégâts totaux',
-    materials: 'Matériaux', chance: 'Prob. estimée', chanceNote: 'Probabilité estimée d\'obtenir le matériau en une chasse (découpes, capture, destructions et récompenses), d\'après les données du disque.',
-    attack: 'Attaque', affinity: 'Affinité', element: 'Élément', sharpness: 'Tranchant', sharpUp: 'avec Tranchant +1', slots: 'Fentes', rarity: 'Rareté', phial: 'Fiole',
-    defense: 'Défense', gender: 'Sexe', male: 'Homme', female: 'Femme', both: 'Les deux', class: 'Classe', blade: 'Épéiste', gun: 'Artilleur', bothCls: 'Les deux',
-    create: 'Fabrication', upgrade: 'Amélioration', upgradesFrom: 'Amélioré depuis', upgradesTo: 'S\'améliore en', capacity: 'Capacité', levels: 'Niveaux',
-    level: 'Niveau', usedIn: 'Utilisé pour', source: 'Obtenu sur', activations: 'Activations', armorPieces: 'Pièces d\'armure', points: 'Points',
-    hidden: 'caché (Éveil requis)', none: 'Aucun', language: 'Langue', all: 'Tous', set: 'Ensemble', pieces: 'pièces',
-    g_m: 'Matériaux de monstres', g_gen: 'Minerais et cueillette', g_oth: 'Autres objets', g_coin: 'Pièces et tickets', elders: 'Dragons anciens',
-    ph: ['', 'Puissance', 'Élément', 'Paralysie', 'Dragon'], st: ['', 'Poison', 'Paralysie', 'Sommeil'],
-    sh: ['Rouge', 'Orange', 'Jaune', 'Vert', 'Bleu', 'Blanc'], sec: 's', every: 'toutes les',
-    aboutText: 'Base de données non officielle et hors ligne de Monster Hunter Tri (Wii, version européenne RMHP08). Toutes les valeurs viennent des fichiers du disque PAL.',
-    styleText: 'Apparence et organisation des écrans reprises des applications Gathering Hall Studios (MHGU Database, MHWorld Database), projets libres sous licence MIT.',
-    legal: 'Projet de fan, non affilié à Capcom. Monster Hunter et les noms, icônes et images des monstres sont © CAPCOM.',
-    dataVer: 'Données générées le',
-    recoil: 'Recul', deviation: 'Déviation', devDir: ['', 'Gauche', 'Droite', 'Les deux'], devLv: ['légère', 'forte'],
-    asb: 'Créateur d\'ensemble', newSet: 'Nouvel ensemble', asbEmpty: 'Aucun ensemble. Touchez + pour en créer un.', equipment: 'Équipement', weapon: 'Arme', talisman: 'Talisman', addDeco: 'Ajouter un joyau', freeSlots: 'Fentes libres', choose: 'Touchez pour choisir', torsoNote: 'Chaque pièce avec Torse+ répète les points du buste et de ses joyaux.',
-    combos: 'Combinaisons', comboNote: 'Taux de réussite sans talents ni livres de combinaison ; quantité obtenue par combinaison.',
-    locations: 'Lieux', points: 'points', point: 'Point', table: 'Table', gathering: 'Récolte', gatherNote: "Points de récolte de la carte avec la probabilité de chaque objet. Le disque a deux tables par carte ; la zone de chaque point et la table utilisée par chaque quête ne sont pas encore décodées.",
-    large: 'Grands', small: 'Petits', wishlists: 'Listes de souhaits', wishlist: 'Liste', newWishlist: 'Nouvelle liste', addToWishlist: 'Ajouter à la liste', addedTo: 'Ajouté à', cancel: 'Annuler', del: 'Supprimer', wlItems: 'Contenu', wishEmpty: 'Aucune liste. Touchez + pour en créer une.', wishHint: 'Ajoutez armes, armures et joyaux avec le signet en haut de leur page.', ownedNote: 'Touchez + et − pour noter les matériaux que vous avez déjà.',
-    weight: 'Poids', reload: 'Rechargement', range: 'Portée',
-    quests: 'Quêtes', village: 'Village', city: 'Ville', arena: 'Arène', goal: 'Objectif', subquest: 'Sous-quête', fee: 'Coût', rewardZ: 'Prime', time: 'Temps', minutes: 'min', location: 'Lieu', client: 'Client', hrp: 'Points RC', faint: 'Pénalité KO', failCond: 'Échec', mainRewards: 'Récompenses principales', subRewards: 'Récompenses de sous-quête', questOf: 'Quête',
-    carveBody: 'Découpe corps', carveTail: 'Découpe queue', carveOther: 'Autre découpe', carves: 'découpes', carve1: 'découpe', shiny: 'Objet brillant', capture: 'Capture', breakOf: 'Destruction :', questReward: 'Récompenses de quête', carry: 'Max', buy: 'Achat', sell: 'Vente', g_ammo: 'Munitions',
-  },
-  es: {
-    app: 'MHTri Database', monsters: 'Monstruos', weapons: 'Armas', armor: 'Armaduras', items: 'Objetos', decos: 'Joyas', skills: 'Habilidades',
-    settings: 'Ajustes', about: 'Acerca de', other: 'Otros', search: 'Buscar', noResults: 'Sin resultados',
-    summary: 'Resumen', damage: 'Daño', lr: 'Rango bajo', hr: 'Rango alto', status: 'Estados', traps: 'Trampas', breaks: 'Partes rompibles',
-    hp: 'PS', hpBase: 'PS base', hpVillage: 'Aldea', hpCity: 'Ciudad', part: 'Parte', cut: 'Corte', impact: 'Impacto', shot: 'Munición', ko: 'KO',
-    stun: 'Aturdimiento', exhaust: 'Agotamiento', immune: 'Inmune', initial: 'Umbral', increase: 'Aumento', max: 'Máx.', duration: 'Duración', decay: 'Bajada',
-    pit: 'Trampa de foso', shock: 'Trampa eléctrica', normal: 'Normal', enraged: 'Furia', tired: 'Agotado', attempt: 'Captura',
-    brk: 'rompible', sev: 'cortable', noData: 'Sin datos', poisonDmg: 'daño total',
-    materials: 'Materiales', chance: 'Prob. estimada', chanceNote: 'Probabilidad estimada de conseguir el material en una caza (despieces, captura, roturas y recompensas), según los datos del disco.',
-    attack: 'Ataque', affinity: 'Afinidad', element: 'Elemento', sharpness: 'Filo', sharpUp: 'con Filo +1', slots: 'Ranuras', rarity: 'Rareza', phial: 'Vial',
-    defense: 'Defensa', gender: 'Sexo', male: 'Hombre', female: 'Mujer', both: 'Ambos', class: 'Clase', blade: 'Espadachín', gun: 'Artillero', bothCls: 'Ambas',
-    create: 'Fabricar', upgrade: 'Mejorar', upgradesFrom: 'Mejora de', upgradesTo: 'Se mejora a', capacity: 'Capacidad', levels: 'Niveles',
-    level: 'Nivel', usedIn: 'Se usa en', source: 'Se obtiene de', activations: 'Activaciones', armorPieces: 'Piezas de armadura', points: 'Puntos',
-    hidden: 'oculto (requiere Despertar)', none: 'Ninguno', language: 'Idioma', all: 'Todos', set: 'Conjunto', pieces: 'piezas',
-    g_m: 'Materiales de monstruos', g_gen: 'Minerales y recolección', g_oth: 'Otros objetos', g_coin: 'Monedas y tickets', elders: 'Dragones ancianos',
-    ph: ['', 'Fuerza', 'Elemento', 'Parálisis', 'Dragón'], st: ['', 'Veneno', 'Parálisis', 'Sueño'],
-    sh: ['Rojo', 'Naranja', 'Amarillo', 'Verde', 'Azul', 'Blanco'], sec: 's', every: 'cada',
-    aboutText: 'Base de datos no oficial y sin conexión de Monster Hunter Tri (Wii, versión europea RMHP08). Todos los valores vienen de los archivos del disco PAL.',
-    styleText: 'Aspecto y organización de las pantallas tomados de las apps de Gathering Hall Studios (MHGU Database, MHWorld Database), proyectos libres con licencia MIT.',
-    legal: 'Proyecto de fans, no afiliado a Capcom. Monster Hunter y los nombres, iconos e imágenes de los monstruos son © CAPCOM.',
-    dataVer: 'Datos generados el',
-    recoil: 'Retroceso', deviation: 'Desviación', devDir: ['', 'Izquierda', 'Derecha', 'Ambas'], devLv: ['leve', 'fuerte'],
-    asb: 'Creador de conjuntos', newSet: 'Nuevo conjunto', asbEmpty: 'No hay conjuntos. Toca + para crear uno.', equipment: 'Equipo', weapon: 'Arma', talisman: 'Talismán', addDeco: 'Añadir joya', freeSlots: 'Ranuras libres', choose: 'Toca para elegir', torsoNote: 'Cada pieza con Torso+ repite los puntos del pecho y de sus joyas.',
-    combos: 'Combinaciones', comboNote: 'Probabilidad de éxito sin habilidades ni libros de combinación; cantidad obtenida por combinación.',
-    locations: 'Lugares', points: 'puntos', point: 'Punto', table: 'Tabla', gathering: 'Recolección', gatherNote: "Puntos de recolección del mapa con la probabilidad de cada objeto. El disco tiene dos tablas por mapa; aún no se ha descodificado en qué zona está cada punto ni qué tabla usa cada misión.",
-    large: 'Grandes', small: 'Pequeños', wishlists: 'Listas de deseos', wishlist: 'Lista', newWishlist: 'Nueva lista', addToWishlist: 'Añadir a la lista', addedTo: 'Añadido a', cancel: 'Cancelar', del: 'Eliminar', wlItems: 'Contenido', wishEmpty: 'No hay listas. Toca + para crear una.', wishHint: 'Añade armas, armaduras y joyas con el marcador de arriba en su página.', ownedNote: 'Toca + y − para anotar los materiales que ya tienes.',
-    weight: 'Peso', reload: 'Recarga', range: 'Alcance',
-    quests: 'Misiones', village: 'Aldea', city: 'Ciudad', arena: 'Arena', goal: 'Objetivo', subquest: 'Submisión', fee: 'Coste', rewardZ: 'Recompensa', time: 'Tiempo', minutes: 'min', location: 'Lugar', client: 'Cliente', hrp: 'Puntos RC', faint: 'Penalización', failCond: 'Fracaso', mainRewards: 'Recompensas principales', subRewards: 'Recompensas de submisión', questOf: 'Misión',
-    carveBody: 'Despiece cuerpo', carveTail: 'Despiece cola', carveOther: 'Otro despiece', carves: 'despieces', carve1: 'despiece', shiny: 'Objeto brillante', capture: 'Captura', breakOf: 'Rotura:', questReward: 'Recompensas de misión', carry: 'Máx.', buy: 'Compra', sell: 'Venta', g_ammo: 'Munición',
-  },
-  de: {
-    app: 'MHTri Database', monsters: 'Monster', weapons: 'Waffen', armor: 'Rüstungen', items: 'Gegenstände', decos: 'Juwelen', skills: 'Fähigkeiten',
-    settings: 'Einstellungen', about: 'Info', other: 'Sonstiges', search: 'Suchen', noResults: 'Keine Ergebnisse',
-    summary: 'Übersicht', damage: 'Schaden', lr: 'Niedriger Rang', hr: 'Hoher Rang', status: 'Zustände', traps: 'Fallen', breaks: 'Zerstörbare Teile',
-    hp: 'LP', hpBase: 'Basis-LP', hpVillage: 'Dorf', hpCity: 'Stadt', part: 'Teil', cut: 'Schnitt', impact: 'Stumpf', shot: 'Munition', ko: 'KO',
-    stun: 'Betäubung', exhaust: 'Erschöpfung', immune: 'Immun', initial: 'Schwelle', increase: 'Anstieg', max: 'Max.', duration: 'Dauer', decay: 'Abbau',
-    pit: 'Fallgrube', shock: 'Schockfalle', normal: 'Normal', enraged: 'Wütend', tired: 'Erschöpft', attempt: 'Fang',
-    brk: 'zerstörbar', sev: 'abtrennbar', noData: 'Keine Daten', poisonDmg: 'Gesamtschaden',
-    materials: 'Materialien', chance: 'Gesch. Chance', chanceNote: 'Geschätzte Chance, das Material bei einer Jagd zu erhalten (Schnitzen, Fang, Zerstörung und Belohnungen), aus den Disc-Daten.',
-    attack: 'Angriff', affinity: 'Affinität', element: 'Element', sharpness: 'Schärfe', sharpUp: 'mit Schärfe +1', slots: 'Slots', rarity: 'Seltenheit', phial: 'Phiole',
-    defense: 'Verteid.', gender: 'Geschlecht', male: 'Mann', female: 'Frau', both: 'Beide', class: 'Klasse', blade: 'Klingenmeister', gun: 'Schütze', bothCls: 'Beide',
-    create: 'Herstellen', upgrade: 'Verbessern', upgradesFrom: 'Verbessert aus', upgradesTo: 'Verbessert zu', capacity: 'Kapazität', levels: 'Stufen',
-    level: 'Stufe', usedIn: 'Verwendet für', source: 'Erhältlich von', activations: 'Aktivierungen', armorPieces: 'Rüstungsteile', points: 'Punkte',
-    hidden: 'versteckt (Erwachen nötig)', none: 'Keins', language: 'Sprache', all: 'Alle', set: 'Set', pieces: 'Teile',
-    g_m: 'Monstermaterialien', g_gen: 'Erze und Sammeln', g_oth: 'Andere Gegenstände', g_coin: 'Münzen und Tickets', elders: 'Ältere Drachen',
-    ph: ['', 'Kraft', 'Element', 'Lähmung', 'Drache'], st: ['', 'Gift', 'Lähmung', 'Schlaf'],
-    sh: ['Rot', 'Orange', 'Gelb', 'Grün', 'Blau', 'Weiß'], sec: 's', every: 'alle',
-    aboutText: 'Inoffizielle Offline-Datenbank für Monster Hunter Tri (Wii, europäische Version RMHP08). Alle Werte stammen aus den Dateien der PAL-Disc.',
-    styleText: 'Aussehen und Aufbau der Bildschirme folgen den Apps von Gathering Hall Studios (MHGU Database, MHWorld Database), Open-Source-Projekte unter MIT-Lizenz.',
-    legal: 'Fanprojekt, nicht mit Capcom verbunden. Monster Hunter sowie Namen, Symbole und Bilder der Monster sind © CAPCOM.',
-    dataVer: 'Daten erstellt am',
-    recoil: 'Rückstoß', deviation: 'Abweichung', devDir: ['', 'Links', 'Rechts', 'Beide'], devLv: ['leicht', 'stark'],
-    asb: 'Set-Planer', newSet: 'Neues Set', asbEmpty: 'Keine Sets. Tippe auf +, um eines zu erstellen.', equipment: 'Ausrüstung', weapon: 'Waffe', talisman: 'Talisman', addDeco: 'Juwel hinzufügen', freeSlots: 'Freie Slots', choose: 'Zum Auswählen tippen', torsoNote: 'Jedes Teil mit Torso auf wiederholt die Punkte des Brustschutzes und seiner Juwelen.',
-    combos: 'Kombinieren', comboNote: 'Erfolgschance ohne Fähigkeiten oder Kombi-Bücher; Menge pro Kombination.',
-    locations: 'Gebiete', points: 'Punkte', point: 'Punkt', table: 'Tabelle', gathering: 'Sammeln', gatherNote: "Sammelpunkte der Karte mit der Chance jedes Gegenstands. Die Disc hat zwei Tabellen pro Karte; in welchem Gebiet jeder Punkt liegt und welche Tabelle eine Quest nutzt, ist noch nicht entschlüsselt.",
-    large: 'Groß', small: 'Klein', wishlists: 'Wunschlisten', wishlist: 'Liste', newWishlist: 'Neue Liste', addToWishlist: 'Zur Wunschliste', addedTo: 'Hinzugefügt zu', cancel: 'Abbrechen', del: 'Löschen', wlItems: 'Inhalt', wishEmpty: 'Keine Listen. Tippe auf +, um eine zu erstellen.', wishHint: 'Füge Waffen, Rüstungen und Juwelen mit dem Lesezeichen oben auf ihrer Seite hinzu.', ownedNote: 'Tippe auf + und −, um vorhandene Materialien zu zählen.',
-    weight: 'Gewicht', reload: 'Nachladen', range: 'Reichweite',
-    quests: 'Quests', village: 'Dorf', city: 'Stadt', arena: 'Arena', goal: 'Ziel', subquest: 'Nebenquest', fee: 'Gebühr', rewardZ: 'Belohnung', time: 'Zeit', minutes: 'Min.', location: 'Ort', client: 'Auftraggeber', hrp: 'JR-Punkte', faint: 'Abzug bei Ohnmacht', failCond: 'Fehlschlag', mainRewards: 'Hauptbelohnungen', subRewards: 'Nebenquest-Belohnungen', questOf: 'Quest',
-    carveBody: 'Körper schnitzen', carveTail: 'Schwanz schnitzen', carveOther: 'Weiteres Schnitzen', carves: 'Schnitzvorgänge', carve1: 'Schnitzvorgang', shiny: 'Glänzendes Objekt', capture: 'Fang', breakOf: 'Zerstört:', questReward: 'Quest-Belohnungen', carry: 'Max.', buy: 'Kauf', sell: 'Verkauf', g_ammo: 'Munition',
-  },
+// ---------------------------------------------------------------- UI strings (English)
+const T = {
+  app: 'MHTri Database',
+  monsters: 'Monsters',
+  weapons: 'Weapons',
+  armor: 'Armor',
+  items: 'Items',
+  decos: 'Decorations',
+  skills: 'Skills',
+  settings: 'Settings',
+  about: 'About',
+  other: 'Other',
+  search: 'Search',
+  noResults: 'No results',
+  summary: 'Summary',
+  damage: 'Damage',
+  lr: 'Low Rank',
+  hr: 'High Rank',
+  status: 'Status',
+  traps: 'Traps',
+  breaks: 'Breakable parts',
+  hp: 'HP',
+  hpBase: 'Base HP',
+  hpVillage: 'Village',
+  hpCity: 'City',
+  part: 'Part',
+  cut: 'Cut',
+  impact: 'Impact',
+  shot: 'Shot',
+  ko: 'KO',
+  immune: 'Immune',
+  initial: 'Initial',
+  increase: 'Increase',
+  max: 'Max',
+  duration: 'Duration',
+  decay: 'Decay',
+  normal: 'Normal',
+  enraged: 'Enraged',
+  tired: 'Exhausted',
+  attempt: 'Capture',
+  brk: 'breakable',
+  sev: 'severable',
+  noData: 'No data',
+  poisonDmg: 'total damage',
+  materials: 'Materials',
+  chance: 'Est. chance',
+  chanceNote: 'Estimated chance to get the material from one hunt (carves, capture, breaks and rewards), from the disc data.',
+  attack: 'Attack',
+  affinity: 'Affinity',
+  element: 'Element',
+  sharpness: 'Sharpness',
+  sharpUp: 'with Sharpness +1',
+  slots: 'Slots',
+  rarity: 'Rarity',
+  phial: 'Phial',
+  defense: 'Defense',
+  gender: 'Gender',
+  male: 'Male',
+  female: 'Female',
+  both: 'Both',
+  class: 'Class',
+  blade: 'Blademaster',
+  gun: 'Gunner',
+  bothCls: 'Both',
+  create: 'Create',
+  upgrade: 'Upgrade',
+  upgradesFrom: 'Upgrades from',
+  upgradesTo: 'Upgrades into',
+  capacity: 'Capacity',
+  levels: 'Levels',
+  level: 'Level',
+  usedIn: 'Used in',
+  source: 'Obtained from',
+  activations: 'Activations',
+  armorPieces: 'Armor pieces',
+  points: 'points',
+  hidden: 'hidden (needs Awaken)',
+  none: 'None',
+  language: 'Game data language',
+  all: 'All',
+  set: 'Set',
+  pieces: 'pieces',
+  g_m: 'Monster materials',
+  g_gen: 'Ores and gathering',
+  g_oth: 'Other items',
+  g_coin: 'Coins and tickets',
+  sec: 's',
+  every: 'every',
+  aboutText: 'Unofficial offline database for Monster Hunter Tri (Wii, European release RMHP08). Every value comes from the PAL disc files, read with help from the community decompilation.',
+  styleText: 'Look and screen layout follow the Gathering Hall Studios apps (MHGU Database, MHWorld Database), open source projects under the MIT license.',
+  legal: 'Fan project, not affiliated with Capcom. Monster Hunter and the monster names, icons and images are © CAPCOM.',
+  dataVer: 'Data built on',
+  recoil: 'Recoil',
+  deviation: 'Deviation',
+  devDir: ['','Left','Right','Both'],
+  devLv: ['slight','strong'],
+  asb: 'Armor Set Builder',
+  newSet: 'New set',
+  asbEmpty: 'No sets yet. Tap + to create one.',
+  equipment: 'Equipment',
+  weapon: 'Weapon',
+  talisman: 'Talisman',
+  addDeco: 'Add decoration',
+  freeSlots: 'Free slots',
+  choose: 'Tap to choose',
+  torsoNote: 'Each Torso Up piece repeats the points of the chest and its decorations.',
+  combos: 'Combining',
+  comboNote: 'Success rate without skills or Combo Books; quantity made per combination.',
+  locations: 'Locations',
+  point: 'Point',
+  table: 'Table',
+  gathering: 'Gathering',
+  gatherNote: 'Gathering points of the map with the chance of each item. The disc has two tables per map; which area each point is in, and which table each quest uses, is not decoded yet.',
+  large: 'Large',
+  small: 'Small',
+  wishlists: 'Wishlists',
+  wishlist: 'Wishlist',
+  newWishlist: 'New wishlist',
+  addToWishlist: 'Add to wishlist',
+  addedTo: 'Added to',
+  cancel: 'Cancel',
+  del: 'Delete',
+  wlItems: 'Items',
+  wishEmpty: 'No wishlists yet. Tap + to create one.',
+  wishHint: 'Add weapons, armor and decorations with the bookmark button on their page.',
+  ownedNote: 'Tap + and − to track how many materials you already have.',
+  weight: 'Weight',
+  reload: 'Reload',
+  range: 'Range',
+  quests: 'Quests',
+  village: 'Village',
+  city: 'City',
+  arena: 'Arena',
+  goal: 'Goal',
+  subquest: 'Subquest',
+  fee: 'Fee',
+  rewardZ: 'Reward',
+  time: 'Time',
+  minutes: 'min',
+  location: 'Location',
+  client: 'Client',
+  hrp: 'HRP',
+  faint: 'Faint penalty',
+  failCond: 'Failure',
+  mainRewards: 'Main rewards',
+  subRewards: 'Subquest rewards',
+  questOf: 'Quest',
+  carveBody: 'Body carve',
+  carveTail: 'Tail carve',
+  carveOther: 'Other carve',
+  carves: 'carves',
+  carve1: 'carve',
+  shiny: 'Shiny drop',
+  capture: 'Capture',
+  breakOf: 'Break:',
+  questReward: 'Quest rewards',
+  carry: 'Carry',
+  buy: 'Buy',
+  sell: 'Sell',
+  g_ammo: 'Ammo',
+  languageNote: 'Names and descriptions of monsters, items, equipment, skills, quests and places come from the PAL disc in the chosen language.',
+};
+// in-game vocabulary, shown in the game-data language like every other game name
+const GAME_TERMS = {
+  it: { ph: ['','Potere','Elemento','Paralisi','Drago'], st: ['','Veleno','Paralisi','Sonno'], sh: ['Rosso','Arancione','Giallo','Verde','Blu','Bianco'], pit: 'Trappola a fossa', shock: 'Trappola shock', stun: 'Stordimento', exhaust: 'Sfinimento', elders: 'Draghi anziani' },
+  en: { ph: ['','Power','Element','Paralysis','Dragon'], st: ['','Poison','Paralysis','Sleep'], sh: ['Red','Orange','Yellow','Green','Blue','White'], pit: 'Pitfall Trap', shock: 'Shock Trap', stun: 'Stun', exhaust: 'Exhaust', elders: 'Elder Dragons' },
+  fr: { ph: ['','Puissance','Élément','Paralysie','Dragon'], st: ['','Poison','Paralysie','Sommeil'], sh: ['Rouge','Orange','Jaune','Vert','Bleu','Blanc'], pit: 'Piège-trappe', shock: 'Piège électrique', stun: 'Étourdissement', exhaust: 'Épuisement', elders: 'Dragons anciens' },
+  es: { ph: ['','Fuerza','Elemento','Parálisis','Dragón'], st: ['','Veneno','Parálisis','Sueño'], sh: ['Rojo','Naranja','Amarillo','Verde','Azul','Blanco'], pit: 'Trampa de foso', shock: 'Trampa eléctrica', stun: 'Aturdimiento', exhaust: 'Agotamiento', elders: 'Dragones ancianos' },
+  de: { ph: ['','Kraft','Element','Lähmung','Drache'], st: ['','Gift','Lähmung','Schlaf'], sh: ['Rot','Orange','Gelb','Grün','Blau','Weiß'], pit: 'Fallgrube', shock: 'Schockfalle', stun: 'Betäubung', exhaust: 'Erschöpfung', elders: 'Ältere Drachen' },
 };
 
 // ---------------------------------------------------------------- state & helpers
 let lang = localStorage.getItem('mhtri-db-lang');
-if (!LANGS.includes(lang)) lang = (navigator.language || 'it').slice(0, 2);
+if (!LANGS.includes(lang)) lang = (navigator.language || 'en').slice(0, 2);
 if (!LANGS.includes(lang)) lang = 'en';
-let T = UI[lang];
+let G = GAME_TERMS[lang];
 const N = o => (o && typeof o === 'object') ? (o[lang] ?? o.en ?? Object.values(o)[0]) : (o ?? '');
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const fmt = n => n.toLocaleString({ it: 'it-IT', en: 'en-GB', fr: 'fr-FR', es: 'es-ES', de: 'de-DE' }[lang]);
-const sec = f => { const x = f / 30; return (Number.isInteger(x) ? x : +x.toFixed(1)).toLocaleString(lang) + ' ' + T.sec; };
+const fmt = n => n.toLocaleString('en-GB');
+const sec = f => { const x = f / 30; return (Number.isInteger(x) ? x : +x.toFixed(1)).toLocaleString('en-GB') + ' ' + T.sec; };
 const pct = p => (p >= 0.995 ? '≈100' : Math.round(p * 100)) + '%';
 const href = (...p) => '#/' + p.map(encodeURIComponent).join('/');
 
@@ -341,7 +358,7 @@ function weaponSpecial(s, short = false) {
   if (!s) return '';
   const out = [];
   if (s.el) out.push(`${elIcon(s.el)}${short ? '' : esc(elName(s.el)) + ' '}${s.ehid ? '(' + s.ev + ')' : s.ev}`);
-  if (s.st) out.push(`<img class="el-ic" src="${DB.ailicon[AILK[s.st]]}" alt="">${short ? '' : esc(T.st[s.st]) + ' '}${s.shid ? '(' + s.sv + ')' : s.sv}`);
+  if (s.st) out.push(`<img class="el-ic" src="${DB.ailicon[AILK[s.st]]}" alt="">${short ? '' : esc(G.st[s.st]) + ' '}${s.shid ? '(' + s.sv + ')' : s.sv}`);
   return out.join(' ');
 }
 
@@ -371,7 +388,7 @@ function hpBlock(m) {
   return `<div class="props">${cells.join('')}</div>`;
 }
 function ailBlock(m) {
-  const names = { poison: DB.ailn[lang][0], sleep: DB.ailn[lang][1], para: DB.ailn[lang][2], stun: T.stun, exhaust: T.exhaust };
+  const names = { poison: DB.ailn[lang][0], sleep: DB.ailn[lang][1], para: DB.ailn[lang][2], stun: G.stun, exhaust: G.exhaust };
   if (!m.ail || !Object.keys(m.ail).length) return secH(T.status) + `<div class="empty">${T.immune}</div>`;
   let h = `<div class="tbl"><table class="dmg"><thead><tr><th></th><th>${T.initial}</th><th>${T.increase}</th><th>${T.max}</th><th>${T.duration}</th><th>${T.decay}</th></tr></thead><tbody>`;
   for (const k of ['poison', 'sleep', 'para', 'stun', 'exhaust']) {
@@ -395,7 +412,7 @@ function trapBlock(m) {
     const at = (b, n) => Math.max(S.floor, b - S.step * (n - 1));
     let n = 1; while (n < 6 && r.some(b => at(b, n) > S.floor)) n++;
     for (let i = 1; i <= n; i++) {
-      h += `<tr><td>${i === 1 ? `<img class="ic" src="${DB.trapicon[k]}" alt="">${esc(T[k])}` : `<span style="padding-left:26px"></span>`} <small>${T.attempt} ${i}${i === n ? '+' : ''}</small></td>${r.map(b => `<td>${sec(at(b, i))}</td>`).join('')}</tr>`;
+      h += `<tr><td>${i === 1 ? `<img class="ic" src="${DB.trapicon[k]}" alt="">${esc(G[k])}` : `<span style="padding-left:26px"></span>`} <small>${T.attempt} ${i}${i === n ? '+' : ''}</small></td>${r.map(b => `<td>${sec(at(b, i))}</td>`).join('')}</tr>`;
     }
   }
   return secH(T.traps) + h + '</tbody></table></div>';
@@ -512,10 +529,10 @@ function viewWeapon(id) {
   if (s) {
     h += `<div class="props">${prop(T.attack, s.atk)}${prop(T.affinity, (s.aff > 0 ? '+' : '') + s.aff + '%')}`
       + (s.el ? prop(T.element, `${elIcon(s.el)}${esc(elName(s.el))} ${s.ev}${s.ehid ? `<small>&nbsp;${T.hidden}</small>` : ''}`) : '')
-      + (s.st ? prop(T.status, `<img src="${DB.ailicon[AILK[s.st]]}" alt="">${esc(T.st[s.st])} ${s.sv}${s.shid ? `<small>&nbsp;${T.hidden}</small>` : ''}`) : '')
+      + (s.st ? prop(T.status, `<img src="${DB.ailicon[AILK[s.st]]}" alt="">${esc(G.st[s.st])} ${s.sv}${s.shid ? `<small>&nbsp;${T.hidden}</small>` : ''}`) : '')
       + (!s.el && !s.st ? prop(T.element, T.none) : '')
-      + (w.k === 'SwAxe' && s.ph ? prop(T.phial, esc(T.ph[s.ph])) : '')
-      + (w.d && w.d.sharp ? '' : prop(T.sharpness, `${sharpBar(s.sh, s.sh1)} <small>${esc(T.sh[s.sh])}${s.sh1 > s.sh ? ` → ${esc(T.sh[s.sh1])} ${T.sharpUp}` : ''}</small>`))
+      + (w.k === 'SwAxe' && s.ph ? prop(T.phial, esc(G.ph[s.ph])) : '')
+      + (w.d && w.d.sharp ? '' : prop(T.sharpness, `${sharpBar(s.sh, s.sh1)} <small>${esc(G.sh[s.sh])}${s.sh1 > s.sh ? ` → ${esc(G.sh[s.sh1])} ${T.sharpUp}` : ''}</small>`))
       + '</div>';
   }
   const d = w.d;
@@ -984,7 +1001,7 @@ function viewSearch() {
 // ----- settings & about
 function viewSettings() {
   chrome({ title: T.settings, top: true, active: 'settings' });
-  render(secH(T.language) + '<div class="list">' + LANGS.map(l => `<a class="li" data-lang="${l}"><span class="radio${l === lang ? ' on' : ''}"></span><div class="tx"><div class="nm">${DB.langs[l]}</div></div></a>`).join('') + '</div>');
+  render(secH(T.language) + '<div class="list">' + LANGS.map(l => `<a class="li" data-lang="${l}"><span class="radio${l === lang ? ' on' : ''}"></span><div class="tx"><div class="nm">${DB.langs[l]}</div></div></a>`).join('') + `</div><div class="note">${T.languageNote}</div>`);
   V.querySelectorAll('[data-lang]').forEach(a => a.onclick = () => { setLang(a.dataset.lang); });
 }
 function viewAbout() {
@@ -994,9 +1011,8 @@ function viewAbout() {
     + `<div class="note">${T.dataVer} ${DB.v}</div>`);
 }
 function setLang(l) {
-  lang = l; T = UI[l]; localStorage.setItem('mhtri-db-lang', l);
-  document.documentElement.lang = l;
-  route();
+  lang = l; G = GAME_TERMS[l]; localStorage.setItem('mhtri-db-lang', l);
+    route();
 }
 function notFound() { chrome({ title: T.app }); render(`<div class="empty">${T.noData}</div>`); }
 
@@ -1042,7 +1058,6 @@ function route() {
   lastHash = hash;
 }
 window.addEventListener('hashchange', route);
-document.documentElement.lang = lang;
 route();
 
 // offline cache when served over http(s) (file:// already works offline)

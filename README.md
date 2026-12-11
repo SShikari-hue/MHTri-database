@@ -25,8 +25,12 @@ the `app/` folder over http(s) once and "Add to home screen": the service worker
 | Skills | Skill trees: activations, armor pieces and decorations with points |
 | Armor Set Builder | Sets of five armor pieces, weapon slots and a talisman with decorations; summary with defense, skill points and active skills (Torso Up included), saved in the browser |
 | Wishlists | Named lists of weapons, armor and decorations (bookmark button on their page) with the total materials and an owned counter, saved in the browser |
-| Search | Every name in all five languages |
-| Settings | Language: Italiano, English, Français, Español, Deutsch (official names from the PAL disc) |
+| Search | Every game name, in all five languages |
+| Settings | Game data language: Italiano, English, Français, Español, Deutsch |
+
+## Languages
+
+The interface is in English. Game data (monster, item, weapon, armor, skill, quest and place names, descriptions and in-game terms such as sharpness colors or phial types) can be shown in the five languages of the PAL release and of the sibling sites: Italian, English, French, Spanish and German, with the official names read from the disc. Pick one under Settings; search always matches all five.
 
 ## Data
 
@@ -55,6 +59,31 @@ Formats and offsets are documented at the top of each extractor; structure names
 
 `tools/shot.ps1` takes phone-size screenshots with headless Edge.
 
+## Roadmap
+
+Done
+- [x] App shell in the MHGU Database style (drawer, toolbar, tabs, lists, section headers, title bar)
+- [x] Monsters: summary, damage, Low / High Rank materials, ecology
+- [x] Small monsters: names, ecology, icons, carves (`tools/disc/smallmon.js`)
+- [x] Monster rewards per rank: carves, shiny drops, capture, breaks, quest rewards (`tools/disc/rewards.js`)
+- [x] Weapons: types, upgrade tree, detail, sharpness bars, slots, rarity, price (`tools/disc/weapons.js`)
+- [x] Bowgun parts: attack, weight, reload, range, recoil, affinity, deviation, slots, rarity, price (checked against mh3-data)
+- [x] Armor (sets, pieces), decorations, skills
+- [x] Full item list: 716 items with rarity, prices, carry limit, description and in-game icon (`tools/disc/items.js`)
+- [x] Equipment and decoration icons tinted by rarity
+- [x] Quests: 162 village / city / arena quests with goals, subquests, monsters with level and HP, rewards (`tools/disc/quests.js`)
+- [x] Combining list: 131 recipes with success rate and quantity (`tools/disc/combos.js`)
+- [x] Locations: gathering points per map, two disc tables each (`tools/disc/gathering.js`)
+- [x] Wishlists and Armor Set Builder (saved in the browser)
+- [x] Search, English interface, game data in five languages
+- [x] PWA manifest and service worker
+
+Next
+- [ ] Locations: area of each gathering point and which table each quest uses
+- [ ] Bowgun ammo capacities (bit field at +0x1C of frame rows, combined from the three parts)
+- [ ] Name the remaining break parts (Barroth, Uragaan, Lagiacrus chest, Agnaktor, Ceadeus)
+- [ ] Full map names (the disc text found so far only has the short ones)
+- [ ] Check in game whether Torso Up also repeats the chest's decoration points
 ## License
 
 Code: MIT. Unofficial fan project, not affiliated with Capcom. Monster Hunter and the monster names,
