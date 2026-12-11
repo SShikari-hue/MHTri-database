@@ -133,6 +133,9 @@ const T = {
   wishHint: 'Add weapons, armor and decorations with the bookmark button on their page.',
   ownedNote: 'Tap + and − to track how many materials you already have.',
   weight: 'Weight',
+  ammo: 'Ammo',
+  ammoFrame: 'Rounds per load. A bowgun loads the sum of its frame, barrel and stock: the barrel and stock add rounds and can add ammo this frame lacks. Load Up skills add more.',
+  ammoPart: 'Rounds this part adds per load to the frame\'s, including ammo the frame lacks.',
   reload: 'Reload',
   range: 'Range',
   quests: 'Quests',
@@ -547,6 +550,11 @@ function viewWeapon(id) {
         + (d.devRed ? prop(T.deviation, '−' + d.devRed) : '') : '')
       + (d.price ? prop(T.buy, fmt(d.price) + 'z') : '') + '</div>';
     if (d.sharp) h += secH(T.sharpness) + `<div class="sharpbox"><div>${sharpSeg(d.sharp)}</div><div>${sharpSeg(d.sharpUp)} <small>${T.sharpUp}</small></div></div>`;
+    if (d.ammo) {
+      const am = Object.entries(d.ammo).filter(([sk]) => DB.items[53 + +sk]);
+      h += secH(T.ammo, am.length) + `<div class="note">${w.k === 'Frame' ? T.ammoFrame : T.ammoPart}</div><div class="list">`
+        + am.map(([sk, n]) => row({ h: href('item', 53 + +sk), icon: itemIcon(53 + +sk), nm: esc(N(DB.items[53 + +sk].n)), val: (w.k === 'Frame' ? '' : '+') + n, cls: 'dense' })).join('') + '</div>';
+    }
   }
   if (w.cap != null) h += `<div class="props">${prop(T.capacity, w.cap)}</div>`;
   if (w.p && w.p.length) h += secH(T.upgradesFrom) + '<div class="list">' + w.p.map(p => WEP[p] ? row({ h: href('weapon', p), icon: wIcon(WEP[p]), nm: esc(N(WEP[p].n)), sub: weaponRowInfo(WEP[p]) }) : '').join('') + '</div>';

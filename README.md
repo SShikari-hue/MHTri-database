@@ -71,6 +71,8 @@ Done
 - [x] Monster rewards per rank: carves, shiny drops, capture, breaks, quest rewards (`tools/disc/rewards.js`)
 - [x] Weapons: types, upgrade tree, detail, sharpness bars, slots, rarity, price (`tools/disc/weapons.js`)
 - [x] Bowgun parts: attack, weight, reload, range, recoil, affinity, deviation, slots, rarity, price (checked against mh3-data)
+- [x] Bowgun ammo: rounds per load for every frame, barrel and stock (`main.dol` pl_gun_clip_table, frame ammo mask)
+- [ ] Bowgun builder: pick frame, barrel and stock and see the combined stats and ammo
 - [x] Armor (sets, pieces), decorations, skills
 - [x] Breakable parts named for every monster (part numbers matched to the MHTri-weakness zones)
 - [x] Full item list: 716 items with rarity, prices, carry limit, description and in-game icon (`tools/disc/items.js`)
@@ -83,7 +85,6 @@ Done
 - [x] PWA manifest and service worker
 
 Next
-- [ ] Bowgun ammo capacities (bit field at +0x1C of frame rows, combined from the three parts)
 - [ ] Full map names (the disc text found so far only has the short ones)
 - [ ] Fishing spots and their fish (separate tables in main.dol, eft050)
 - [ ] Arena supply points

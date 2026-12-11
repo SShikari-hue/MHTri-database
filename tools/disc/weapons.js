@@ -33,6 +33,12 @@ const bar = (row, prof, len, plus) => {
   return seg;
 };
 
+// pl_gun_clip_table: 40 rows x 42 shell kinds (u8 rounds per load), located by its first row. Shell kind s is the
+// ammo item 53 + s (pl_item_icon_kind_tbl; kind 37 has no item).
+const clipAt = dol.indexOf(Buffer.from('030303020101010101010101010101010101010102020201020202020202010101010101010101010101', 'hex'));
+if (clipAt < 0) throw new Error('pl_gun_clip_table not found');
+const CLIP = Array.from({ length: 40 }, (_, i) => [...dol.subarray(clipAt + i * 42, clipAt + i * 42 + 42)]);
+
 const MELEE = { GS: ['lsword_data', 0], SnS: ['sword_data', 1], Hammer: ['hammer_data', 2], Lance: ['lance_data', 3], LS: ['lsword2_data', 0], SwAxe: ['axe_data', 4] };
 const sorted = Object.entries(r.exports).filter(([, a]) => a != null).sort((x, y) => x[1] - y[1]);
 const sizeOf = name => { const i = sorted.findIndex(([k]) => k === name); return sorted[i + 1][1] - sorted[i][1]; };
@@ -58,6 +64,14 @@ for (const [k, exp] of [['Frame', 'frame_data'], ['Barrel', 'barrel_data'], ['St
     if (k !== 'Barrel') o.rec = b[p + 7];
     if (k === 'Frame') o.dev = b[p + 0x10];
     if (k === 'Barrel') o.devRed = b[p + 0x10];
+    // ammo (decomp Pl/pl_act.cpp equip_gun_clip_get): +0x14 row of pl_gun_clip_table; a frame loads a shell kind only
+    // when its bit is set in the u32[2] mask at +0x1C, barrels and stocks always add their row
+    const crow = CLIP[b[p + 0x14]], am = {};
+    for (let s = 0; s < 42; s++) {
+      if (k === 'Frame' && !(b.readUInt32BE(p + 0x1C + (s >> 5) * 4) >>> (s & 31) & 1)) continue;
+      if (crow && (crow[s] || k === 'Frame')) am[s] = crow[s];
+    }
+    if (Object.keys(am).length) o.ammo = am;
     out[k][id] = o;
   }
 }
