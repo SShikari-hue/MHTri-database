@@ -247,6 +247,19 @@ if (fs.existsSync(CHARMS)) {
     if (!DB.weapons.some(w => w.id === `${k}:${id}`)) throw new Error(`shard weapon ${k}:${id} not in the weapon list`);
 } else console.warn('MHTri-charms not found at ' + CHARMS + ': no talisman data');
 delete X.talismans;
+// Decor Center (MHTri-furnishings data/furnishings.json): genres, their six furnishings (items of the game), the 39
+// goods the offers are drawn from with their base points; the range comes from its dice tables (furnishings_core.py
+// offers(): kinds 0, 1, 4, 5 add their value, kinds 2 and 3 only their negative ones, positives go to another genre)
+const FURN = arg('--furnishings', path.resolve(ROOT, '../MHTri-furnishings/data/furnishings.json'));
+if (fs.existsSync(FURN)) {
+  const F = JSON.parse(read(FURN));
+  const byEn = new Map(Object.entries(DB.items).map(([id, it]) => [it.n.en, +id]));
+  const furn = F.furn.map(g => g.map(n => { const id = byEn.get(n.en); if (!id) throw new Error('furnishing not in the item list: ' + n.en); return id; }));
+  let lo = 0, hi = 0, bonus = 0;
+  F.dice.forEach((d, kind) => { for (let k = 0; d[2 * k]; k++) { const v = d[2 * k + 1];
+    if (kind === 2 || kind === 3) { if (v <= 0) lo = Math.min(lo, v); else bonus = Math.max(bonus, v); } else { lo = Math.min(lo, v); hi = Math.max(hi, v); } } });
+  DB.decor = { genres: F.genres, furn, goods: F.goods, delta: [lo, hi + 5], bonus };
+} else console.warn('MHTri-furnishings not found at ' + FURN + ': no Decor Center data');
 // full map names (tools/disc/mapnames.js) over the short ones, matched by the English short name
 if (X.mapnames) {
   const full = o => o && X.mapnames[o.en] ? { ...o, ...X.mapnames[o.en] } : o;

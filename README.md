@@ -30,6 +30,7 @@ Locally, open `app/index.html` in a browser (works from `file://`, no server, no
 | Bowgun Builder | Saved bowguns: pick frame, barrel and stock and the frame level; combined attack, affinity, weight (light / medium / heavy), reload and recoil in the game's words, range, deviation, slots, price and rounds per load of every ammo, with the formulas from the decompilation. Skills (Attack, Expert, Reload Speed, Recoil, Steadiness, ammo Up skills, Load Up) change the totals as in the game |
 | Armor Set Search | Pick up to five skills and get armor + decoration sets (Torso Up, weapon and talisman slots included), sorted by defense; open any of them in the Armor Set Builder |
 | Talismans | Mystery / Shining / Timeworn Charm: how many different talismans can come out, slot odds, best points per skill and, per skill, every talisman with its chance; Rustshard and Ancient Shard weapons with their chance |
+| Decor Center | The furnishings of each genre and the goods its research can ask for, with points |
 | Wishlists | Named lists of weapons, armor and decorations (bookmark button on their page) with the total materials and an owned counter, saved in the browser |
 | Search | Every game name, in all five languages |
 | Settings | Game data language: Italiano, English, Français, Español, Deutsch |
@@ -44,6 +45,7 @@ The interface is in English. Game data (monster, item, weapon, armor, skill, que
 
 - [MHTri-matscalculator](https://github.com/SShikari-hue/MHTri-matscalculator): weapons, armor, decorations, skills, recipes, item names, drop rarity (`lobby_data.rso`, `com_data.rso`, `em_data.rso`, `quest_data.rso`, `main.dol`, `data*_*.bin`)
 - [MHTri-weakness](https://github.com/SShikari-hue/MHTri-weakness): hitzones, ailments, traps, HP by rank, breakable parts, blademaster weapon stats, in-game icons and model renders
+- [MHTri-furnishings](https://github.com/SShikari-hue/MHTri-furnishings): Decor Center genres, furnishings and goods (`data/furnishings.json`)
 - [MHTri-charms](https://github.com/SShikari-hue/MHTri-charms): charm and shard tables (`data/charms.json`); `tools/charms.js` ports its roll and runs it over the generator's 5400 values
 
 ```
@@ -109,7 +111,8 @@ Next
 5. Talismans
    - [x] Talismans: for each charm every talisman that can really come out (rolled over the 5400 values of the game's generator, as in MHTri-charms) with its chance, the best points per skill, the shard weapons; the Armor Set Builder warns when no charm can give the talisman entered
 6. Village
-   - [ ] Shops by progress, Argosy trades, farm and fishing fleet, Decor Center (with MHTri-furnishings)
+   - [x] Decor Center: the six furnishings of each genre and the 39 goods the offers are drawn from, with base points and range (from MHTri-furnishings)
+   - [ ] Shops by progress, Argosy trades, farm and fishing fleet: the tables are located in the decompilation (`lb_trade_flag_rows` / `lb_trade_pair_rows` / `lb_trade_price_rows` gated by the unlock conditions, `lb_ship_goods_*`, `lb_farm_seed_rows` / `lb_farm_harvest_tables`), not decoded yet
 8. Technical
    - [ ] Load the data in parts instead of one 3.7 MB file
    - [ ] "New version available" notice from the service worker

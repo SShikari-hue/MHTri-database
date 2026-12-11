@@ -101,6 +101,7 @@ const T = {
   devDir: ['','Left','Right','Both'],
   devLv: ['slight','strong'],
   asb: 'Armor Set Builder',
+  decor: 'Decor Center', offers: 'Offers', decorNote: 'The furnishing each genre gives when its research reaches 100 points; the next one is drawn in advance (MHTri-furnishings shows it from your save and helps you get the ones you are missing).', offersNote: 'The goods a genre can ask for: each research offers six of them. Base points on the right; the offer adds or removes up to the range shown (it includes the +5 of the visit bonus), and some offers also give up to %b points to another genre.',
   talismans: 'Talismans', shards: 'Shards', outcomes: 'Different results', anySkill: 'Chance of this skill', notObtainable: 'no charm can give this talisman',
   charmNote: 'What each charm and shard can really turn into. The game rolls them from a random-number loop of 5400 values, so only about 30% of the combinations its tables allow can come out; the chance is the share of that loop (a press at a random moment). Tables and roll from MHTri-charms, which can also time the press for a wanted result.',
   setsearch: 'Armor Set Search', results: 'Results', setSearch: 'Armor Set Search', addSkill: 'Add skill', options: 'Options', includeHR: 'Include High Rank armor', noNeg: 'No negative skills', searching: 'Searching… sets found:', noSets: 'No set reaches these skills.', saveSet: 'Open in the Armor Set Builder', searchHint: 'Pick up to five skills, then tap the search button. Torso Up and the decorations of every slot (armor, weapon, talisman) are used.', stoppedEarly: 'The search stopped early (time or 200 sets): more sets may exist; adding a skill narrows it.',
@@ -288,7 +289,7 @@ const ARMOR_SER = {}; for (const s of DB.series) for (const p of s.p) ARMOR_SER[
 
 // ---------------------------------------------------------------- chrome: toolbar, drawer, tabs
 const NAV = [
-  ['monsters', 'mon'], ['weapons', 'sword'], ['armor', 'shield'], ...(DB.quests ? [['quests', 'quest']] : []), ['items', 'bag'], ...(DB.combos ? [['combos', 'combo']] : []), ...(DB.gathering ? [['locations', 'map']] : []), ['decos', 'gem'], ['skills', 'star'], ['asb', 'build'], ['setsearch', 'search'], ...(DB.charms ? [['talismans', 'gem']] : []), ['bowgun', 'gun'], ['wishlists', 'bookmark'],
+  ['monsters', 'mon'], ['weapons', 'sword'], ['armor', 'shield'], ...(DB.quests ? [['quests', 'quest']] : []), ['items', 'bag'], ...(DB.combos ? [['combos', 'combo']] : []), ...(DB.gathering ? [['locations', 'map']] : []), ['decos', 'gem'], ['skills', 'star'], ['asb', 'build'], ['setsearch', 'search'], ...(DB.charms ? [['talismans', 'gem']] : []), ...(DB.decor ? [['decor', 'star']] : []), ['bowgun', 'gun'], ['wishlists', 'bookmark'],
   '-', ['settings', 'tune'], ['about', 'info'],
 ];
 function drawerIcon(k) {
@@ -1109,6 +1110,21 @@ function viewTalismanSkill(item, t) {
     + l.slice(0, 300).map(r => row({ icon: eqIcon('talisman', r[0]), nm: esc(talName(r[0])) + ` <span class="slots">${slotsTxt(r[1])}</span>`, sub: talSkills(r), val: talPct(r[6]), cls: 'dense' })).join('') + '</div>');
 }
 
+// ----- Decor Center (village research, from MHTri-furnishings)
+function viewDecor(tab) {
+  const D = DB.decor; if (!D) return notFound();
+  const tabs = D.genres.map((g, i) => [String(i), N(g)]).concat([['offers', T.offers]]);
+  if (!tabs.some(t => t[0] === tab)) tab = '0';
+  chrome({ title: T.decor, top: true, tabs, tab, base: '#/decor', active: 'decor' });
+  if (tab === 'offers') {
+    const [lo, hi] = D.delta;
+    return render(`<div class="note">${T.offersNote.replace('%b', D.bonus)}</div><div class="list">` + D.goods.map(g => row({
+      icon: itemIcon(g.items[0][0]), nm: g.items.map(([id, n]) => `${iName(id)} <small class="cnt">×${n}</small>`).join(' + '),
+      sub: `${T.points.charAt(0).toUpperCase() + T.points.slice(1)} ${g.pts + lo} – ${g.pts + hi}`, val: g.pts, cls: 'dense' })).join('') + '</div>');
+  }
+  render(`<div class="note">${T.decorNote}</div><div class="list">` + D.furn[+tab].map(id => row({ h: href('item', id), icon: itemIcon(id), nm: iName(id), sub: '100 ' + T.points })).join('') + '</div>');
+}
+
 // ----- wishlists (GHS feature): named lists of equipment with the total materials and owned counts
 const WL_KEY = 'mhtri-db-wishlists';
 const wlLoad = () => { try { return JSON.parse(localStorage.getItem(WL_KEY)) || []; } catch { return []; } };
@@ -1259,6 +1275,7 @@ function route() {
     case 'bowgun-pick': viewBowgunPick(a, b); break;
     case 'setsearch': viewSetSearch(a); break;
     case 'talismans': viewTalismans(a, b); break;
+    case 'decor': viewDecor(a); break;
     case 'wishlists': viewWishlists(); break;
     case 'wishlist': viewWishlist(a, b); break;
     case 'search': viewSearch(); break;
