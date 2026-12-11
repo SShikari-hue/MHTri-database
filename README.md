@@ -56,6 +56,7 @@ node tools/disc/weapons.js --disc <disc>/DATA   # weapon rarity, price, slots, s
 node tools/disc/smallmon.js --disc <disc>/DATA  # small monsters: names, ecology, icon_m icons
 node tools/disc/gathering.js --disc <disc>/DATA # gathering points per map, area and rank (06/m*_f_pop.dat, m*_r_pop.dat + quest_data.rso item tables)
 node tools/disc/fishing.js --disc <disc>/DATA  # fishing spots, fish and special baits (main.dol eft050 roll tables)
+node tools/disc/mapnames.js --disc <disc>/DATA # full map names, checked against each language's game text
 node tools/disc/combos.js  --disc <disc>/DATA   # combination list (main.dol lb_combo_recipe_tbl / index / yield odds / base rates)
 node tools/disc/quests.js  --disc <disc>/DATA   # 162 quests (05/quest00/01/03_*.bin), map and monster names, ecology, HP scale per level
 ```
@@ -89,7 +90,7 @@ Done
 - [x] PWA manifest and service worker
 
 Next
-- [ ] Full map names (the disc text found so far only has the short ones)
+- [x] Full map names, taken from the game's own quest titles and dialogue and checked per language (`tools/disc/mapnames.js`); Underwater Ruin, and the Land Arena in Italian, French and Spanish, never appear in full and keep the short names
 ## License
 
 Code: MIT. Unofficial fan project, not affiliated with Capcom. Monster Hunter and the monster names,

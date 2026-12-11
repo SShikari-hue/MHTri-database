@@ -221,6 +221,13 @@ if (X.gathering) {
     if (e) { e[3] = Math.max(e[3], w); e[4]++; } else I.gsrc.push([g.map, s.k, a, w, 1]);
   }
 }
+// full map names (tools/disc/mapnames.js) over the short ones, matched by the English short name
+if (X.mapnames) {
+  const full = o => o && X.mapnames[o.en] ? { ...o, ...X.mapnames[o.en] } : o;
+  if (DB.maps) DB.maps = DB.maps.map(full);
+  for (const g of X.gathering || []) { if (g.n) g.n = full(g.n); for (const s of g.sets) if (s.n) s.n = full(s.n); }
+  delete X.mapnames;
+}
 Object.assign(DB, X);
 
 const out = path.join(ROOT, 'app', 'data.js');
