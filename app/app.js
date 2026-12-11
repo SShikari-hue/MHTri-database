@@ -142,6 +142,7 @@ const T = {
   reload: 'Reload',
   range: 'Range',
   quests: 'Quests',
+  keyQ: 'Key', urgentQ: 'Urgent', unlockedBy: 'Unlocked by', keyFor: 'Key quest for', hrNeeded: 'Hunter Rank %d or higher', anyOf: 'Any %d of these %n', storyEvent: 'A village story scene also has to play on the way.',
   village: 'Village',
   city: 'City',
   arena: 'Arena',
@@ -732,7 +733,8 @@ function hpRange(em, lv, roll) {
   const lo = Math.min(...hp), hi = Math.max(...hp);
   return lo === hi ? fmt(lo) : `${fmt(lo)} – ${fmt(hi)}`;
 }
-const questRow = (q, extra = '') => row({ h: href('quest', q.id), icon: questIcon(q), nm: esc(N(q.n)), sub: `${esc(mapName(q.map))} · ${esc(N(q.goal))}${extra}` });
+const qBadge = q => q.urgent ? `<span class="badge urgent">${T.urgentQ}</span>` : q.key ? `<span class="badge key">${T.keyQ}</span>` : '';
+const questRow = (q, extra = '') => row({ h: href('quest', q.id), icon: questIcon(q), nm: esc(N(q.n)) + qBadge(q), sub: `${esc(mapName(q.map))} · ${esc(N(q.goal))}${extra}` });
 function viewQuests(tab) {
   const tabs = [['v', T.village], ['c', T.city], ['a', T.arena]];
   if (!tabs.some(t => t[0] === tab)) tab = 'v';
@@ -753,7 +755,15 @@ function viewQuest(id) {
   h += secH(T.goal) + `<div class="desc">${esc(N(q.goal))}</div>`;
   h += `<div class="props">${prop(T.rewardZ, fmt(q.reward) + 'z')}${prop(T.fee, fmt(q.fee) + 'z')}${prop(T.time, q.time + ' ' + T.minutes)}${prop(T.location, esc(mapName(q.map)))}`
     + (q.hrp ? prop(T.hrp, fmt(q.hrp)) : '') + (q.ko ? prop(T.faint, '−' + fmt(q.ko) + 'z') : '') + prop(T.client, esc(N(q.client))) + '</div>';
-  if (N(q.fail)) h += `<div class="note">${T.failCond}: ${esc(N(q.fail))}</div>`;
+  if (q.urgent) {
+    const u = q.urgent, req = (u.anyOf ? u.keys.filter(k => !u.anyOf.includes(k)) : u.keys);
+    h += secH(T.unlockedBy) + '<div class="list">'
+      + (u.hr ? row({ icon: svg('star', 'ic'), nm: T.hrNeeded.replace('%d', u.hr), cls: 'dense' }) : '')
+      + req.map(k => QST[k] ? questRow(QST[k]) : '').join('')
+      + (u.anyOf ? `<div class="sec mini">${esc(T.anyOf.replace('%d', u.anyN).replace('%n', u.anyOf.length))}</div>` + u.anyOf.map(k => QST[k] ? questRow(QST[k]) : '').join('') : '')
+      + '</div>' + (u.event ? `<div class="note">${T.storyEvent}</div>` : '');
+  }
+  if (q.key && QST[q.key]) h += secH(T.keyFor) + '<div class="list">' + questRow(QST[q.key]) + '</div>';  if (N(q.fail)) h += `<div class="note">${T.failCond}: ${esc(N(q.fail))}</div>`;
   if (N(q.desc)) h += `<div class="desc">${esc(N(q.desc))}</div>`;
   if (q.mons.length) h += secH(T.monsters) + '<div class="list">' + q.mons.map(m => MON[m.em] ? row({ h: href('monster', m.em), icon: monIcon(MON[m.em]), nm: esc(N(MON[m.em].n)) + (m.n > 1 ? ` <small class="cnt">×${m.n}</small>` : ''),
     sub: `${T.level} ${m.lv}${m.roll === 1 ? ' ±2' : m.roll === 2 ? ' ±1' : ''}`, val: hpRange(m.em, m.lv, m.roll) + `<small>${T.hp}</small>` }) : '').join('') + '</div>';

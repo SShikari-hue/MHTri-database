@@ -57,6 +57,31 @@ for (const [file, region] of FILES) {
   }
 }
 
+// Key and urgent quests. The progression is code, not data: InusualZ/mhtri-decomp lobby/lb_pane_ui.cpp
+// lb_progress_rewards_check (village: which cleared quest raises which progress flag, at each unlock condition),
+// lobby/lb_npc.cpp fn_801FBF78 (city: five quests per band, then the urgent quest) and menu/menu_quest.cpp
+// quest_urgent_id_get (the urgent quest of each condition); the conditions' flag lists are main.dol
+// lb_unlock_cond_tbl0/1, and fn_8004CAD8.cpp hunter_rank_progress_flags_set gives the HR each city band needs.
+// any: how many of `keys` are needed (all when absent); event: a village story scene is needed on the way.
+const URGENT = [
+  { id: 2000, keys: [1000, 1003, 1004] },
+  { id: 2001, keys: [1013, 1014] },
+  { id: 2002, keys: [1024, 1026, 1027] },
+  { id: 2003, keys: [1030, 1031, 1032, 1033], any: 2 },
+  { id: 2004, keys: [1036] },
+  { id: 2005, keys: [1040, 1041, 1042, 1044, 1045, 1049], any: 5, anyOf: [1040, 1041, 1042], anyN: 2, event: 1 },
+  { id: 14000, keys: [10001, 10004, 10005, 10008, 10013], hr: 8 },
+  { id: 14001, keys: [10051, 10058, 10059, 10061, 10064], hr: 17 },
+  { id: 14002, keys: [10100, 10101, 10106, 10108, 10112], hr: 30 },
+  { id: 19000, keys: [15003, 15006, 15007, 15009, 15014], hr: 39 },
+  { id: 19001, keys: [15051, 15053, 15056, 15060, 15062], hr: 50 },
+];
+for (const u of URGENT) {
+  const q = quests.find(x => x.id === u.id); if (!q) throw new Error('urgent quest ' + u.id + ' missing');
+  q.urgent = { keys: u.keys, ...(u.anyOf ? { anyOf: u.anyOf, anyN: u.anyN } : u.any ? { anyOf: u.keys, anyN: u.any } : {}), ...(u.hr ? { hr: u.hr } : {}), ...(u.event ? { event: 1 } : {}) };
+  for (const k of u.keys) { const kq = quests.find(x => x.id === k); if (!kq) throw new Error('key quest ' + k + ' missing'); kq.key = u.id; }
+}
+
 // HP scale per level for each large monster (same formula as MHTri-weakness: HP = floor(f32(base * scale)))
 const em = readRso(path.join(disc, 'files/01/em_data.rso'));
 const nando = em.exports.em_nando_tbl;
