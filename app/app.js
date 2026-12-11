@@ -27,6 +27,7 @@ const UI = {
     styleText: 'Aspetto e organizzazione delle schermate ripresi dalle app di Gathering Hall Studios (MHGU Database, MHWorld Database), progetti open source con licenza MIT.',
     legal: 'Progetto amatoriale, non affiliato a Capcom. Monster Hunter, i nomi, le icone e le immagini dei mostri sono © CAPCOM.',
     dataVer: 'Dati generati il',
+    recoil: 'Rinculo', deviation: 'Deviazione', devDir: ['', 'Sinistra', 'Destra', 'Entrambe'], devLv: ['lieve', 'forte'],
     asb: 'Costruttore set', newSet: 'Nuovo set', asbEmpty: 'Nessun set. Tocca + per crearne uno.', equipment: 'Equipaggiamento', weapon: 'Arma', talisman: 'Talismano', addDeco: 'Aggiungi gioiello', freeSlots: 'Spazi liberi', choose: 'Tocca per scegliere', torsoNote: 'Ogni pezzo con Busto su ripete i punti del pettorale e dei suoi gioielli.',
     combos: 'Combinazioni', comboNote: 'Probabilità di riuscita senza abilità né libri delle combinazioni; quantità ottenuta per combinazione.',
     locations: 'Luoghi', points: 'punti', point: 'Punto', table: 'Tabella', gathering: 'Raccolta', gatherNote: "Punti di raccolta della mappa con le probabilità di ogni oggetto. Il disco ha due tabelle per mappa; in quale area si trovi ogni punto e quale tabella usi ciascuna quest non è ancora stato decodificato.",
@@ -56,6 +57,7 @@ const UI = {
     styleText: 'Look and screen layout follow the Gathering Hall Studios apps (MHGU Database, MHWorld Database), open source projects under the MIT license.',
     legal: 'Fan project, not affiliated with Capcom. Monster Hunter and the monster names, icons and images are © CAPCOM.',
     dataVer: 'Data built on',
+    recoil: 'Recoil', deviation: 'Deviation', devDir: ['', 'Left', 'Right', 'Both'], devLv: ['slight', 'strong'],
     asb: 'Armor Set Builder', newSet: 'New set', asbEmpty: 'No sets yet. Tap + to create one.', equipment: 'Equipment', weapon: 'Weapon', talisman: 'Talisman', addDeco: 'Add decoration', freeSlots: 'Free slots', choose: 'Tap to choose', torsoNote: 'Each Torso Up piece repeats the points of the chest and its decorations.',
     combos: 'Combining', comboNote: 'Success rate without skills or Combo Books; quantity made per combination.',
     locations: 'Locations', points: 'points', point: 'Point', table: 'Table', gathering: 'Gathering', gatherNote: "Gathering points of the map with the chance of each item. The disc has two tables per map; which area each point is in, and which table each quest uses, is not decoded yet.",
@@ -85,6 +87,7 @@ const UI = {
     styleText: 'Apparence et organisation des écrans reprises des applications Gathering Hall Studios (MHGU Database, MHWorld Database), projets libres sous licence MIT.',
     legal: 'Projet de fan, non affilié à Capcom. Monster Hunter et les noms, icônes et images des monstres sont © CAPCOM.',
     dataVer: 'Données générées le',
+    recoil: 'Recul', deviation: 'Déviation', devDir: ['', 'Gauche', 'Droite', 'Les deux'], devLv: ['légère', 'forte'],
     asb: 'Créateur d\'ensemble', newSet: 'Nouvel ensemble', asbEmpty: 'Aucun ensemble. Touchez + pour en créer un.', equipment: 'Équipement', weapon: 'Arme', talisman: 'Talisman', addDeco: 'Ajouter un joyau', freeSlots: 'Fentes libres', choose: 'Touchez pour choisir', torsoNote: 'Chaque pièce avec Torse+ répète les points du buste et de ses joyaux.',
     combos: 'Combinaisons', comboNote: 'Taux de réussite sans talents ni livres de combinaison ; quantité obtenue par combinaison.',
     locations: 'Lieux', points: 'points', point: 'Point', table: 'Table', gathering: 'Récolte', gatherNote: "Points de récolte de la carte avec la probabilité de chaque objet. Le disque a deux tables par carte ; la zone de chaque point et la table utilisée par chaque quête ne sont pas encore décodées.",
@@ -114,6 +117,7 @@ const UI = {
     styleText: 'Aspecto y organización de las pantallas tomados de las apps de Gathering Hall Studios (MHGU Database, MHWorld Database), proyectos libres con licencia MIT.',
     legal: 'Proyecto de fans, no afiliado a Capcom. Monster Hunter y los nombres, iconos e imágenes de los monstruos son © CAPCOM.',
     dataVer: 'Datos generados el',
+    recoil: 'Retroceso', deviation: 'Desviación', devDir: ['', 'Izquierda', 'Derecha', 'Ambas'], devLv: ['leve', 'fuerte'],
     asb: 'Creador de conjuntos', newSet: 'Nuevo conjunto', asbEmpty: 'No hay conjuntos. Toca + para crear uno.', equipment: 'Equipo', weapon: 'Arma', talisman: 'Talismán', addDeco: 'Añadir joya', freeSlots: 'Ranuras libres', choose: 'Toca para elegir', torsoNote: 'Cada pieza con Torso+ repite los puntos del pecho y de sus joyas.',
     combos: 'Combinaciones', comboNote: 'Probabilidad de éxito sin habilidades ni libros de combinación; cantidad obtenida por combinación.',
     locations: 'Lugares', points: 'puntos', point: 'Punto', table: 'Tabla', gathering: 'Recolección', gatherNote: "Puntos de recolección del mapa con la probabilidad de cada objeto. El disco tiene dos tablas por mapa; aún no se ha descodificado en qué zona está cada punto ni qué tabla usa cada misión.",
@@ -143,6 +147,7 @@ const UI = {
     styleText: 'Aussehen und Aufbau der Bildschirme folgen den Apps von Gathering Hall Studios (MHGU Database, MHWorld Database), Open-Source-Projekte unter MIT-Lizenz.',
     legal: 'Fanprojekt, nicht mit Capcom verbunden. Monster Hunter sowie Namen, Symbole und Bilder der Monster sind © CAPCOM.',
     dataVer: 'Daten erstellt am',
+    recoil: 'Rückstoß', deviation: 'Abweichung', devDir: ['', 'Links', 'Rechts', 'Beide'], devLv: ['leicht', 'stark'],
     asb: 'Set-Planer', newSet: 'Neues Set', asbEmpty: 'Keine Sets. Tippe auf +, um eines zu erstellen.', equipment: 'Ausrüstung', weapon: 'Waffe', talisman: 'Talisman', addDeco: 'Juwel hinzufügen', freeSlots: 'Freie Slots', choose: 'Zum Auswählen tippen', torsoNote: 'Jedes Teil mit Torso auf wiederholt die Punkte des Brustschutzes und seiner Juwelen.',
     combos: 'Kombinieren', comboNote: 'Erfolgschance ohne Fähigkeiten oder Kombi-Bücher; Menge pro Kombination.',
     locations: 'Gebiete', points: 'Punkte', point: 'Punkt', table: 'Tabelle', gathering: 'Sammeln', gatherNote: "Sammelpunkte der Karte mit der Chance jedes Gegenstands. Die Disc hat zwei Tabellen pro Karte; in welchem Gebiet jeder Punkt liegt und welche Tabelle eine Quest nutzt, ist noch nicht entschlüsselt.",
@@ -517,7 +522,10 @@ function viewWeapon(id) {
   if (d) {
     h += '<div class="props">' + prop(T.rarity, d.rar ?? '–')
       + (d.slots != null ? prop(T.slots, `<span class="slots">${slotsTxt(d.slots)}</span>`) : '')
-      + (d.wt != null ? (d.atk ? prop(T.attack, d.atk) : '') + prop(T.weight, d.wt) + (d.rel ? prop(T.reload, d.rel) : '') + (d.rng ? prop(T.range, d.rng.toFixed(1)) : '') : '')
+      + (d.wt != null ? (d.atk ? prop(T.attack, d.atk) : '') + prop(T.weight, d.wt) + (d.rel ? prop(T.reload, d.rel) : '') + (d.rng ? prop(T.range, d.rng.toFixed(1)) : '')
+        + (d.rec != null ? prop(T.recoil, d.rec) : '') + (d.aff ? prop(T.affinity, (d.aff > 0 ? '+' : '') + d.aff + '%') : '')
+        + (d.dev != null ? prop(T.deviation, d.dev ? `${T.devDir[Math.ceil(d.dev / 2)]} (${T.devLv[(d.dev + 1) % 2]})` : T.none) : '')
+        + (d.devRed ? prop(T.deviation, '−' + d.devRed) : '') : '')
       + (d.price ? prop(T.buy, fmt(d.price) + 'z') : '') + '</div>';
     if (d.sharp) h += secH(T.sharpness) + `<div class="sharpbox"><div>${sharpSeg(d.sharp)}</div><div>${sharpSeg(d.sharpUp)} <small>${T.sharpUp}</small></div></div>`;
   }

@@ -7,7 +7,7 @@
 //   main.dol      pl_sharpness_tbl: 5 rows (GS+LS, SnS, Hammer, Lance, SwAxe) of 8 profiles x 7 u16 thresholds;
 //                 bar length = min(450, length*50 + 150), +50 with Sharpness +1
 //   com_data.rso  frame_data / barrel_data / stock_data: 0x24-byte rows by part id: +0x04 u16 raw attack (x1.2 in menu),
-//                 +0x08 weight, +0x09 reload, +0x0A range x100, +0x0E u16 price
+//                 +0x08 weight, +0x09 reload, +0x0A range x100, +0x0E u16 price (more fields below)
 // Usage: node tools/disc/weapons.js --disc <extracted disc DATA dir>
 'use strict';
 const fs = require('fs');
@@ -51,7 +51,14 @@ for (const [k, exp] of [['Frame', 'frame_data'], ['Barrel', 'barrel_data'], ['St
   out[k] = {};
   for (let id = 1; id < n; id++) {
     const p = base + id * 0x24;
-    out[k][id] = { atk: Math.round(b.readUInt16BE(p + 4) * 1.2), wt: b[p + 8], rel: b[p + 9], rng: b.readUInt16BE(p + 0x0A) / 100, price: b.readUInt16BE(p + 0x0E) };
+    // +0x02 rarity-1, +0x07 recoil, +0x10 frame deviation (0 none, 1/2 left, 3/4 right, 5/6 both; small/large)
+    // or barrel deviation reduction, +0x11 slots, +0x12 s8 affinity (checked against mh3-data guns_raw)
+    const o = { atk: Math.round(b.readUInt16BE(p + 4) * 1.2), wt: b[p + 8], rel: b[p + 9], rng: b.readUInt16BE(p + 0x0A) / 100, price: b.readUInt16BE(p + 0x0E),
+      rar: b[p + 2] + 1, slots: b[p + 0x11], aff: b.readInt8(p + 0x12) };
+    if (k !== 'Barrel') o.rec = b[p + 7];
+    if (k === 'Frame') o.dev = b[p + 0x10];
+    if (k === 'Barrel') o.devRed = b[p + 0x10];
+    out[k][id] = o;
   }
 }
 writeJson('weapons', out);
