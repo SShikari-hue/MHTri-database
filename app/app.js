@@ -27,6 +27,7 @@ const UI = {
     styleText: 'Aspetto e organizzazione delle schermate ripresi dalle app di Gathering Hall Studios (MHGU Database, MHWorld Database), progetti open source con licenza MIT.',
     legal: 'Progetto amatoriale, non affiliato a Capcom. Monster Hunter, i nomi, le icone e le immagini dei mostri sono © CAPCOM.',
     dataVer: 'Dati generati il',
+    carveBody: 'Intaglio corpo', carveTail: 'Intaglio coda', carveOther: 'Altro intaglio', carves: 'intagli', carve1: 'intaglio', shiny: 'Oggetto luccicante', capture: 'Cattura', breakOf: 'Rottura:', questReward: 'Ricompense quest', carry: 'Max', buy: 'Acquisto', sell: 'Vendita', g_ammo: 'Munizioni',
   },
   en: {
     app: 'MHTri Database', monsters: 'Monsters', weapons: 'Weapons', armor: 'Armor', items: 'Items', decos: 'Decorations', skills: 'Skills',
@@ -49,6 +50,7 @@ const UI = {
     styleText: 'Look and screen layout follow the Gathering Hall Studios apps (MHGU Database, MHWorld Database), open source projects under the MIT license.',
     legal: 'Fan project, not affiliated with Capcom. Monster Hunter and the monster names, icons and images are © CAPCOM.',
     dataVer: 'Data built on',
+    carveBody: 'Body carve', carveTail: 'Tail carve', carveOther: 'Other carve', carves: 'carves', carve1: 'carve', shiny: 'Shiny drop', capture: 'Capture', breakOf: 'Break:', questReward: 'Quest rewards', carry: 'Carry', buy: 'Buy', sell: 'Sell', g_ammo: 'Ammo',
   },
   fr: {
     app: 'MHTri Database', monsters: 'Monstres', weapons: 'Armes', armor: 'Armures', items: 'Objets', decos: 'Joyaux', skills: 'Talents',
@@ -71,6 +73,7 @@ const UI = {
     styleText: 'Apparence et organisation des écrans reprises des applications Gathering Hall Studios (MHGU Database, MHWorld Database), projets libres sous licence MIT.',
     legal: 'Projet de fan, non affilié à Capcom. Monster Hunter et les noms, icônes et images des monstres sont © CAPCOM.',
     dataVer: 'Données générées le',
+    carveBody: 'Découpe corps', carveTail: 'Découpe queue', carveOther: 'Autre découpe', carves: 'découpes', carve1: 'découpe', shiny: 'Objet brillant', capture: 'Capture', breakOf: 'Destruction :', questReward: 'Récompenses de quête', carry: 'Max', buy: 'Achat', sell: 'Vente', g_ammo: 'Munitions',
   },
   es: {
     app: 'MHTri Database', monsters: 'Monstruos', weapons: 'Armas', armor: 'Armaduras', items: 'Objetos', decos: 'Joyas', skills: 'Habilidades',
@@ -93,6 +96,7 @@ const UI = {
     styleText: 'Aspecto y organización de las pantallas tomados de las apps de Gathering Hall Studios (MHGU Database, MHWorld Database), proyectos libres con licencia MIT.',
     legal: 'Proyecto de fans, no afiliado a Capcom. Monster Hunter y los nombres, iconos e imágenes de los monstruos son © CAPCOM.',
     dataVer: 'Datos generados el',
+    carveBody: 'Despiece cuerpo', carveTail: 'Despiece cola', carveOther: 'Otro despiece', carves: 'despieces', carve1: 'despiece', shiny: 'Objeto brillante', capture: 'Captura', breakOf: 'Rotura:', questReward: 'Recompensas de misión', carry: 'Máx.', buy: 'Compra', sell: 'Venta', g_ammo: 'Munición',
   },
   de: {
     app: 'MHTri Database', monsters: 'Monster', weapons: 'Waffen', armor: 'Rüstungen', items: 'Gegenstände', decos: 'Juwelen', skills: 'Fähigkeiten',
@@ -115,6 +119,7 @@ const UI = {
     styleText: 'Aussehen und Aufbau der Bildschirme folgen den Apps von Gathering Hall Studios (MHGU Database, MHWorld Database), Open-Source-Projekte unter MIT-Lizenz.',
     legal: 'Fanprojekt, nicht mit Capcom verbunden. Monster Hunter sowie Namen, Symbole und Bilder der Monster sind © CAPCOM.',
     dataVer: 'Daten erstellt am',
+    carveBody: 'Körper schnitzen', carveTail: 'Schwanz schnitzen', carveOther: 'Weiteres Schnitzen', carves: 'Schnitzvorgänge', carve1: 'Schnitzvorgang', shiny: 'Glänzendes Objekt', capture: 'Fang', breakOf: 'Zerstört:', questReward: 'Quest-Belohnungen', carry: 'Max.', buy: 'Kauf', sell: 'Verkauf', g_ammo: 'Munition',
   },
 };
 
@@ -149,12 +154,34 @@ const P = { // Material Design icon paths (Apache 2.0) + MDI sword
 };
 const svg = (p, cls = '') => `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true"><path d="${P[p]}"/></svg>`;
 
-// item icon: colored bag by item group (in-game item icons are not extracted yet)
-const IC_COL = { m: '#b890c0', gen: '#90b0f8', oth: '#70c888', coin: '#e2a626' }; // item_purple, item_blue, item_green, item_gold
-const itemIcon = id => {
+// item icons: cells of the in-game grayscale atlas tinted with the item color, as the game draws them
+const ICON_CACHE = new Map();
+const ATLAS = DB.itemIcons ? Object.assign(new Image(), { src: DB.itemIcons.atlas }) : null;
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+function iconURL(ic, col) {
+  const key = ic + ':' + col;
+  if (ICON_CACHE.has(key)) return ICON_CACHE.get(key);
+  if (!ATLAS || !ATLAS.complete || !ATLAS.naturalWidth) return null;
+  const { cell: C, cols, colors } = DB.itemIcons;
+  const cv = document.createElement('canvas'); cv.width = cv.height = C;
+  const g = cv.getContext('2d');
+  const sx = (ic % cols) * C, sy = Math.floor(ic / cols) * C;
+  g.drawImage(ATLAS, sx, sy, C, C, 0, 0, C, C);
+  g.globalCompositeOperation = 'multiply'; g.fillStyle = colors[col] || '#ffffff'; g.fillRect(0, 0, C, C);
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(ATLAS, sx, sy, C, C, 0, 0, C, C);
+  const url = cv.toDataURL();
+  ICON_CACHE.set(key, url);
+  return url;
+}
+function paintIcons(root = document) {
+  root.querySelectorAll('img[data-ic]').forEach(img => { const [a, b] = img.dataset.ic.split(':'); const u = iconURL(+a, +b); if (u) { img.src = u; img.removeAttribute('data-ic'); } });
+}
+if (ATLAS) ATLAS.onload = () => paintIcons();
+const itemIcon = (id, cls = 'ic') => {
   const it = DB.items[id];
-  const c = IC_COL[it && it.g] || '#a0a0a0';
-  return `<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path fill="${c}" stroke="#555" stroke-width=".6" d="${P.bag}"/></svg>`;
+  if (!it || it.ic == null) return `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true"><path fill="#a0a0a0" d="${P.bag}"/></svg>`;
+  const u = iconURL(it.ic, it.col);
+  return u ? `<img class="${cls}" src="${u}" alt="">` : `<img class="${cls}" src="${BLANK}" data-ic="${it.ic}:${it.col}" alt="">`;
 };
 const KIND_ICON = { GS: 'sword', LS: 'sword', SnS: 'sword', Hammer: 'sword', Lance: 'sword', SwAxe: 'sword', Frame: 'gun', Barrel: 'gun', Stock: 'gun' };
 const kindName = k => (DB.kinds[lang] || DB.kinds.it)[k];
@@ -256,7 +283,7 @@ function weaponSpecial(s, short = false) {
 
 // ---------------------------------------------------------------- views
 const V = $('#view');
-function render(html) { V.innerHTML = html; }
+function render(html) { V.innerHTML = html; paintIcons(V); }
 
 // ----- monsters
 function viewMonsters() {
@@ -326,6 +353,26 @@ function dmgBlock(m) {
   h = secH(T.element) + `<div class="props">${best.map(([i, v]) => prop(DB.el[lang][i - 3], `<img src="${DB.elicon[i]}" alt="">${v ? '★'.repeat(v >= 25 ? 3 : v >= 15 ? 2 : 1) : '✕'}`)).join('')}</div>` + secH(T.damage) + h;
   return h;
 }
+// GHS-style rank tab: one section per way of getting items, rows = item, ×count, chance
+function lotRows(lot) {
+  return lot.map(([id, n, ch]) => {
+    const it = DB.items[id];
+    return row({ h: href('item', id), icon: itemIcon(id), nm: esc(it ? N(it.n) : '#' + id) + (n > 1 ? ` <small class="cnt">×${n}</small>` : ''), val: ch + '%', cls: 'dense' });
+  }).join('');
+}
+function monRewards(m, rank) {
+  const R = m.rew[rank];
+  let h = '';
+  R.carve.forEach((c, i) => {
+    const label = c.k === 0 ? T.carveBody : (c.k === 1 && R.tail) ? T.carveTail : T.carveOther;
+    h += secH(label, c.n > 1 ? `${c.n} ${T.carves}` : `1 ${T.carve1}`) + lotRows(c.lot);
+  });
+  if (R.shiny) h += secH(T.shiny) + lotRows(R.shiny);
+  if (R.capture) h += secH(T.capture) + lotRows(R.capture);
+  R.breaks.forEach((b, i) => { h += secH(`${T.breakOf} ${b.zn ? N(b.zn) : T.part + ' ' + b.part}`) + lotRows(b.lot); });
+  if (R.reward) h += secH(T.questReward) + lotRows(R.reward);
+  return `<div class="list">${h}</div>`;
+}
 function monMaterials(m, rank) {
   const ids = Object.entries(DB.items).filter(([, it]) => it.r === rank && (it.mon.includes(m.id))).sort((a, b) => (b[1].p ?? 0) - (a[1].p ?? 0));
   if (!ids.length) return `<div class="empty">${T.noData}</div>`;
@@ -333,8 +380,8 @@ function monMaterials(m, rank) {
 }
 function viewMonster(id, tab) {
   const m = MON[id]; if (!m) return notFound();
-  const hasLR = Object.values(DB.items).some(it => it.r === 'LR' && it.mon.includes(m.id));
-  const hasHR = Object.values(DB.items).some(it => it.r === 'HR' && it.mon.includes(m.id));
+  const hasLR = m.rew ? !!m.rew.lr : Object.values(DB.items).some(it => it.r === 'LR' && it.mon.includes(m.id));
+  const hasHR = m.rew ? !!m.rew.hr : Object.values(DB.items).some(it => it.r === 'HR' && it.mon.includes(m.id));
   const tabs = [['summary', T.summary], ['damage', T.damage]];
   if (hasLR) tabs.push(['lr', T.lr]);
   if (hasHR) tabs.push(['hr', T.hr]);
@@ -343,7 +390,7 @@ function viewMonster(id, tab) {
   if (tab === 'summary') render(`<div class="titlebar"><img class="ic" src="${m.icon}" alt=""><div><div class="nm">${esc(N(m.n))}</div></div></div>`
     + (m.img ? `<div class="hero"><img src="${m.img}" alt=""></div>` : '') + hpBlock(m) + ailBlock(m) + trapBlock(m) + breakBlock(m));
   else if (tab === 'damage') render(dmgBlock(m));
-  else render(monMaterials(m, tab === 'lr' ? 'LR' : 'HR'));
+  else render(m.rew ? monRewards(m, tab) : monMaterials(m, tab === 'lr' ? 'LR' : 'HR'));
 }
 
 // ----- weapons
@@ -479,7 +526,7 @@ function viewSkill(t) {
 }
 
 // ----- items
-const I_GROUPS = ['m', 'gen', 'oth', 'coin'];
+const I_GROUPS = ['m', 'gen', 'oth', 'ammo', 'coin'];
 function viewItems(tab) {
   if (!I_GROUPS.includes(tab)) tab = 'm';
   chrome({ title: T.items, top: true, tabs: I_GROUPS.map(g => [g, T['g_' + g]]), tab, base: '#/items', active: 'items' });
@@ -490,7 +537,7 @@ function viewItems(tab) {
     for (const m of DB.monsters) {
       const own = list.filter(([, it]) => it.mon.length === 1 && it.mon[0] === m.id);
       if (!own.length) continue;
-      h += secH(N(m.n), '', `<img class="ic" src="${m.icon}" alt="">`) + own.sort((a, b) => (a[1].r > b[1].r) - (a[1].r < b[1].r)).map(([id, it]) => itemRow(id, it)).join('');
+      h += secH(N(m.n), '', `<img class="ic" src="${m.icon}" alt="">`) + own.sort((a, b) => (a[1].r === 'HR') - (b[1].r === 'HR') || (a[1].rar || 0) - (b[1].rar || 0)).map(([id, it]) => itemRow(id, it)).join('');
     }
     const shared = list.filter(([, it]) => it.mon.length !== 1);
     if (shared.length) h += secH(T.other) + shared.map(([id, it]) => itemRow(id, it)).join('');
@@ -502,7 +549,17 @@ function viewItem(id) {
   const it = DB.items[id]; if (!it) return notFound();
   chrome({ title: N(it.n), active: 'items' });
   let h = `<div class="titlebar">${itemIcon(id)}<div><div class="nm">${esc(N(it.n))}</div><div class="sub">${esc(T['g_' + it.g] || '')}${it.r ? `<span class="badge ${it.r.toLowerCase()}">${it.r}</span>` : ''}</div></div></div>`;
-  if (it.mon.length || it.p != null) {
+  if (it.d && N(it.d)) h += `<div class="desc">${esc(N(it.d))}</div>`;
+  if (it.rar != null) h += `<div class="props">${prop(T.rarity, it.rar)}${prop(T.carry, it.max)}${prop(T.buy, it.buy ? fmt(it.buy) + 'z' : '–')}${prop(T.sell, fmt(it.sell) + 'z')}</div>`;
+  if (it.src && it.src.length) {
+    // monster sources like the GHS item "Monster" tab: monster, rank, method, chance
+    const how = s => s === 'carve0' ? T.carveBody : s === 'carve1' ? T.carveTail : s.startsWith('carve') ? T.carveOther : T[{ shiny: 'shiny', capture: 'capture', break: 'breakOf', reward: 'questReward' }[s]];
+    const best = {};
+    for (const [mid, rk, s, ch] of it.src) { const k = mid + rk + s; if (!best[k] || best[k][3] < ch) best[k] = [mid, rk, s, ch]; }
+    const rows = Object.values(best).sort((a, b) => (a[1] > b[1]) - (a[1] < b[1]) || b[3] - a[3]);
+    h += secH(T.source) + '<div class="list">' + rows.map(([mid, rk, s, ch]) => row({ h: href('monster', mid, rk), icon: monIcon(MON[mid]), nm: esc(N(MON[mid].n)),
+      sub: `<span class="badge ${rk}">${rk.toUpperCase()}</span> ${esc(how(s))}`, val: ch + '%' })).join('') + '</div>';
+  } else if (it.mon.length || it.p != null) {
     h += secH(T.source) + '<div class="list">' + it.mon.map(mid => row({ h: href('monster', mid, it.r === 'HR' ? 'hr' : 'lr'), icon: monIcon(MON[mid]), nm: esc(N(MON[mid].n)), val: it.p != null ? pct(it.p) : '' })).join('') + '</div>';
     if (it.p != null) h += `<div class="note">${T.chanceNote}</div>`;
   }

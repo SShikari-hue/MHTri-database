@@ -92,6 +92,9 @@ img { image-rendering: auto; }
 .li .sub { font-size: 12px; color: var(--text2); line-height: 16px; margin-top: 1px; }       /* cell_listitem_alt_label 12sp */
 .li .val { font-size: 16px; color: var(--text); text-align: right; flex: none; margin-left: 8px; }
 .li .val small { display: block; font-size: 12px; color: var(--text2); }
+.li img.ic[src^="data:image/png"], .titlebar img.ic { image-rendering: auto; }
+.li .cnt { color: var(--text2); font-size: 13px; }
+.li .sub .badge { margin-left: 0; margin-right: 4px; }
 .li .chev { width: 18px; height: 18px; fill: var(--text-na); margin-left: 4px; flex: none; }
 .sec { display: flex; align-items: center; min-height: var(--list-item); padding: 0 var(--pad-l); background: var(--light-accent);
   font-size: 14px; font-weight: 500; color: var(--text); }                                    /* section_header */

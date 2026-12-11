@@ -7,12 +7,14 @@ Done
 - [x] PWA manifest + service worker
 
 Next (straight from the disc, `tools/disc/`)
-- [ ] Full item list (all ids) with rarity, price, carry limit, in-game icon shape and color, description
-- [ ] Monster rewards per rank: carves (body/tail), capture, break rewards and shiny drops with real percentages (`em_data.rso`)
+- [x] Full item list (716 items) with rarity, price, carry limit, in-game icon shape and color, description (tools/disc/items.js)
+- [x] Monster rewards per rank: carves, shiny drops, capture, breaks, quest rewards (tools/disc/rewards.js)
 - [ ] Quests: village / city, LR/HR, stars, map, targets, time, reward, monster levels/HP, reward tables (`quest0X_*.bin`, `quest_data.rso`)
 - [ ] Locations and gathering points per zone and rank
 - [ ] Full sharpness bars, slots, rarity and price for weapons; bowgun frame/barrel/stock stats (`com_data.rso`)
 - [ ] Combining list
-- [ ] In-game item, armor and weapon icons (textures)
+- [x] In-game item icons (atlas tinted with item_kind_color_tbl)
+- [ ] Armor/weapon icons, small monsters (icon_m atlas)
+- [ ] Name the remaining break parts (Barroth, Uragaan tail, Lagiacrus chest, Agnaktor, Ceadeus)
 - [ ] Wishlists (GHS feature): add weapons/armor, total materials
 - [ ] Armor set builder

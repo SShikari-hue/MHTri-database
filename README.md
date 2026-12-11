@@ -34,11 +34,18 @@ the `app/` folder over http(s) once and "Add to home screen": the service worker
 node tools/build.js [--mats <MHTri-matscalculator/docs>] [--weak <MHTri-weakness/docs/index.html>]
 ```
 
-JSON files placed in `data/` (output of the disc extractors) are merged into the database under their file name.
+Data read straight from the extracted PAL disc (`DolphinTool extract`) goes to `data/*.json` and is merged by the build:
+
+```
+node tools/disc/items.js   --disc <disc>/DATA   # 716 items: names/descriptions (data00_*.bin), rarity, prices, carry limit, icon (com_data.rso Item_data, icon_ita.brres, main.dol colors)
+node tools/disc/rewards.js --disc <disc>/DATA   # per monster and rank: carves, shiny drops, capture, breaks (em_data.rso), quest rewards (quest_data.rso)
+```
+
+Formats and offsets are documented at the top of each extractor; structure names follow the community decompilation [InusualZ/mhtri-decomp](https://github.com/InusualZ/mhtri-decomp).
 
 `tools/shot.ps1` takes phone-size screenshots with headless Edge.
 
 ## License
 
 Code: MIT. Unofficial fan project, not affiliated with Capcom. Monster Hunter and the monster names,
-icons, models and textures are © CAPCOM. The repository contains no game files.
+icons, models and textures are © CAPCOM. The repository contains no game files, only values, names and icons read from them.
