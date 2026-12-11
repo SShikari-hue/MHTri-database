@@ -130,6 +130,11 @@ if (fs.existsSync(EXTRA)) for (const f of fs.readdirSync(EXTRA).filter(f => f.en
   X[path.basename(f, '.json')] = JSON.parse(read(path.join(EXTRA, f)));
 }
 
+// small monsters (tools/disc/smallmon.js): name, ecology, in-game icon; carves come with the rewards below
+if (X.smallmon) {
+  for (const s of X.smallmon) monsters.push({ id: s.id, n: s.n, small: true, icon: s.icon, eco: s.eco, hp: 0, zones: [], breaks: [] });
+  delete X.smallmon;
+}
 // full item table (tools/disc/items.js): every item, with the matscalculator grouping kept where known
 if (X.itemtable) {
   const T = X.itemtable;

@@ -87,8 +87,9 @@ const PART = {
   25: { 1: 'Zanne', 2: 'Gobba', 3: 'Pinne' },
 };
 
+const SMALL = [27, 34, 23, 28, 36, 33, 30, 31, 32, 26, 10, 11, 13, 17, 21, 22, 29];
 const out = {};
-for (const id of LARGE) {
+for (const id of [...LARGE, ...SMALL]) {
   const R = {};
   const drop = em.b.readUInt16BE(em.exports.em_drop_tbl_1 + id * 2);
   const pairs = [];

@@ -11,14 +11,13 @@ Next (straight from the disc, `tools/disc/`)
 - [x] Monster rewards per rank: carves, shiny drops, capture, breaks, quest rewards (tools/disc/rewards.js)
 - [x] Quests: 162 village / city / arena quests with goals, subquests, monsters with level and HP, rewards (tools/disc/quests.js)
 - [x] Monster ecology text
-- [ ] Small monsters (names, ecology, icon_m atlas, carves)
+- [x] Small monsters: names, ecology, icons, carves (tools/disc/smallmon.js)
 - [ ] Locations and gathering points per zone and rank
 - [x] Full sharpness bars, slots, rarity and price for weapons; bowgun part attack/weight/reload/range/price (tools/disc/weapons.js)
 - [ ] Bowgun part ammo capacities, recoil, deviation, slots
 - [ ] Combining list
 - [x] In-game item icons (atlas tinted with item_kind_color_tbl)
 - [x] Weapon / armor / decoration icons tinted by rarity
-- [ ] Small monster icons (icon_m atlas)
 - [ ] Name the remaining break parts (Barroth, Uragaan tail, Lagiacrus chest, Agnaktor, Ceadeus)
-- [ ] Wishlists (GHS feature): add weapons/armor, total materials
+- [x] Wishlists: named lists of weapons/armor/decorations, total materials, owned counts (localStorage)
 - [ ] Armor set builder

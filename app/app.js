@@ -27,6 +27,7 @@ const UI = {
     styleText: 'Aspetto e organizzazione delle schermate ripresi dalle app di Gathering Hall Studios (MHGU Database, MHWorld Database), progetti open source con licenza MIT.',
     legal: 'Progetto amatoriale, non affiliato a Capcom. Monster Hunter, i nomi, le icone e le immagini dei mostri sono © CAPCOM.',
     dataVer: 'Dati generati il',
+    large: 'Grandi', small: 'Piccoli', wishlists: 'Liste desideri', wishlist: 'Lista', newWishlist: 'Nuova lista', addToWishlist: 'Aggiungi alla lista', addedTo: 'Aggiunto a', cancel: 'Annulla', del: 'Elimina', wlItems: 'Contenuto', wishEmpty: 'Nessuna lista. Tocca + per crearne una.', wishHint: 'Aggiungi armi, armature e gioielli con il segnalibro in alto nella loro scheda.', ownedNote: 'Tocca + e − per segnare quanti materiali hai già.',
     weight: 'Peso', reload: 'Ricarica', range: 'Gittata',
     quests: 'Quest', village: 'Villaggio', city: 'Città', arena: 'Arena', goal: 'Obiettivo', subquest: 'Sottoquest', fee: 'Costo', rewardZ: 'Premio', time: 'Tempo', minutes: 'min', location: 'Luogo', client: 'Cliente', hrp: 'Punti GR', faint: 'Penalità svenimento', failCond: 'Fallimento', mainRewards: 'Ricompense principali', subRewards: 'Ricompense sottoquest', questOf: 'Quest',
     carveBody: 'Intaglio corpo', carveTail: 'Intaglio coda', carveOther: 'Altro intaglio', carves: 'intagli', carve1: 'intaglio', shiny: 'Oggetto luccicante', capture: 'Cattura', breakOf: 'Rottura:', questReward: 'Ricompense quest', carry: 'Max', buy: 'Acquisto', sell: 'Vendita', g_ammo: 'Munizioni',
@@ -52,6 +53,7 @@ const UI = {
     styleText: 'Look and screen layout follow the Gathering Hall Studios apps (MHGU Database, MHWorld Database), open source projects under the MIT license.',
     legal: 'Fan project, not affiliated with Capcom. Monster Hunter and the monster names, icons and images are © CAPCOM.',
     dataVer: 'Data built on',
+    large: 'Large', small: 'Small', wishlists: 'Wishlists', wishlist: 'Wishlist', newWishlist: 'New wishlist', addToWishlist: 'Add to wishlist', addedTo: 'Added to', cancel: 'Cancel', del: 'Delete', wlItems: 'Items', wishEmpty: 'No wishlists yet. Tap + to create one.', wishHint: 'Add weapons, armor and decorations with the bookmark button on their page.', ownedNote: 'Tap + and − to track how many materials you already have.',
     weight: 'Weight', reload: 'Reload', range: 'Range',
     quests: 'Quests', village: 'Village', city: 'City', arena: 'Arena', goal: 'Goal', subquest: 'Subquest', fee: 'Fee', rewardZ: 'Reward', time: 'Time', minutes: 'min', location: 'Location', client: 'Client', hrp: 'HRP', faint: 'Faint penalty', failCond: 'Failure', mainRewards: 'Main rewards', subRewards: 'Subquest rewards', questOf: 'Quest',
     carveBody: 'Body carve', carveTail: 'Tail carve', carveOther: 'Other carve', carves: 'carves', carve1: 'carve', shiny: 'Shiny drop', capture: 'Capture', breakOf: 'Break:', questReward: 'Quest rewards', carry: 'Carry', buy: 'Buy', sell: 'Sell', g_ammo: 'Ammo',
@@ -77,6 +79,7 @@ const UI = {
     styleText: 'Apparence et organisation des écrans reprises des applications Gathering Hall Studios (MHGU Database, MHWorld Database), projets libres sous licence MIT.',
     legal: 'Projet de fan, non affilié à Capcom. Monster Hunter et les noms, icônes et images des monstres sont © CAPCOM.',
     dataVer: 'Données générées le',
+    large: 'Grands', small: 'Petits', wishlists: 'Listes de souhaits', wishlist: 'Liste', newWishlist: 'Nouvelle liste', addToWishlist: 'Ajouter à la liste', addedTo: 'Ajouté à', cancel: 'Annuler', del: 'Supprimer', wlItems: 'Contenu', wishEmpty: 'Aucune liste. Touchez + pour en créer une.', wishHint: 'Ajoutez armes, armures et joyaux avec le signet en haut de leur page.', ownedNote: 'Touchez + et − pour noter les matériaux que vous avez déjà.',
     weight: 'Poids', reload: 'Rechargement', range: 'Portée',
     quests: 'Quêtes', village: 'Village', city: 'Ville', arena: 'Arène', goal: 'Objectif', subquest: 'Sous-quête', fee: 'Coût', rewardZ: 'Prime', time: 'Temps', minutes: 'min', location: 'Lieu', client: 'Client', hrp: 'Points RC', faint: 'Pénalité KO', failCond: 'Échec', mainRewards: 'Récompenses principales', subRewards: 'Récompenses de sous-quête', questOf: 'Quête',
     carveBody: 'Découpe corps', carveTail: 'Découpe queue', carveOther: 'Autre découpe', carves: 'découpes', carve1: 'découpe', shiny: 'Objet brillant', capture: 'Capture', breakOf: 'Destruction :', questReward: 'Récompenses de quête', carry: 'Max', buy: 'Achat', sell: 'Vente', g_ammo: 'Munitions',
@@ -102,6 +105,7 @@ const UI = {
     styleText: 'Aspecto y organización de las pantallas tomados de las apps de Gathering Hall Studios (MHGU Database, MHWorld Database), proyectos libres con licencia MIT.',
     legal: 'Proyecto de fans, no afiliado a Capcom. Monster Hunter y los nombres, iconos e imágenes de los monstruos son © CAPCOM.',
     dataVer: 'Datos generados el',
+    large: 'Grandes', small: 'Pequeños', wishlists: 'Listas de deseos', wishlist: 'Lista', newWishlist: 'Nueva lista', addToWishlist: 'Añadir a la lista', addedTo: 'Añadido a', cancel: 'Cancelar', del: 'Eliminar', wlItems: 'Contenido', wishEmpty: 'No hay listas. Toca + para crear una.', wishHint: 'Añade armas, armaduras y joyas con el marcador de arriba en su página.', ownedNote: 'Toca + y − para anotar los materiales que ya tienes.',
     weight: 'Peso', reload: 'Recarga', range: 'Alcance',
     quests: 'Misiones', village: 'Aldea', city: 'Ciudad', arena: 'Arena', goal: 'Objetivo', subquest: 'Submisión', fee: 'Coste', rewardZ: 'Recompensa', time: 'Tiempo', minutes: 'min', location: 'Lugar', client: 'Cliente', hrp: 'Puntos RC', faint: 'Penalización', failCond: 'Fracaso', mainRewards: 'Recompensas principales', subRewards: 'Recompensas de submisión', questOf: 'Misión',
     carveBody: 'Despiece cuerpo', carveTail: 'Despiece cola', carveOther: 'Otro despiece', carves: 'despieces', carve1: 'despiece', shiny: 'Objeto brillante', capture: 'Captura', breakOf: 'Rotura:', questReward: 'Recompensas de misión', carry: 'Máx.', buy: 'Compra', sell: 'Venta', g_ammo: 'Munición',
@@ -127,6 +131,7 @@ const UI = {
     styleText: 'Aussehen und Aufbau der Bildschirme folgen den Apps von Gathering Hall Studios (MHGU Database, MHWorld Database), Open-Source-Projekte unter MIT-Lizenz.',
     legal: 'Fanprojekt, nicht mit Capcom verbunden. Monster Hunter sowie Namen, Symbole und Bilder der Monster sind © CAPCOM.',
     dataVer: 'Daten erstellt am',
+    large: 'Groß', small: 'Klein', wishlists: 'Wunschlisten', wishlist: 'Liste', newWishlist: 'Neue Liste', addToWishlist: 'Zur Wunschliste', addedTo: 'Hinzugefügt zu', cancel: 'Abbrechen', del: 'Löschen', wlItems: 'Inhalt', wishEmpty: 'Keine Listen. Tippe auf +, um eine zu erstellen.', wishHint: 'Füge Waffen, Rüstungen und Juwelen mit dem Lesezeichen oben auf ihrer Seite hinzu.', ownedNote: 'Tippe auf + und −, um vorhandene Materialien zu zählen.',
     weight: 'Gewicht', reload: 'Nachladen', range: 'Reichweite',
     quests: 'Quests', village: 'Dorf', city: 'Stadt', arena: 'Arena', goal: 'Ziel', subquest: 'Nebenquest', fee: 'Gebühr', rewardZ: 'Belohnung', time: 'Zeit', minutes: 'Min.', location: 'Ort', client: 'Auftraggeber', hrp: 'JR-Punkte', faint: 'Abzug bei Ohnmacht', failCond: 'Fehlschlag', mainRewards: 'Hauptbelohnungen', subRewards: 'Nebenquest-Belohnungen', questOf: 'Quest',
     carveBody: 'Körper schnitzen', carveTail: 'Schwanz schnitzen', carveOther: 'Weiteres Schnitzen', carves: 'Schnitzvorgänge', carve1: 'Schnitzvorgang', shiny: 'Glänzendes Objekt', capture: 'Fang', breakOf: 'Zerstört:', questReward: 'Quest-Belohnungen', carry: 'Max.', buy: 'Kauf', sell: 'Verkauf', g_ammo: 'Munition',
@@ -161,6 +166,10 @@ const P = { // Material Design icon paths (Apache 2.0) + MDI sword
   tune: 'M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z',
   info: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z',
   gun: 'M7 5h14v4h-2v2h-3l-1 3h-3l-1 4H6l1-4H4v-3l3-2V5z',
+  bookmark: 'M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z',
+  bookmarkAdd: 'M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm-2 8h-2v2h-2v-2H9V9h2V7h2v2h2v2z',
+  add: 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
+  del: 'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
   quest: 'M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z',
 };
 const svg = (p, cls = '') => `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true"><path d="${P[p]}"/></svg>`;
@@ -227,7 +236,7 @@ const ARMOR_SER = {}; for (const s of DB.series) for (const p of s.p) ARMOR_SER[
 
 // ---------------------------------------------------------------- chrome: toolbar, drawer, tabs
 const NAV = [
-  ['monsters', 'mon'], ['weapons', 'sword'], ['armor', 'shield'], ...(DB.quests ? [['quests', 'quest']] : []), ['items', 'bag'], ['decos', 'gem'], ['skills', 'star'],
+  ['monsters', 'mon'], ['weapons', 'sword'], ['armor', 'shield'], ...(DB.quests ? [['quests', 'quest']] : []), ['items', 'bag'], ['decos', 'gem'], ['skills', 'star'], ['wishlists', 'bookmark'],
   '-', ['settings', 'tune'], ['about', 'info'],
 ];
 function drawerIcon(k) {
@@ -256,8 +265,14 @@ $('#search-close').onclick = () => history.back();
 let searchTimer;
 $('#search-input').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => renderSearch($('#search-input').value), 120); });
 
-function chrome({ title, top = false, tabs = null, tab = null, base = '', active = '' }) {
+function chrome({ title, top = false, tabs = null, tab = null, base = '', active = '', action = null, fab = null }) {
   isTop = top;
+  const ab = $('#act-btn');
+  ab.hidden = !action;
+  if (action) { ab.innerHTML = svg(action.icon); ab.setAttribute('aria-label', action.label || ''); ab.onclick = action.run; }
+  const fb = $('#fab');
+  fb.hidden = !fab;
+  if (fab) { fb.innerHTML = svg(fab.icon); fb.onclick = fab.run; }
   $('#nav-btn').innerHTML = svg(top ? 'menu' : 'back');
   $('#tb-title').textContent = title;
   document.title = title === T.app ? T.app : `${title} · ${T.app}`;
@@ -312,9 +327,13 @@ const V = $('#view');
 function render(html) { V.innerHTML = html; paintIcons(V); }
 
 // ----- monsters
-function viewMonsters() {
-  chrome({ title: T.monsters, top: true, active: 'monsters' });
-  render(`<div class="list">${DB.monsters.map(m => row({ h: href('monster', m.id), icon: monIcon(m), nm: esc(N(m.n)), large: true })).join('')}</div>`);
+function viewMonsters(tab) {
+  const hasSmall = DB.monsters.some(m => m.small);
+  const tabs = hasSmall ? [['large', T.large], ['small', T.small]] : null;
+  if (tab !== 'small') tab = 'large';
+  chrome({ title: T.monsters, top: true, active: 'monsters', tabs, tab, base: '#/monsters' });
+  const list = DB.monsters.filter(m => !!m.small === (tab === 'small'));
+  render(`<div class="list">${list.map(m => row({ h: href('monster', m.id), icon: monIcon(m), nm: esc(N(m.n)), large: true })).join('')}</div>`);
 }
 
 function hpBlock(m) {
@@ -408,7 +427,7 @@ function viewMonster(id, tab) {
   const m = MON[id]; if (!m) return notFound();
   const hasLR = m.rew ? !!m.rew.lr : Object.values(DB.items).some(it => it.r === 'LR' && it.mon.includes(m.id));
   const hasHR = m.rew ? !!m.rew.hr : Object.values(DB.items).some(it => it.r === 'HR' && it.mon.includes(m.id));
-  const tabs = [['summary', T.summary], ['damage', T.damage]];
+  const tabs = m.small ? [['summary', T.summary]] : [['summary', T.summary], ['damage', T.damage]];
   if (hasLR) tabs.push(['lr', T.lr]);
   if (hasHR) tabs.push(['hr', T.hr]);
   const mq = (DB.quests || []).filter(q => q.mons.some(x => x.em === m.id));
@@ -427,7 +446,7 @@ function viewMonster(id, tab) {
   }
   chrome({ title: N(m.n), tabs, tab, base: href('monster', id), active: 'monsters' });
   if (tab === 'summary') render(`<div class="titlebar"><img class="ic" src="${m.icon}" alt=""><div><div class="nm">${esc(N(m.n))}</div></div></div>`
-    + (m.img ? `<div class="hero"><img src="${m.img}" alt=""></div>` : '') + (m.eco ? `<div class="desc">${esc(N(m.eco))}</div>` : '') + hpBlock(m) + ailBlock(m) + trapBlock(m) + breakBlock(m));
+    + (m.img ? `<div class="hero"><img src="${m.img}" alt=""></div>` : '') + (m.eco ? `<div class="desc">${esc(N(m.eco))}</div>` : '') + (m.small ? '' : hpBlock(m) + ailBlock(m)) + trapBlock(m) + breakBlock(m));
   else if (tab === 'damage') render(dmgBlock(m));
   else render(m.rew ? monRewards(m, tab) : monMaterials(m, tab === 'lr' ? 'LR' : 'HR'));
 }
@@ -464,7 +483,7 @@ function viewWeaponTree(kind) {
 }
 function viewWeapon(id) {
   const w = WEP[id]; if (!w) return notFound();
-  chrome({ title: N(w.n), active: 'weapons' });
+  chrome({ title: N(w.n), active: 'weapons', action: wlAction('w', w.id) });
   let h = `<div class="titlebar">${wIcon(w)}<div><div class="nm">${esc(N(w.n))}</div><div class="sub">${esc(kindName(w.k))}</div></div></div>`;
   const s = w.s;
   if (s) {
@@ -522,7 +541,7 @@ function skillList(sk) {
 }
 function viewArmorPiece(id) {
   const a = ARM[id]; if (!a) return notFound();
-  chrome({ title: N(a.n), active: 'armor' });
+  chrome({ title: N(a.n), active: 'armor', action: wlAction('a', a.id) });
   const s = SER[ARMOR_SER[id]];
   let h = `<div class="titlebar">${eqIcon(a.k, a.rar)}<div><div class="nm">${esc(N(a.n))}</div><div class="sub">${esc(N(DB.terms[a.k]))}${a.hr ? '<span class="badge hr">HR</span>' : '<span class="badge lr">LR</span>'}</div></div></div>`;
   h += `<div class="props">${prop(T.defense, a.df)}${prop(T.slots, `<span class="slots">${slotsTxt(a.sl)}</span>`)}${prop(T.rarity, a.rar)}`
@@ -543,7 +562,7 @@ function viewDecos() {
 }
 function viewDeco(id) {
   const d = DEC[id]; if (!d) return notFound();
-  chrome({ title: N(d.n), active: 'decos' });
+  chrome({ title: N(d.n), active: 'decos', action: wlAction('d', d.id) });
   let h = `<div class="titlebar">${decoIcon(d)}<div><div class="nm">${esc(N(d.n))}</div></div></div>`;
   h += `<div class="props">${prop(T.slots, `<span class="slots">${slotsTxt(d.sz)}</span>`)}</div>`;
   h += secH(T.skills) + '<div class="list">' + skillList(d.sk) + '</div>';
@@ -683,6 +702,73 @@ function viewQuest(id) {
   render(h);
 }
 
+// ----- wishlists (GHS feature): named lists of equipment with the total materials and owned counts
+const WL_KEY = 'mhtri-db-wishlists';
+const wlLoad = () => { try { return JSON.parse(localStorage.getItem(WL_KEY)) || []; } catch { return []; } };
+const wlSave = l => localStorage.setItem(WL_KEY, JSON.stringify(l));
+const wlObj = e => e.t === 'w' ? WEP[e.id] : e.t === 'a' ? ARM[e.id] : DEC[e.id];
+const wlCost = e => { const o = wlObj(e); return o ? (o.cr || o.up || {}) : {}; };
+function snack(msg) { const s = $('#snack'); s.textContent = msg; s.hidden = false; clearTimeout(snack.t); snack.t = setTimeout(() => { s.hidden = true; }, 2200); }
+function dialog(title, body, actions) {
+  const d = $('#dialog');
+  d.querySelector('.dlg-t').textContent = title;
+  d.querySelector('.dlg-b').innerHTML = body;
+  const a = d.querySelector('.dlg-a'); a.innerHTML = '';
+  for (const [label, fn] of actions) { const b = document.createElement('button'); b.textContent = label; b.onclick = () => { if (fn() !== false) d.hidden = true; }; a.append(b); }
+  d.hidden = false; d.onclick = e => { if (e.target === d) d.hidden = true; };
+  paintIcons(d);
+  const inp = d.querySelector('input'); if (inp) inp.focus();
+  return d;
+}
+function wlNew(then) {
+  dialog(T.newWishlist, `<input id="wl-name" value="${esc(T.wishlist)} ${wlLoad().length + 1}">`, [[T.cancel, () => {}], ['OK', () => {
+    const name = $('#wl-name').value.trim() || T.wishlist; const l = wlLoad();
+    const w = { id: Date.now(), name, entries: [], owned: {} }; l.push(w); wlSave(l); if (then) then(w); else route();
+  }]]);
+}
+function wlAddTo(t, id) {
+  const add = wid => { const l = wlLoad(), w = l.find(x => x.id === wid); const e = w.entries.find(x => x.t === t && x.id === id);
+    if (e) e.q++; else w.entries.push({ t, id, q: 1 }); wlSave(l); snack(`${T.addedTo} ${w.name}`); };
+  const l = wlLoad();
+  if (!l.length) return wlNew(w => add(w.id));
+  if (l.length === 1) return add(l[0].id);
+  const d = dialog(T.addToWishlist, '<div class="list">' + l.map(w => `<a class="li" data-w="${w.id}">${svg('bookmark', 'ic')}<div class="tx"><div class="nm">${esc(w.name)}</div></div></a>`).join('') + '</div>', [[T.cancel, () => {}]]);
+  d.querySelectorAll('[data-w]').forEach(a => a.onclick = () => { add(+a.dataset.w); d.hidden = true; });
+}
+const wlAction = (t, id) => ({ icon: 'bookmarkAdd', label: T.addToWishlist, run: () => wlAddTo(t, id) });
+function viewWishlists() {
+  chrome({ title: T.wishlists, top: true, active: 'wishlists', fab: { icon: 'add', run: () => wlNew() } });
+  const l = wlLoad();
+  render(l.length ? '<div class="list">' + l.map(w => row({ h: href('wishlist', w.id), icon: svg('bookmark', 'ic'), nm: esc(w.name), sub: `${w.entries.reduce((a, e) => a + e.q, 0)} ${T.pieces}` })).join('') + '</div>'
+    : `<div class="empty">${T.wishEmpty}</div>`);
+}
+function viewWishlist(id, tab) {
+  const l = wlLoad(), w = l.find(x => x.id === +id); if (!w) return notFound();
+  const tabs = [['items', T.wlItems], ['mats', T.materials]];
+  if (!tabs.some(x => x[0] === tab)) tab = 'items';
+  chrome({ title: w.name, tabs, tab, base: href('wishlist', id), active: 'wishlists',
+    action: { icon: 'del', label: T.del, run: () => dialog(T.del + '?', esc(w.name), [[T.cancel, () => {}], ['OK', () => { wlSave(wlLoad().filter(x => x.id !== w.id)); location.replace('#/wishlists'); }]]) } });
+  const save = () => { const all = wlLoad(); all[all.findIndex(x => x.id === w.id)] = w; wlSave(all); };
+  if (tab === 'items') {
+    if (!w.entries.length) return render(`<div class="empty">${T.wishHint}</div>`);
+    render('<div class="list">' + w.entries.map((e, i) => { const o = wlObj(e); if (!o) return '';
+      const icon = e.t === 'w' ? wIcon(o) : e.t === 'a' ? eqIcon(o.k, o.rar) : decoIcon(o);
+      const h = href(e.t === 'w' ? 'weapon' : e.t === 'a' ? 'armor-piece' : 'deco', e.id);
+      return `<div class="li"><a href="${h}" style="display:contents">${icon}<div class="tx"><div class="nm">${esc(N(o.n))}</div><div class="sub">${esc(e.t === 'w' ? kindName(o.k) : e.t === 'a' ? N(DB.terms[o.k]) : T.decos)}</div></div></a>`
+        + `<div class="qty"><button data-i="${i}" data-d="-1">−</button><b>${e.q}</b><button data-i="${i}" data-d="1">+</button></div></div>`; }).join('') + '</div>');
+    V.querySelectorAll('.qty button').forEach(b => b.onclick = () => { const e = w.entries[+b.dataset.i]; e.q += +b.dataset.d; if (e.q <= 0) w.entries.splice(+b.dataset.i, 1); save(); route(); });
+  } else {
+    const tot = {};
+    for (const e of w.entries) for (const [it, q] of Object.entries(wlCost(e))) tot[it] = (tot[it] || 0) + q * e.q;
+    const ids = Object.keys(tot).sort((a, b) => N(DB.items[a] ? DB.items[a].n : a).localeCompare(N(DB.items[b] ? DB.items[b].n : b), lang));
+    if (!ids.length) return render(`<div class="empty">${T.wishHint}</div>`);
+    render(`<div class="note">${T.ownedNote}</div><div class="list">` + ids.map(it => { const own = w.owned[it] || 0, need = tot[it];
+      return `<div class="li${own >= need ? ' done' : ''}"><a href="${href('item', it)}" style="display:contents">${itemIcon(it)}<div class="tx"><div class="nm">${esc(DB.items[it] ? N(DB.items[it].n) : '#' + it)}</div><div class="sub">${own} / ${need}</div></div></a>`
+        + `<div class="qty"><button data-it="${it}" data-d="-1">−</button><b>${own}</b><button data-it="${it}" data-d="1">+</button></div></div>`; }).join('') + '</div>');
+    V.querySelectorAll('.qty button').forEach(b => b.onclick = () => { const it = b.dataset.it; w.owned[it] = Math.max(0, (w.owned[it] || 0) + +b.dataset.d); save(); const y = window.scrollY; route(); window.scrollTo(0, y); });
+  }
+}
+
 // ----- search
 function renderSearch(q) {
   q = q.trim().toLowerCase();
@@ -743,7 +829,7 @@ function route() {
   route.tab = b;
   $('#searchbar').hidden = true;
   switch (page) {
-    case 'monsters': viewMonsters(); break;
+    case 'monsters': viewMonsters(a); break;
     case 'monster': viewMonster(a, b); break;
     case 'weapons': a ? viewWeaponTree(a) : viewWeapons(); break;
     case 'weapon': viewWeapon(a); break;
@@ -757,6 +843,8 @@ function route() {
     case 'quest': viewQuest(+a); break;
     case 'items': viewItems(a); break;
     case 'item': viewItem(a); break;
+    case 'wishlists': viewWishlists(); break;
+    case 'wishlist': viewWishlist(a, b); break;
     case 'search': viewSearch(); break;
     case 'settings': viewSettings(); break;
     case 'about': viewAbout(); break;
