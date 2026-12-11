@@ -23,6 +23,7 @@ the `app/` folder over http(s) once and "Add to home screen": the service worker
 | Locations | Gathering points of each map with the chance of every item (two tables per map on the disc) |
 | Decorations | Slots, skills and recipe |
 | Skills | Skill trees: activations, armor pieces and decorations with points |
+| Armor Set Builder | Sets of five armor pieces, weapon slots and a talisman with decorations; summary with defense, skill points and active skills (Torso Up included), saved in the browser |
 | Wishlists | Named lists of weapons, armor and decorations (bookmark button on their page) with the total materials and an owned counter, saved in the browser |
 | Search | Every name in all five languages |
 | Settings | Language: Italiano, English, Français, Español, Deutsch (official names from the PAL disc) |

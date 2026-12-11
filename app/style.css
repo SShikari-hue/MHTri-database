@@ -198,6 +198,15 @@ table.dmg td .ic { width: 20px; height: 20px; vertical-align: middle; margin-rig
 .qty button { width: 32px; height: 32px; border-radius: 50%; font-size: 20px; color: var(--primary); line-height: 1; }
 .qty button:active { background: var(--selected); }
 .qty b { min-width: 28px; text-align: center; font-weight: 500; }
+.asb .sub-li { padding-left: 48px; background: #fafafa; }
+.asb .sub-li .ic { width: 24px; height: 24px; }
+.asb .sub-li.add .nm { color: var(--accent); font-size: 14px; }
+.asb .sub-li.add svg.ic { fill: var(--accent); }
+.asb span.ic svg { width: 28px; height: 28px; fill: var(--primary); }
+.xbtn { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.xbtn svg { width: 18px; height: 18px; fill: var(--text-na); }
+.xbtn:active { background: var(--selected); }
+.dlg select, .dlg input[type=number] { font: inherit; padding: 4px; border: 1px solid #ccc; border-radius: 2px; }
 .li.done .nm { color: var(--text-na); text-decoration: line-through; }
 .li.done { background: #eef5ee; }
 

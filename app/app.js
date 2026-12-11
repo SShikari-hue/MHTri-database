@@ -27,6 +27,7 @@ const UI = {
     styleText: 'Aspetto e organizzazione delle schermate ripresi dalle app di Gathering Hall Studios (MHGU Database, MHWorld Database), progetti open source con licenza MIT.',
     legal: 'Progetto amatoriale, non affiliato a Capcom. Monster Hunter, i nomi, le icone e le immagini dei mostri sono © CAPCOM.',
     dataVer: 'Dati generati il',
+    asb: 'Costruttore set', newSet: 'Nuovo set', asbEmpty: 'Nessun set. Tocca + per crearne uno.', equipment: 'Equipaggiamento', weapon: 'Arma', talisman: 'Talismano', addDeco: 'Aggiungi gioiello', freeSlots: 'Spazi liberi', choose: 'Tocca per scegliere', torsoNote: 'Ogni pezzo con Busto su ripete i punti del pettorale e dei suoi gioielli.',
     combos: 'Combinazioni', comboNote: 'Probabilità di riuscita senza abilità né libri delle combinazioni; quantità ottenuta per combinazione.',
     locations: 'Luoghi', points: 'punti', point: 'Punto', table: 'Tabella', gathering: 'Raccolta', gatherNote: "Punti di raccolta della mappa con le probabilità di ogni oggetto. Il disco ha due tabelle per mappa; in quale area si trovi ogni punto e quale tabella usi ciascuna quest non è ancora stato decodificato.",
     large: 'Grandi', small: 'Piccoli', wishlists: 'Liste desideri', wishlist: 'Lista', newWishlist: 'Nuova lista', addToWishlist: 'Aggiungi alla lista', addedTo: 'Aggiunto a', cancel: 'Annulla', del: 'Elimina', wlItems: 'Contenuto', wishEmpty: 'Nessuna lista. Tocca + per crearne una.', wishHint: 'Aggiungi armi, armature e gioielli con il segnalibro in alto nella loro scheda.', ownedNote: 'Tocca + e − per segnare quanti materiali hai già.',
@@ -55,6 +56,7 @@ const UI = {
     styleText: 'Look and screen layout follow the Gathering Hall Studios apps (MHGU Database, MHWorld Database), open source projects under the MIT license.',
     legal: 'Fan project, not affiliated with Capcom. Monster Hunter and the monster names, icons and images are © CAPCOM.',
     dataVer: 'Data built on',
+    asb: 'Armor Set Builder', newSet: 'New set', asbEmpty: 'No sets yet. Tap + to create one.', equipment: 'Equipment', weapon: 'Weapon', talisman: 'Talisman', addDeco: 'Add decoration', freeSlots: 'Free slots', choose: 'Tap to choose', torsoNote: 'Each Torso Up piece repeats the points of the chest and its decorations.',
     combos: 'Combining', comboNote: 'Success rate without skills or Combo Books; quantity made per combination.',
     locations: 'Locations', points: 'points', point: 'Point', table: 'Table', gathering: 'Gathering', gatherNote: "Gathering points of the map with the chance of each item. The disc has two tables per map; which area each point is in, and which table each quest uses, is not decoded yet.",
     large: 'Large', small: 'Small', wishlists: 'Wishlists', wishlist: 'Wishlist', newWishlist: 'New wishlist', addToWishlist: 'Add to wishlist', addedTo: 'Added to', cancel: 'Cancel', del: 'Delete', wlItems: 'Items', wishEmpty: 'No wishlists yet. Tap + to create one.', wishHint: 'Add weapons, armor and decorations with the bookmark button on their page.', ownedNote: 'Tap + and − to track how many materials you already have.',
@@ -83,6 +85,7 @@ const UI = {
     styleText: 'Apparence et organisation des écrans reprises des applications Gathering Hall Studios (MHGU Database, MHWorld Database), projets libres sous licence MIT.',
     legal: 'Projet de fan, non affilié à Capcom. Monster Hunter et les noms, icônes et images des monstres sont © CAPCOM.',
     dataVer: 'Données générées le',
+    asb: 'Créateur d\'ensemble', newSet: 'Nouvel ensemble', asbEmpty: 'Aucun ensemble. Touchez + pour en créer un.', equipment: 'Équipement', weapon: 'Arme', talisman: 'Talisman', addDeco: 'Ajouter un joyau', freeSlots: 'Fentes libres', choose: 'Touchez pour choisir', torsoNote: 'Chaque pièce avec Torse+ répète les points du buste et de ses joyaux.',
     combos: 'Combinaisons', comboNote: 'Taux de réussite sans talents ni livres de combinaison ; quantité obtenue par combinaison.',
     locations: 'Lieux', points: 'points', point: 'Point', table: 'Table', gathering: 'Récolte', gatherNote: "Points de récolte de la carte avec la probabilité de chaque objet. Le disque a deux tables par carte ; la zone de chaque point et la table utilisée par chaque quête ne sont pas encore décodées.",
     large: 'Grands', small: 'Petits', wishlists: 'Listes de souhaits', wishlist: 'Liste', newWishlist: 'Nouvelle liste', addToWishlist: 'Ajouter à la liste', addedTo: 'Ajouté à', cancel: 'Annuler', del: 'Supprimer', wlItems: 'Contenu', wishEmpty: 'Aucune liste. Touchez + pour en créer une.', wishHint: 'Ajoutez armes, armures et joyaux avec le signet en haut de leur page.', ownedNote: 'Touchez + et − pour noter les matériaux que vous avez déjà.',
@@ -111,6 +114,7 @@ const UI = {
     styleText: 'Aspecto y organización de las pantallas tomados de las apps de Gathering Hall Studios (MHGU Database, MHWorld Database), proyectos libres con licencia MIT.',
     legal: 'Proyecto de fans, no afiliado a Capcom. Monster Hunter y los nombres, iconos e imágenes de los monstruos son © CAPCOM.',
     dataVer: 'Datos generados el',
+    asb: 'Creador de conjuntos', newSet: 'Nuevo conjunto', asbEmpty: 'No hay conjuntos. Toca + para crear uno.', equipment: 'Equipo', weapon: 'Arma', talisman: 'Talismán', addDeco: 'Añadir joya', freeSlots: 'Ranuras libres', choose: 'Toca para elegir', torsoNote: 'Cada pieza con Torso+ repite los puntos del pecho y de sus joyas.',
     combos: 'Combinaciones', comboNote: 'Probabilidad de éxito sin habilidades ni libros de combinación; cantidad obtenida por combinación.',
     locations: 'Lugares', points: 'puntos', point: 'Punto', table: 'Tabla', gathering: 'Recolección', gatherNote: "Puntos de recolección del mapa con la probabilidad de cada objeto. El disco tiene dos tablas por mapa; aún no se ha descodificado en qué zona está cada punto ni qué tabla usa cada misión.",
     large: 'Grandes', small: 'Pequeños', wishlists: 'Listas de deseos', wishlist: 'Lista', newWishlist: 'Nueva lista', addToWishlist: 'Añadir a la lista', addedTo: 'Añadido a', cancel: 'Cancelar', del: 'Eliminar', wlItems: 'Contenido', wishEmpty: 'No hay listas. Toca + para crear una.', wishHint: 'Añade armas, armaduras y joyas con el marcador de arriba en su página.', ownedNote: 'Toca + y − para anotar los materiales que ya tienes.',
@@ -139,6 +143,7 @@ const UI = {
     styleText: 'Aussehen und Aufbau der Bildschirme folgen den Apps von Gathering Hall Studios (MHGU Database, MHWorld Database), Open-Source-Projekte unter MIT-Lizenz.',
     legal: 'Fanprojekt, nicht mit Capcom verbunden. Monster Hunter sowie Namen, Symbole und Bilder der Monster sind © CAPCOM.',
     dataVer: 'Daten erstellt am',
+    asb: 'Set-Planer', newSet: 'Neues Set', asbEmpty: 'Keine Sets. Tippe auf +, um eines zu erstellen.', equipment: 'Ausrüstung', weapon: 'Waffe', talisman: 'Talisman', addDeco: 'Juwel hinzufügen', freeSlots: 'Freie Slots', choose: 'Zum Auswählen tippen', torsoNote: 'Jedes Teil mit Torso auf wiederholt die Punkte des Brustschutzes und seiner Juwelen.',
     combos: 'Kombinieren', comboNote: 'Erfolgschance ohne Fähigkeiten oder Kombi-Bücher; Menge pro Kombination.',
     locations: 'Gebiete', points: 'Punkte', point: 'Punkt', table: 'Tabelle', gathering: 'Sammeln', gatherNote: "Sammelpunkte der Karte mit der Chance jedes Gegenstands. Die Disc hat zwei Tabellen pro Karte; in welchem Gebiet jeder Punkt liegt und welche Tabelle eine Quest nutzt, ist noch nicht entschlüsselt.",
     large: 'Groß', small: 'Klein', wishlists: 'Wunschlisten', wishlist: 'Liste', newWishlist: 'Neue Liste', addToWishlist: 'Zur Wunschliste', addedTo: 'Hinzugefügt zu', cancel: 'Abbrechen', del: 'Löschen', wlItems: 'Inhalt', wishEmpty: 'Keine Listen. Tippe auf +, um eine zu erstellen.', wishHint: 'Füge Waffen, Rüstungen und Juwelen mit dem Lesezeichen oben auf ihrer Seite hinzu.', ownedNote: 'Tippe auf + und −, um vorhandene Materialien zu zählen.',
@@ -178,6 +183,7 @@ const P = { // Material Design icon paths (Apache 2.0) + MDI sword
   gun: 'M7 5h14v4h-2v2h-3l-1 3h-3l-1 4H6l1-4H4v-3l3-2V5z',
   map: 'M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z',
   combo: 'M7 2v11h3v9l7-12h-4l4-8z',
+  build: 'M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z',
   bookmark: 'M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z',
   bookmarkAdd: 'M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm-2 8h-2v2h-2v-2H9V9h2V7h2v2h2v2z',
   add: 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
@@ -248,7 +254,7 @@ const ARMOR_SER = {}; for (const s of DB.series) for (const p of s.p) ARMOR_SER[
 
 // ---------------------------------------------------------------- chrome: toolbar, drawer, tabs
 const NAV = [
-  ['monsters', 'mon'], ['weapons', 'sword'], ['armor', 'shield'], ...(DB.quests ? [['quests', 'quest']] : []), ['items', 'bag'], ...(DB.combos ? [['combos', 'combo']] : []), ...(DB.gathering ? [['locations', 'map']] : []), ['decos', 'gem'], ['skills', 'star'], ['wishlists', 'bookmark'],
+  ['monsters', 'mon'], ['weapons', 'sword'], ['armor', 'shield'], ...(DB.quests ? [['quests', 'quest']] : []), ['items', 'bag'], ...(DB.combos ? [['combos', 'combo']] : []), ...(DB.gathering ? [['locations', 'map']] : []), ['decos', 'gem'], ['skills', 'star'], ['asb', 'build'], ['wishlists', 'bookmark'],
   '-', ['settings', 'tune'], ['about', 'info'],
 ];
 function drawerIcon(k) {
@@ -746,6 +752,130 @@ function viewLocation(map, tab) {
     secH(`${T.point} ${i + 1}`, '', itemIcon(lot.slice().sort((a, b) => b[2] - a[2])[0][0])) + lotRows(lot)).join('') + '</div>');
 }
 
+// ----- armor set builder (GHS "Armor Set Builder")
+const ASB_KEY = 'mhtri-db-asb';
+const asbLoad = () => { try { return JSON.parse(localStorage.getItem(ASB_KEY)) || []; } catch { return []; } };
+const asbSave = l => localStorage.setItem(ASB_KEY, JSON.stringify(l));
+const asbGet = id => asbLoad().find(x => x.id === +id);
+const asbPut = s => { const l = asbLoad(); l[l.findIndex(x => x.id === s.id)] = s; asbSave(l); };
+const ASB_KEYS = ['wpn', 'Helm', 'Body', 'Arm', 'Waist', 'Leg', 'tal'];
+const asbSlots = (s, k) => k === 'wpn' ? s.wslots : k === 'tal' ? s.tal.slots : (s.parts[k] && ARM[s.parts[k]] ? ARM[s.parts[k]].sl : 0);
+const asbUsed = (s, k) => (s.decos[k] || []).reduce((a, d) => a + (DEC[d] ? DEC[d].sz : 0), 0);
+// skill points: armor + decorations + talisman; Torso Up (tree 1) pieces repeat the chest's points (with its decorations)
+function asbPoints(s) {
+  const pts = {}, add = (t, p) => { pts[t] = (pts[t] || 0) + p; };
+  const keyPts = k => {
+    const out = [];
+    if (ARM[s.parts[k]]) out.push(...ARM[s.parts[k]].sk);
+    for (const d of s.decos[k] || []) if (DEC[d]) out.push(...DEC[d].sk);
+    return out;
+  };
+  let torso = 0;
+  for (const k of ASB_KEYS) {
+    if (k === 'Body') continue;
+    for (const [t, p] of keyPts(k)) { if (t === 1) torso++; else add(t, p); }
+  }
+  for (const [t, p] of s.tal.sk) if (t) { if (t === 1) torso++; else add(t, p); }
+  for (const [t, p] of keyPts('Body')) if (t !== 1) add(t, p * (1 + torso));
+  return pts;
+}
+function asbActive(t, p) {
+  const acts = DB.acts.filter(a => a[0] === t);
+  const pos = acts.filter(a => a[1] > 0 && p >= a[1]).sort((a, b) => b[1] - a[1])[0];
+  const neg = acts.filter(a => a[1] < 0 && p <= a[1]).sort((a, b) => a[1] - b[1])[0];
+  return pos || neg || null;
+}
+function asbNew() {
+  dialog(T.newSet, `<input id="asb-name" value="${esc(T.set)} ${asbLoad().length + 1}"><div class="list" style="margin-top:12px">`
+    + [['b', T.blade], ['g', T.gun]].map(([c, l], i) => `<label class="li"><input type="radio" name="asb-cls" value="${c}" ${i ? '' : 'checked'} style="margin-right:16px">${esc(l)}</label>`).join('') + '</div>',
+  [[T.cancel, () => {}], ['OK', () => {
+    const l = asbLoad();
+    const s = { id: Date.now(), name: $('#asb-name').value.trim() || T.set, cls: document.querySelector('input[name=asb-cls]:checked').value,
+      parts: {}, wslots: 0, decos: {}, tal: { sk: [[0, 0], [0, 0]], slots: 0 } };
+    l.push(s); asbSave(l); location.hash = href('asb', s.id);
+  }]]);
+}
+function viewAsbList() {
+  chrome({ title: T.asb, top: true, active: 'asb', fab: { icon: 'add', run: asbNew } });
+  const l = asbLoad();
+  render(l.length ? '<div class="list">' + l.map(s => {
+    const df = ['Helm', 'Body', 'Arm', 'Waist', 'Leg'].reduce((a, k) => a + (ARM[s.parts[k]] ? ARM[s.parts[k]].df : 0), 0);
+    return row({ h: href('asb', s.id), icon: eqIcon('Body', Math.max(1, ...Object.values(s.parts).map(p => ARM[p] ? ARM[p].rar : 1))), nm: esc(s.name), sub: `${s.cls === 'g' ? T.gun : T.blade} · ${T.defense} ${df}` });
+  }).join('') + '</div>' : `<div class="empty">${T.asbEmpty}</div>`);
+}
+function viewAsb(id, tab) {
+  const s = asbGet(id); if (!s) return notFound();
+  const tabs = [['equip', T.equipment], ['summary', T.summary]];
+  if (!tabs.some(x => x[0] === tab)) tab = 'equip';
+  chrome({ title: s.name, tabs, tab, base: href('asb', id), active: 'asb',
+    action: { icon: 'del', label: T.del, run: () => dialog(T.del + '?', esc(s.name), [[T.cancel, () => {}], ['OK', () => { asbSave(asbLoad().filter(x => x.id !== s.id)); location.replace('#/asb'); }]]) } });
+  if (tab === 'summary') {
+    const pts = asbPoints(s);
+    const df = ['Helm', 'Body', 'Arm', 'Waist', 'Leg'].reduce((a, k) => a + (ARM[s.parts[k]] ? ARM[s.parts[k]].df : 0), 0);
+    const trees = Object.entries(pts).filter(([, p]) => p).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+    const active = trees.map(([t, p]) => [t, asbActive(+t, p)]).filter(x => x[1]);
+    let h = `<div class="props">${prop(T.defense, df)}${prop(T.skills, active.length)}</div>`;
+    h += secH(T.activations) + '<div class="list">' + (active.length ? active.map(([t, a]) => row({ h: href('skill', t), icon: svg('star', 'ic'), nm: esc(DB.actn[lang][a[2]]), sub: esc(DB.skills[lang][t]), val: `<span class="pts ${a[1] < 0 ? 'neg' : 'pos'}">${a[1] > 0 ? '+' : ''}${a[1]}</span>`, cls: 'dense' })).join('') : `<div class="empty">${T.none}</div>`) + '</div>';
+    h += secH(T.points.charAt(0).toUpperCase() + T.points.slice(1)) + '<div class="list">' + trees.map(([t, p]) => row({ h: href('skill', t), nm: esc(DB.skills[lang][t]), val: `<span class="pts ${p < 0 ? 'neg' : 'pos'}">${p > 0 ? '+' : ''}${p}</span>`, cls: 'dense' })).join('') + '</div>';
+    h += `<div class="note">${T.torsoNote}</div>`;
+    return render(h);
+  }
+  let h = '';
+  const decoRows = k => {
+    const free = asbSlots(s, k) - asbUsed(s, k);
+    let r = (s.decos[k] || []).map((d, i) => DEC[d] ? `<div class="li dense sub-li">${decoIcon(DEC[d])}<div class="tx"><div class="nm">${esc(N(DEC[d].n))}</div><div class="sub">${DEC[d].sk.map(([t, p]) => `${esc(DB.skills[lang][t])} ${p > 0 ? '+' : ''}${p}`).join(', ')}</div></div><button class="xbtn" data-rm="${k}:${i}">${svg('close')}</button></div>` : '').join('');
+    if (free > 0) r += `<a class="li dense sub-li add" href="${href('asb-deco', s.id, k)}">${svg('add', 'ic')}<div class="tx"><div class="nm">${T.addDeco}</div><div class="sub">${T.freeSlots}: ${slotsTxt(free).replace(/—/g, '')}</div></div></a>`;
+    return r;
+  };
+  // weapon slots
+  h += secH(T.weapon) + `<div class="li"><span class="ic">${svg('sword')}</span><div class="tx"><div class="nm">${T.slots}</div><div class="sub slots">${slotsTxt(s.wslots)}</div></div><div class="qty"><button data-ws="-1">−</button><b>${s.wslots}</b><button data-ws="1">+</button></div></div>` + decoRows('wpn');
+  h += secH(T.armor);
+  for (const k of ['Helm', 'Body', 'Arm', 'Waist', 'Leg']) {
+    const a = ARM[s.parts[k]];
+    h += a ? `<div class="li"><a href="${href('asb-pick', s.id, k)}" style="display:contents">${eqIcon(a.k, a.rar)}<div class="tx"><div class="nm">${esc(N(a.n))}</div><div class="sub">${T.defense} ${a.df} · <span class="slots">${slotsTxt(a.sl)}</span> · ${a.sk.map(([t, p]) => `${esc(DB.skills[lang][t])} ${p > 0 ? '+' : ''}${p}`).join(', ')}</div></div></a><button class="xbtn" data-rp="${k}">${svg('close')}</button></div>`
+      : `<a class="li" href="${href('asb-pick', s.id, k)}">${eqIcon(k, 1)}<div class="tx"><div class="nm" style="color:var(--text2)">${esc(N(DB.terms[k]))}</div><div class="sub">${T.choose}</div></div></a>`;
+    if (a) h += decoRows(k);
+  }
+  // talisman
+  const ts = s.tal;
+  h += secH(T.talisman) + `<a class="li" id="tal-edit">${eqIcon('talisman', 5)}<div class="tx"><div class="nm">${T.talisman}</div><div class="sub">${ts.sk.filter(x => x[0]).map(([t, p]) => `${esc(DB.skills[lang][t])} ${p > 0 ? '+' : ''}${p}`).join(', ') || T.none} · <span class="slots">${slotsTxt(ts.slots)}</span></div></div></a>` + decoRows('tal');
+  render('<div class="list asb">' + h + '</div>');
+  const redo = () => { asbPut(s); const y = window.scrollY; route(); window.scrollTo(0, y); };
+  V.querySelectorAll('[data-ws]').forEach(b => b.onclick = () => { s.wslots = Math.max(0, Math.min(3, s.wslots + +b.dataset.ws)); trimDecos(s, 'wpn'); redo(); });
+  V.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const [k, i] = b.dataset.rm.split(':'); s.decos[k].splice(+i, 1); redo(); });
+  V.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { delete s.parts[b.dataset.rp]; delete s.decos[b.dataset.rp]; redo(); });
+  $('#tal-edit').onclick = () => {
+    const trees = DB.skills[lang].map((n, i) => [i, n]).filter(([i]) => i > 1 && DB.acts.some(a => a[0] === i)).sort((a, b) => a[1].localeCompare(b[1], lang));
+    const sel = (i) => `<div style="display:flex;gap:8px;margin:8px 0"><select id="ts${i}" style="flex:1;font:inherit"><option value="0">—</option>${trees.map(([t, n]) => `<option value="${t}" ${ts.sk[i][0] === t ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><input id="tp${i}" type="number" min="-10" max="14" value="${ts.sk[i][1]}" style="width:64px"></div>`;
+    dialog(T.talisman, sel(0) + sel(1) + `<div style="display:flex;align-items:center;gap:8px;margin-top:8px">${T.slots}<input id="tsl" type="number" min="0" max="3" value="${ts.slots}" style="width:64px"></div>`, [[T.cancel, () => {}], ['OK', () => {
+      ts.sk = [0, 1].map(i => [+$('#ts' + i).value, +$('#tp' + i).value || 0]);
+      ts.slots = Math.max(0, Math.min(3, +$('#tsl').value || 0)); trimDecos(s, 'tal'); redo();
+    }]]);
+  };
+}
+function trimDecos(s, k) { const d = s.decos[k] || []; while (d.length && asbUsed(s, k) > asbSlots(s, k)) d.pop(); }
+function viewAsbPick(id, part) {
+  const s = asbGet(id); if (!s || !ARMOR_PARTS.includes(part)) return notFound();
+  chrome({ title: N(DB.terms[part]), active: 'asb' });
+  const ok = a => a.k === part && (a.cl === 'bg' || a.cl === s.cls);
+  let h = '';
+  for (const hr of [false, true]) {
+    const l = DB.armor.filter(a => ok(a) && a.hr === hr).sort((a, b) => a.rar - b.rar || a.df - b.df);
+    if (!l.length) continue;
+    h += secH(hr ? T.hr : T.lr, l.length) + l.map(a => `<a class="li" data-pick="${a.id}">${eqIcon(a.k, a.rar)}<div class="tx"><div class="nm">${esc(N(a.n))}</div><div class="sub">${a.sk.map(([t, p]) => `${esc(DB.skills[lang][t])} ${p > 0 ? '+' : ''}${p}`).join(', ')}</div></div><div class="val">${a.df}<small class="slots">${slotsTxt(a.sl)}</small></div></a>`).join('');
+  }
+  render('<div class="list">' + h + '</div>');
+  V.querySelectorAll('[data-pick]').forEach(a => a.onclick = () => { s.parts[part] = a.dataset.pick; trimDecos(s, part); asbPut(s); history.back(); });
+}
+function viewAsbDeco(id, key) {
+  const s = asbGet(id); if (!s || !ASB_KEYS.includes(key)) return notFound();
+  const free = asbSlots(s, key) - asbUsed(s, key);
+  chrome({ title: T.addDeco, active: 'asb' });
+  const l = DB.decos.filter(d => d.sz <= free).sort((a, b) => N(a.n).localeCompare(N(b.n), lang));
+  render('<div class="list">' + l.map(d => `<a class="li" data-deco="${d.id}">${decoIcon(d)}<div class="tx"><div class="nm">${esc(N(d.n))}</div><div class="sub">${d.sk.map(([t, p]) => `${esc(DB.skills[lang][t])} ${p > 0 ? '+' : ''}${p}`).join(', ')}</div></div><div class="val"><span class="slots">${slotsTxt(d.sz)}</span></div></a>`).join('') + '</div>');
+  V.querySelectorAll('[data-deco]').forEach(a => a.onclick = () => { (s.decos[key] = s.decos[key] || []).push(a.dataset.deco); asbPut(s); history.back(); });
+}
+
 // ----- wishlists (GHS feature): named lists of equipment with the total materials and owned counts
 const WL_KEY = 'mhtri-db-wishlists';
 const wlLoad = () => { try { return JSON.parse(localStorage.getItem(WL_KEY)) || []; } catch { return []; } };
@@ -890,6 +1020,9 @@ function route() {
     case 'combos': viewCombos(); break;
     case 'locations': viewLocations(); break;
     case 'location': viewLocation(a, b); break;
+    case 'asb': a ? viewAsb(a, b) : viewAsbList(); break;
+    case 'asb-pick': viewAsbPick(a, b); break;
+    case 'asb-deco': viewAsbDeco(a, b); break;
     case 'wishlists': viewWishlists(); break;
     case 'wishlist': viewWishlist(a, b); break;
     case 'search': viewSearch(); break;

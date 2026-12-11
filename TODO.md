@@ -21,4 +21,4 @@ Next (straight from the disc, `tools/disc/`)
 - [x] Weapon / armor / decoration icons tinted by rarity
 - [ ] Name the remaining break parts (Barroth, Uragaan tail, Lagiacrus chest, Agnaktor, Ceadeus)
 - [x] Wishlists: named lists of weapons/armor/decorations, total materials, owned counts (localStorage)
-- [ ] Armor set builder
+- [x] Armor set builder: pieces, weapon slots, talisman, decorations, skill summary with Torso Up
