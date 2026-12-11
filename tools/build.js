@@ -237,6 +237,16 @@ if (X.gathering) {
     if (e) { e[3] = Math.max(e[3], w); e[4]++; } else I.gsrc.push([g.map, s.k, a, w, 1]);
   }
 }
+// charms and shards (MHTri-charms data/charms.json, rolled over the 5400 values of the generator by tools/charms.js)
+const CHARMS = arg('--charms', path.resolve(ROOT, '../MHTri-charms/data/charms.json'));
+if (fs.existsSync(CHARMS)) {
+  DB.charms = require('./charms.js').build(JSON.parse(read(CHARMS)));
+  if (X.talismans) DB.charms.names = X.talismans.names;
+  // shard weapons must exist in the weapon list under the same kind and number
+  for (const l of Object.values(DB.charms.shards)) for (const [k, id] of l)
+    if (!DB.weapons.some(w => w.id === `${k}:${id}`)) throw new Error(`shard weapon ${k}:${id} not in the weapon list`);
+} else console.warn('MHTri-charms not found at ' + CHARMS + ': no talisman data');
+delete X.talismans;
 // full map names (tools/disc/mapnames.js) over the short ones, matched by the English short name
 if (X.mapnames) {
   const full = o => o && X.mapnames[o.en] ? { ...o, ...X.mapnames[o.en] } : o;

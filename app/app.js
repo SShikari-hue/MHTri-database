@@ -101,6 +101,8 @@ const T = {
   devDir: ['','Left','Right','Both'],
   devLv: ['slight','strong'],
   asb: 'Armor Set Builder',
+  talismans: 'Talismans', shards: 'Shards', outcomes: 'Different results', anySkill: 'Chance of this skill', notObtainable: 'no charm can give this talisman',
+  charmNote: 'What each charm and shard can really turn into. The game rolls them from a random-number loop of 5400 values, so only about 30% of the combinations its tables allow can come out; the chance is the share of that loop (a press at a random moment). Tables and roll from MHTri-charms, which can also time the press for a wanted result.',
   setsearch: 'Armor Set Search', results: 'Results', setSearch: 'Armor Set Search', addSkill: 'Add skill', options: 'Options', includeHR: 'Include High Rank armor', noNeg: 'No negative skills', searching: 'Searching… sets found:', noSets: 'No set reaches these skills.', saveSet: 'Open in the Armor Set Builder', searchHint: 'Pick up to five skills, then tap the search button. Torso Up and the decorations of every slot (armor, weapon, talisman) are used.', stoppedEarly: 'The search stopped early (time or 200 sets): more sets may exist; adding a skill narrows it.',
   bowgun: 'Bowgun Builder', bowguns: 'Bowgun Builder', newBowgun: 'New bowgun', bgEmpty: 'No bowguns yet. Tap + to create one.', bgPickFrame: 'Pick a frame to see the combined stats.',
   light: 'Light', medium: 'Medium', heavy: 'Heavy', lvShort: 'Lv',
@@ -286,7 +288,7 @@ const ARMOR_SER = {}; for (const s of DB.series) for (const p of s.p) ARMOR_SER[
 
 // ---------------------------------------------------------------- chrome: toolbar, drawer, tabs
 const NAV = [
-  ['monsters', 'mon'], ['weapons', 'sword'], ['armor', 'shield'], ...(DB.quests ? [['quests', 'quest']] : []), ['items', 'bag'], ...(DB.combos ? [['combos', 'combo']] : []), ...(DB.gathering ? [['locations', 'map']] : []), ['decos', 'gem'], ['skills', 'star'], ['asb', 'build'], ['setsearch', 'search'], ['bowgun', 'gun'], ['wishlists', 'bookmark'],
+  ['monsters', 'mon'], ['weapons', 'sword'], ['armor', 'shield'], ...(DB.quests ? [['quests', 'quest']] : []), ['items', 'bag'], ...(DB.combos ? [['combos', 'combo']] : []), ...(DB.gathering ? [['locations', 'map']] : []), ['decos', 'gem'], ['skills', 'star'], ['asb', 'build'], ['setsearch', 'search'], ...(DB.charms ? [['talismans', 'gem']] : []), ['bowgun', 'gun'], ['wishlists', 'bookmark'],
   '-', ['settings', 'tune'], ['about', 'info'],
 ];
 function drawerIcon(k) {
@@ -907,7 +909,7 @@ function viewAsb(id, tab) {
   }
   // talisman
   const ts = s.tal;
-  h += secH(T.talisman) + `<a class="li" id="tal-edit">${eqIcon('talisman', 5)}<div class="tx"><div class="nm">${T.talisman}</div><div class="sub">${ts.sk.filter(x => x[0]).map(([t, p]) => `${esc(DB.skills[lang][t])} ${p > 0 ? '+' : ''}${p}`).join(', ') || T.none} · <span class="slots">${slotsTxt(ts.slots)}</span></div></div></a>` + decoRows('tal');
+  h += secH(T.talisman) + `<a class="li" id="tal-edit">${eqIcon('talisman', 5)}<div class="tx"><div class="nm">${T.talisman}</div><div class="sub">${ts.sk.filter(x => x[0]).map(([t, p]) => `${esc(DB.skills[lang][t])} ${p > 0 ? '+' : ''}${p}`).join(', ') || T.none} · <span class="slots">${slotsTxt(ts.slots)}</span></div>${talismanPossible(ts) ? '' : `<div class="sub" style="color:var(--accent)">⚠ ${T.notObtainable}</div>`}</div></a>` + decoRows('tal');
   render('<div class="list asb">' + h + '</div>');
   const redo = () => { asbPut(s); const y = window.scrollY; route(); window.scrollTo(0, y); };
   V.querySelectorAll('[data-ws]').forEach(b => b.onclick = () => { s.wslots = Math.max(0, Math.min(3, s.wslots + +b.dataset.ws)); trimDecos(s, 'wpn'); redo(); });
@@ -1056,6 +1058,55 @@ function viewBowgunPick(id, part) {
   const l = DB.weapons.filter(w => w.k === part && w.d).sort((a, b) => (a.d.rar - b.d.rar) || (+a.id.split(':')[1] - +b.id.split(':')[1]));
   render('<div class="list">' + l.map(w => `<a class="li" data-pick="${w.id}">${wIcon(w)}<div class="tx"><div class="nm">${esc(N(w.n))}</div><div class="sub">${weaponRowInfo(w)}</div></div>${w.id === s[part] ? `<div class="val">✓</div>` : ''}</a>`).join('') + '</div>');
   V.querySelectorAll('[data-pick]').forEach(a => a.onclick = () => { s[part] = a.dataset.pick; if (part === 'Frame') s.lv = bgLevels(WEP[s.Frame]); bgPut(s); history.back(); });
+}
+
+// ----- talismans (charms and shards, from MHTri-charms): what each one can really turn into
+const CH = DB.charms;
+const talName = id => CH && CH.names[id] ? N(CH.names[id]) : '#' + id;
+const talSkills = r => [[r[2], r[3]], [r[4], r[5]]].filter(x => x[0]).map(([t, p]) => `${esc(DB.skills[lang][t])} ${p > 0 ? '+' : ''}${p}`).join(', ');
+const talPct = c => { const p = c / CH.loop * 100; return (p >= 1 ? p.toFixed(1) : p.toFixed(2)) + '%'; };
+const TAL_RAR = [0, 1, 2, 3, 4, 5, 6, 7];
+// a talisman as the Armor Set Builder stores it ({sk: [[t, p], [t, p]], slots}) can come out of some charm?
+function talismanPossible(tal) {
+  if (!CH) return true;
+  const want = tal.sk.filter(x => x[0] && x[1]).map(x => x.join(':')).sort().join(',');
+  return Object.values(CH.charms).some(l => l.some(r => r[1] === tal.slots
+    && [[r[2], r[3]], [r[4], r[5]]].filter(x => x[0]).map(x => x.join(':')).sort().join(',') === want));
+}
+function viewTalismans(tab, tree) {
+  if (!CH) return notFound();
+  const items = Object.keys(CH.charms);
+  const tabs = [...items.map(i => [i, DB.items[i] ? N(DB.items[i].n) : i]), ['shards', T.shards]];
+  if (!tabs.some(t => t[0] === tab)) tab = items[0];
+  if (tree != null && tab !== 'shards') return viewTalismanSkill(tab, +tree);
+  chrome({ title: T.talismans, top: true, tabs, tab, base: '#/talismans', active: 'talismans' });
+  let h = `<div class="note">${T.charmNote}</div>`;
+  if (tab === 'shards') {
+    for (const [item, l] of Object.entries(CH.shards)) {
+      h += secH(DB.items[item] ? N(DB.items[item].n) : item) + '<div class="list">' + l.map(([k, id, w, c]) => {
+        const wp = WEP[`${k}:${id}`];
+        return wp ? row({ h: href('weapon', wp.id), icon: wIcon(wp), nm: esc(N(wp.n)), sub: esc(kindName(k)), val: talPct(c), cls: 'dense' }) : '';
+      }).join('') + '</div>';
+    }
+    return render(h);
+  }
+  const l = CH.charms[tab];
+  const bySlots = [0, 1, 2, 3].map(s => l.filter(r => r[1] === s).reduce((a, r) => a + r[6], 0));
+  h += '<div class="props">' + prop(T.outcomes, fmt(l.length)) + bySlots.map((c, s) => c ? prop(`${T.slots} ${slotsTxt(s)}`, talPct(c)) : '').join('') + '</div>';
+  const best = {};
+  for (const r of l) for (const [t, p] of [[r[2], r[3]], [r[4], r[5]]]) if (t && p > 0) best[t] = Math.max(best[t] || 0, p);
+  const trees = Object.keys(best).map(Number).sort((a, b) => DB.skills[lang][a].localeCompare(DB.skills[lang][b], lang));
+  h += secH(T.skills, trees.length) + '<div class="list">' + trees.map(t => row({ h: href('talismans', tab, t), icon: svg('star', 'ic'), nm: esc(DB.skills[lang][t]), val: '+' + best[t], cls: 'dense' })).join('') + '</div>';
+  render(h);
+}
+function viewTalismanSkill(item, t) {
+  const l = CH.charms[item].filter(r => (r[2] === t && r[3] > 0) || (r[4] === t && r[5] > 0));
+  const pts = r => r[2] === t ? r[3] : r[5];
+  l.sort((a, b) => pts(b) - pts(a) || b[1] - a[1] || b[6] - a[6]);
+  chrome({ title: `${DB.skills[lang][t]} · ${DB.items[item] ? N(DB.items[item].n) : item}`, active: 'talismans' });
+  const total = l.reduce((a, r) => a + r[6], 0);
+  render(`<div class="note">${T.charmNote}</div><div class="props">${prop(T.outcomes, fmt(l.length))}${prop(T.anySkill, talPct(total))}</div><div class="list">`
+    + l.slice(0, 300).map(r => row({ icon: eqIcon('talisman', r[0]), nm: esc(talName(r[0])) + ` <span class="slots">${slotsTxt(r[1])}</span>`, sub: talSkills(r), val: talPct(r[6]), cls: 'dense' })).join('') + '</div>');
 }
 
 // ----- wishlists (GHS feature): named lists of equipment with the total materials and owned counts
@@ -1207,6 +1258,7 @@ function route() {
     case 'bowgun': a ? viewBowgun(a) : viewBowgunList(); break;
     case 'bowgun-pick': viewBowgunPick(a, b); break;
     case 'setsearch': viewSetSearch(a); break;
+    case 'talismans': viewTalismans(a, b); break;
     case 'wishlists': viewWishlists(); break;
     case 'wishlist': viewWishlist(a, b); break;
     case 'search': viewSearch(); break;

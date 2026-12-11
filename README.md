@@ -29,6 +29,7 @@ Locally, open `app/index.html` in a browser (works from `file://`, no server, no
 | Armor Set Builder | Sets of five armor pieces, weapon slots and a talisman with decorations; summary with defense, skill points and active skills (Torso Up included), saved in the browser |
 | Bowgun Builder | Saved bowguns: pick frame, barrel and stock and the frame level; combined attack, affinity, weight (light / medium / heavy), reload and recoil in the game's words, range, deviation, slots, price and rounds per load of every ammo, with the formulas from the decompilation. Skills (Attack, Expert, Reload Speed, Recoil, Steadiness, ammo Up skills, Load Up) change the totals as in the game |
 | Armor Set Search | Pick up to five skills and get armor + decoration sets (Torso Up, weapon and talisman slots included), sorted by defense; open any of them in the Armor Set Builder |
+| Talismans | Mystery / Shining / Timeworn Charm: how many different talismans can come out, slot odds, best points per skill and, per skill, every talisman with its chance; Rustshard and Ancient Shard weapons with their chance |
 | Wishlists | Named lists of weapons, armor and decorations (bookmark button on their page) with the total materials and an owned counter, saved in the browser |
 | Search | Every game name, in all five languages |
 | Settings | Game data language: Italiano, English, Français, Español, Deutsch |
@@ -43,6 +44,7 @@ The interface is in English. Game data (monster, item, weapon, armor, skill, que
 
 - [MHTri-matscalculator](https://github.com/SShikari-hue/MHTri-matscalculator): weapons, armor, decorations, skills, recipes, item names, drop rarity (`lobby_data.rso`, `com_data.rso`, `em_data.rso`, `quest_data.rso`, `main.dol`, `data*_*.bin`)
 - [MHTri-weakness](https://github.com/SShikari-hue/MHTri-weakness): hitzones, ailments, traps, HP by rank, breakable parts, blademaster weapon stats, in-game icons and model renders
+- [MHTri-charms](https://github.com/SShikari-hue/MHTri-charms): charm and shard tables (`data/charms.json`); `tools/charms.js` ports its roll and runs it over the generator's 5400 values
 
 ```
 node tools/build.js [--mats <MHTri-matscalculator/docs>] [--weak <MHTri-weakness/docs/index.html>]
@@ -58,6 +60,7 @@ node tools/disc/smallmon.js --disc <disc>/DATA  # small monsters: names, ecology
 node tools/disc/gathering.js --disc <disc>/DATA # gathering points per map, area and rank (06/m*_f_pop.dat, m*_r_pop.dat + quest_data.rso item tables)
 node tools/disc/fishing.js --disc <disc>/DATA  # fishing spots, fish and special baits (main.dol eft050 roll tables)
 node tools/disc/mapnames.js --disc <disc>/DATA # full map names, checked against each language's game text
+node tools/disc/talismans.js --disc <disc>/DATA # talisman names (data00 block 3 table 5)
 node tools/disc/combos.js  --disc <disc>/DATA   # combination list (main.dol lb_combo_recipe_tbl / index / yield odds / base rates)
 node tools/disc/quests.js  --disc <disc>/DATA   # 162 quests (05/quest00/01/03_*.bin), map and monster names, ecology, HP scale per level
 ```
@@ -104,7 +107,7 @@ Next
 4. Armor set search
    - [x] Armor Set Search (`app/setsearch.js`): up to five skills, class, gender, High Rank on/off, weapon slots, talisman, "no negative skills"; armor and decoration combinations sorted by defense, Torso Up included, each one opens in the Armor Set Builder. Every result is re-checked with the Armor Set Builder's own point count
 5. Talismans
-   - [ ] What each shard can turn into, from the MHTri-charms tables, and talismans in the Armor Set Builder
+   - [x] Talismans: for each charm every talisman that can really come out (rolled over the 5400 values of the game's generator, as in MHTri-charms) with its chance, the best points per skill, the shard weapons; the Armor Set Builder warns when no charm can give the talisman entered
 6. Village
    - [ ] Shops by progress, Argosy trades, farm and fishing fleet, Decor Center (with MHTri-furnishings)
 8. Technical
