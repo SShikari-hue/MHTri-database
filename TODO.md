@@ -9,7 +9,9 @@ Done
 Next (straight from the disc, `tools/disc/`)
 - [x] Full item list (716 items) with rarity, price, carry limit, in-game icon shape and color, description (tools/disc/items.js)
 - [x] Monster rewards per rank: carves, shiny drops, capture, breaks, quest rewards (tools/disc/rewards.js)
-- [ ] Quests: village / city, LR/HR, stars, map, targets, time, reward, monster levels/HP, reward tables (`quest0X_*.bin`, `quest_data.rso`)
+- [x] Quests: 162 village / city / arena quests with goals, subquests, monsters with level and HP, rewards (tools/disc/quests.js)
+- [x] Monster ecology text
+- [ ] Small monsters (names, ecology, icon_m atlas, carves)
 - [ ] Locations and gathering points per zone and rank
 - [ ] Full sharpness bars, slots, rarity and price for weapons; bowgun frame/barrel/stock stats (`com_data.rso`)
 - [ ] Combining list

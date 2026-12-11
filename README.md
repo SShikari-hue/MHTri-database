@@ -17,6 +17,7 @@ the `app/` folder over http(s) once and "Add to home screen": the service worker
 | Monsters | 18 large monsters. Tabs: Summary (HP by rank, ailments, traps, breakable parts, model render), Damage (hitzones, elemental weakness), Low Rank / High Rank materials with the estimated chance per hunt |
 | Weapons | Weapon types → upgrade tree with attack, element/status (hidden in brackets), sharpness. Detail: stats, create/upgrade materials, upgrade path. Bowgun frames, barrels and stocks with their levels |
 | Armor | Blademaster / Gunner, Low Rank / High Rank sets (expandable). Detail: defense, slots, rarity, skills, materials, rest of the set |
+| Quests | Village, City and Arena by rank and stars. Detail: goal, reward, fee, time, map, client, description, monsters with level and HP, main and subquest rewards |
 | Items | Monster materials (by monster), ores and gathering, other items, coins. Detail: source monsters and everything the item is used for |
 | Decorations | Slots, skills and recipe |
 | Skills | Skill trees: activations, armor pieces and decorations with points |
@@ -39,6 +40,7 @@ Data read straight from the extracted PAL disc (`DolphinTool extract`) goes to `
 ```
 node tools/disc/items.js   --disc <disc>/DATA   # 716 items: names/descriptions (data00_*.bin), rarity, prices, carry limit, icon (com_data.rso Item_data, icon_ita.brres, main.dol colors)
 node tools/disc/rewards.js --disc <disc>/DATA   # per monster and rank: carves, shiny drops, capture, breaks (em_data.rso), quest rewards (quest_data.rso)
+node tools/disc/quests.js  --disc <disc>/DATA   # 162 quests (05/quest00/01/03_*.bin), map and monster names, ecology, HP scale per level
 ```
 
 Formats and offsets are documented at the top of each extractor; structure names follow the community decompilation [InusualZ/mhtri-decomp](https://github.com/InusualZ/mhtri-decomp).

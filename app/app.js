@@ -27,6 +27,7 @@ const UI = {
     styleText: 'Aspetto e organizzazione delle schermate ripresi dalle app di Gathering Hall Studios (MHGU Database, MHWorld Database), progetti open source con licenza MIT.',
     legal: 'Progetto amatoriale, non affiliato a Capcom. Monster Hunter, i nomi, le icone e le immagini dei mostri sono © CAPCOM.',
     dataVer: 'Dati generati il',
+    quests: 'Quest', village: 'Villaggio', city: 'Città', arena: 'Arena', goal: 'Obiettivo', subquest: 'Sottoquest', fee: 'Costo', rewardZ: 'Premio', time: 'Tempo', minutes: 'min', location: 'Luogo', client: 'Cliente', hrp: 'Punti GR', faint: 'Penalità svenimento', failCond: 'Fallimento', mainRewards: 'Ricompense principali', subRewards: 'Ricompense sottoquest', questOf: 'Quest',
     carveBody: 'Intaglio corpo', carveTail: 'Intaglio coda', carveOther: 'Altro intaglio', carves: 'intagli', carve1: 'intaglio', shiny: 'Oggetto luccicante', capture: 'Cattura', breakOf: 'Rottura:', questReward: 'Ricompense quest', carry: 'Max', buy: 'Acquisto', sell: 'Vendita', g_ammo: 'Munizioni',
   },
   en: {
@@ -50,6 +51,7 @@ const UI = {
     styleText: 'Look and screen layout follow the Gathering Hall Studios apps (MHGU Database, MHWorld Database), open source projects under the MIT license.',
     legal: 'Fan project, not affiliated with Capcom. Monster Hunter and the monster names, icons and images are © CAPCOM.',
     dataVer: 'Data built on',
+    quests: 'Quests', village: 'Village', city: 'City', arena: 'Arena', goal: 'Goal', subquest: 'Subquest', fee: 'Fee', rewardZ: 'Reward', time: 'Time', minutes: 'min', location: 'Location', client: 'Client', hrp: 'HRP', faint: 'Faint penalty', failCond: 'Failure', mainRewards: 'Main rewards', subRewards: 'Subquest rewards', questOf: 'Quest',
     carveBody: 'Body carve', carveTail: 'Tail carve', carveOther: 'Other carve', carves: 'carves', carve1: 'carve', shiny: 'Shiny drop', capture: 'Capture', breakOf: 'Break:', questReward: 'Quest rewards', carry: 'Carry', buy: 'Buy', sell: 'Sell', g_ammo: 'Ammo',
   },
   fr: {
@@ -73,6 +75,7 @@ const UI = {
     styleText: 'Apparence et organisation des écrans reprises des applications Gathering Hall Studios (MHGU Database, MHWorld Database), projets libres sous licence MIT.',
     legal: 'Projet de fan, non affilié à Capcom. Monster Hunter et les noms, icônes et images des monstres sont © CAPCOM.',
     dataVer: 'Données générées le',
+    quests: 'Quêtes', village: 'Village', city: 'Ville', arena: 'Arène', goal: 'Objectif', subquest: 'Sous-quête', fee: 'Coût', rewardZ: 'Prime', time: 'Temps', minutes: 'min', location: 'Lieu', client: 'Client', hrp: 'Points RC', faint: 'Pénalité KO', failCond: 'Échec', mainRewards: 'Récompenses principales', subRewards: 'Récompenses de sous-quête', questOf: 'Quête',
     carveBody: 'Découpe corps', carveTail: 'Découpe queue', carveOther: 'Autre découpe', carves: 'découpes', carve1: 'découpe', shiny: 'Objet brillant', capture: 'Capture', breakOf: 'Destruction :', questReward: 'Récompenses de quête', carry: 'Max', buy: 'Achat', sell: 'Vente', g_ammo: 'Munitions',
   },
   es: {
@@ -96,6 +99,7 @@ const UI = {
     styleText: 'Aspecto y organización de las pantallas tomados de las apps de Gathering Hall Studios (MHGU Database, MHWorld Database), proyectos libres con licencia MIT.',
     legal: 'Proyecto de fans, no afiliado a Capcom. Monster Hunter y los nombres, iconos e imágenes de los monstruos son © CAPCOM.',
     dataVer: 'Datos generados el',
+    quests: 'Misiones', village: 'Aldea', city: 'Ciudad', arena: 'Arena', goal: 'Objetivo', subquest: 'Submisión', fee: 'Coste', rewardZ: 'Recompensa', time: 'Tiempo', minutes: 'min', location: 'Lugar', client: 'Cliente', hrp: 'Puntos RC', faint: 'Penalización', failCond: 'Fracaso', mainRewards: 'Recompensas principales', subRewards: 'Recompensas de submisión', questOf: 'Misión',
     carveBody: 'Despiece cuerpo', carveTail: 'Despiece cola', carveOther: 'Otro despiece', carves: 'despieces', carve1: 'despiece', shiny: 'Objeto brillante', capture: 'Captura', breakOf: 'Rotura:', questReward: 'Recompensas de misión', carry: 'Máx.', buy: 'Compra', sell: 'Venta', g_ammo: 'Munición',
   },
   de: {
@@ -119,6 +123,7 @@ const UI = {
     styleText: 'Aussehen und Aufbau der Bildschirme folgen den Apps von Gathering Hall Studios (MHGU Database, MHWorld Database), Open-Source-Projekte unter MIT-Lizenz.',
     legal: 'Fanprojekt, nicht mit Capcom verbunden. Monster Hunter sowie Namen, Symbole und Bilder der Monster sind © CAPCOM.',
     dataVer: 'Daten erstellt am',
+    quests: 'Quests', village: 'Dorf', city: 'Stadt', arena: 'Arena', goal: 'Ziel', subquest: 'Nebenquest', fee: 'Gebühr', rewardZ: 'Belohnung', time: 'Zeit', minutes: 'Min.', location: 'Ort', client: 'Auftraggeber', hrp: 'JR-Punkte', faint: 'Abzug bei Ohnmacht', failCond: 'Fehlschlag', mainRewards: 'Hauptbelohnungen', subRewards: 'Nebenquest-Belohnungen', questOf: 'Quest',
     carveBody: 'Körper schnitzen', carveTail: 'Schwanz schnitzen', carveOther: 'Weiteres Schnitzen', carves: 'Schnitzvorgänge', carve1: 'Schnitzvorgang', shiny: 'Glänzendes Objekt', capture: 'Fang', breakOf: 'Zerstört:', questReward: 'Quest-Belohnungen', carry: 'Max.', buy: 'Kauf', sell: 'Verkauf', g_ammo: 'Munition',
   },
 };
@@ -151,6 +156,7 @@ const P = { // Material Design icon paths (Apache 2.0) + MDI sword
   tune: 'M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z',
   info: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z',
   gun: 'M7 5h14v4h-2v2h-3l-1 3h-3l-1 4H6l1-4H4v-3l3-2V5z',
+  quest: 'M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z',
 };
 const svg = (p, cls = '') => `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true"><path d="${P[p]}"/></svg>`;
 
@@ -206,7 +212,7 @@ const ARMOR_SER = {}; for (const s of DB.series) for (const p of s.p) ARMOR_SER[
 
 // ---------------------------------------------------------------- chrome: toolbar, drawer, tabs
 const NAV = [
-  ['monsters', 'mon'], ['weapons', 'sword'], ['armor', 'shield'], ['items', 'bag'], ['decos', 'gem'], ['skills', 'star'],
+  ['monsters', 'mon'], ['weapons', 'sword'], ['armor', 'shield'], ...(DB.quests ? [['quests', 'quest']] : []), ['items', 'bag'], ['decos', 'gem'], ['skills', 'star'],
   '-', ['settings', 'tune'], ['about', 'info'],
 ];
 function drawerIcon(k) {
@@ -385,10 +391,23 @@ function viewMonster(id, tab) {
   const tabs = [['summary', T.summary], ['damage', T.damage]];
   if (hasLR) tabs.push(['lr', T.lr]);
   if (hasHR) tabs.push(['hr', T.hr]);
+  const mq = (DB.quests || []).filter(q => q.mons.some(x => x.em === m.id));
+  if (mq.length) tabs.push(['quests', T.quests]);
   if (!tabs.some(t => t[0] === tab)) tab = 'summary';
+  if (tab === 'quests') {
+    chrome({ title: N(m.n), tabs, tab, base: href('monster', id), active: 'monsters' });
+    let h = '';
+    for (const reg of ['v', 'c', 'a']) {
+      const qs = mq.filter(q => q.reg === reg).sort((a, b) => a.rank - b.rank || a.star - b.star);
+      if (!qs.length) continue;
+      h += secH(qRegion(qs[0]), qs.length) + qs.map(q => { const s = q.mons.find(x => x.em === m.id);
+        return row({ h: href('quest', q.id), icon: questIcon(q), nm: esc(N(q.n)), sub: `${esc(qRank(q))} ${stars(q.star)} · ${esc(mapName(q.map))}`, val: hpRange(m.id, s.lv, s.roll) + `<small>${T.hp}</small>` }); }).join('');
+    }
+    return render('<div class="list">' + h + '</div>');
+  }
   chrome({ title: N(m.n), tabs, tab, base: href('monster', id), active: 'monsters' });
   if (tab === 'summary') render(`<div class="titlebar"><img class="ic" src="${m.icon}" alt=""><div><div class="nm">${esc(N(m.n))}</div></div></div>`
-    + (m.img ? `<div class="hero"><img src="${m.img}" alt=""></div>` : '') + hpBlock(m) + ailBlock(m) + trapBlock(m) + breakBlock(m));
+    + (m.img ? `<div class="hero"><img src="${m.img}" alt=""></div>` : '') + (m.eco ? `<div class="desc">${esc(N(m.eco))}</div>` : '') + hpBlock(m) + ailBlock(m) + trapBlock(m) + breakBlock(m));
   else if (tab === 'damage') render(dmgBlock(m));
   else render(m.rew ? monRewards(m, tab) : monMaterials(m, tab === 'lr' ? 'LR' : 'HR'));
 }
@@ -563,6 +582,11 @@ function viewItem(id) {
     h += secH(T.source) + '<div class="list">' + it.mon.map(mid => row({ h: href('monster', mid, it.r === 'HR' ? 'hr' : 'lr'), icon: monIcon(MON[mid]), nm: esc(N(MON[mid].n)), val: it.p != null ? pct(it.p) : '' })).join('') + '</div>';
     if (it.p != null) h += `<div class="note">${T.chanceNote}</div>`;
   }
+  if (it.qsrc && it.qsrc.length) {
+    const qs = it.qsrc.filter(([qid]) => QST[qid]).sort((a, b) => b[2] - a[2]);
+    h += secH(T.questReward, qs.length) + '<div class="list">' + qs.slice(0, 60).map(([qid, r, ch]) => { const q = QST[qid];
+      return row({ h: href('quest', qid), icon: questIcon(q), nm: esc(N(q.n)), sub: `${esc(qRegion(q))} · ${esc(qRank(q))} ${stars(q.star)}${r ? ' · ' + T.subquest : ''}`, val: ch + '%' }); }).join('') + '</div>';
+  }
   const uses = USED[id] || [];
   if (uses.length) {
     const groups = { w: T.weapons, a: T.armor, d: T.decos };
@@ -579,6 +603,54 @@ function viewItem(id) {
   render(h);
 }
 
+// ----- quests
+const QST = Object.fromEntries((DB.quests || []).map(q => [q.id, q]));
+const mapName = i => DB.maps ? N(DB.maps[i]) : '';
+const stars = n => '★'.repeat(n);
+const qRank = q => q.reg === 'a' ? T.arena : q.rank === 1 ? T.hr : T.lr;
+const qRegion = q => q.reg === 'v' ? T.village : q.reg === 'c' ? T.city : T.arena;
+const questIcon = q => q.mons.length && MON[q.mons[0].em] ? monIcon(MON[q.mons[0].em]) : svg('quest', 'ic');
+function hpRange(em, lv, roll) {
+  const m = MON[em], sc = DB.hpScale && DB.hpScale[em];
+  if (!m || !sc) return '';
+  const d = roll === 1 ? [-2, -1, 0, 1, 2] : roll === 2 ? [-1, 0, 1] : [0];
+  const hp = d.map(x => Math.floor(Math.fround(m.hp * sc[Math.min(60, Math.max(0, lv + x))])));
+  const lo = Math.min(...hp), hi = Math.max(...hp);
+  return lo === hi ? fmt(lo) : `${fmt(lo)} – ${fmt(hi)}`;
+}
+const questRow = (q, extra = '') => row({ h: href('quest', q.id), icon: questIcon(q), nm: esc(N(q.n)), sub: `${esc(mapName(q.map))} · ${esc(N(q.goal))}${extra}` });
+function viewQuests(tab) {
+  const tabs = [['v', T.village], ['c', T.city], ['a', T.arena]];
+  if (!tabs.some(t => t[0] === tab)) tab = 'v';
+  chrome({ title: T.quests, top: true, tabs, tab, base: '#/quests', active: 'quests' });
+  const qs = DB.quests.filter(q => q.reg === tab).sort((a, b) => a.rank - b.rank || a.star - b.star || a.id - b.id);
+  let h = '', last = '';
+  for (const q of qs) {
+    const key = `${q.rank}:${q.star}`;
+    if (key !== last) { h += secH(`${tab === 'v' ? '' : qRank(q) + ' '}${stars(q.star)}`); last = key; }
+    h += questRow(q);
+  }
+  render('<div class="list">' + h + '</div>');
+}
+function viewQuest(id) {
+  const q = QST[id]; if (!q) return notFound();
+  chrome({ title: N(q.n), active: 'quests' });
+  let h = `<div class="titlebar">${questIcon(q)}<div><div class="nm">${esc(N(q.n))}</div><div class="sub">${esc(qRegion(q))} · ${esc(qRank(q))} <span class="stars">${stars(q.star)}</span></div></div></div>`;
+  h += secH(T.goal) + `<div class="desc">${esc(N(q.goal))}</div>`;
+  h += `<div class="props">${prop(T.rewardZ, fmt(q.reward) + 'z')}${prop(T.fee, fmt(q.fee) + 'z')}${prop(T.time, q.time + ' ' + T.minutes)}${prop(T.location, esc(mapName(q.map)))}`
+    + (q.hrp ? prop(T.hrp, fmt(q.hrp)) : '') + (q.ko ? prop(T.faint, '−' + fmt(q.ko) + 'z') : '') + prop(T.client, esc(N(q.client))) + '</div>';
+  if (N(q.fail)) h += `<div class="note">${T.failCond}: ${esc(N(q.fail))}</div>`;
+  if (N(q.desc)) h += `<div class="desc">${esc(N(q.desc))}</div>`;
+  if (q.mons.length) h += secH(T.monsters) + '<div class="list">' + q.mons.map(m => MON[m.em] ? row({ h: href('monster', m.em), icon: monIcon(MON[m.em]), nm: esc(N(MON[m.em].n)) + (m.n > 1 ? ` <small class="cnt">×${m.n}</small>` : ''),
+    sub: `${T.level} ${m.lv}${m.roll === 1 ? ' ±2' : m.roll === 2 ? ' ±1' : ''}`, val: hpRange(m.em, m.lv, m.roll) + `<small>${T.hp}</small>` }) : '').join('') + '</div>';
+  if (q.rows[0].length) h += secH(T.mainRewards) + '<div class="list">' + lotRows(q.rows[0]) + '</div>';
+  [['subA', 1, 0], ['subB', 2, 1]].forEach(([k, r, i]) => {
+    if (!q[k]) return;
+    h += secH(`${T.subquest}: ${N(q[k])}`, q.subRw[i] ? fmt(q.subRw[i]) + 'z' : '') + (q.rows[r].length ? '<div class="list">' + lotRows(q.rows[r]) + '</div>' : '');
+  });
+  render(h);
+}
+
 // ----- search
 function renderSearch(q) {
   q = q.trim().toLowerCase();
@@ -587,6 +659,8 @@ function renderSearch(q) {
   const res = [];
   const mons = DB.monsters.filter(m => hit(m.n));
   if (mons.length) res.push(secH(T.monsters) + mons.map(m => row({ h: href('monster', m.id), icon: monIcon(m), nm: esc(N(m.n)) })).join(''));
+  const qs = (DB.quests || []).filter(q => hit(q.n)).slice(0, 40);
+  if (qs.length) res.push(secH(T.quests) + qs.map(q => questRow(q)).join(''));
   const ws = DB.weapons.filter(w => hit(w.n)).slice(0, 40);
   if (ws.length) res.push(secH(T.weapons) + ws.map(w => row({ h: href('weapon', w.id), nm: esc(N(w.n)), sub: esc(kindName(w.k)) })).join(''));
   const as = DB.armor.filter(a => hit(a.n)).slice(0, 40);
@@ -647,6 +721,8 @@ function route() {
     case 'deco': viewDeco(a); break;
     case 'skills': viewSkills(); break;
     case 'skill': viewSkill(a); break;
+    case 'quests': viewQuests(a); break;
+    case 'quest': viewQuest(+a); break;
     case 'items': viewItems(a); break;
     case 'item': viewItem(a); break;
     case 'search': viewSearch(); break;

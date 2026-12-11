@@ -149,6 +149,7 @@ table.dmg td .ic { width: 20px; height: 20px; vertical-align: middle; margin-rig
 .badge.lr { background: #5c8f3a; }
 .badge.hr { background: #b23c3c; }
 
+.stars { color: #e6a817; letter-spacing: 1px; }
 /* weapon bits */
 .sharp { display: inline-flex; width: 72px; height: 8px; background: #222; border: 1px solid #222; vertical-align: middle; }
 .sharp i { display: block; height: 100%; }

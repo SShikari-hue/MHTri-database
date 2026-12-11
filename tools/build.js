@@ -171,6 +171,19 @@ if (X.rewards) {
   }
   delete X.rewards;
 }
+// quests (tools/disc/quests.js) + monster ecology text
+if (X.quests) {
+  const Q = X.quests;
+  DB.maps = Q.maps; DB.hpScale = Q.hpScale; DB.quests = Q.quests;
+  // data00 block 5 table 0 order (checked against the texts)
+  const ECO = ['Aptonoth', 'Kelbi', 'Epioth', 'Popo', 'Bnahabra', 'Altaroth', 'Felyne', 'Melynx', 'Fish', 'Giggi', 'Jaggi', 'Jaggia', 'Baggi',
+    'Ludroth', 'Uroktor', 'Delex', 'Rhenoplos', 'Great Jaggi', 'Great Baggi', 'Barroth', 'Uragaan', 'Qurupeco', 'Rathian', 'Rathalos', 'Diablos',
+    'Gigginox', 'Barioth', 'Royal Ludroth', 'Gobul', 'Lagiacrus', 'Agnaktor', 'Ceadeus', 'Deviljho', 'Jhen Mohran', 'Alatreon'];
+  for (const m of DB.monsters) { const i = ECO.indexOf(m.n.en); if (i >= 0) m.eco = Q.ecology[i]; }
+  // quest rewards as item sources
+  for (const q of Q.quests) q.rows.forEach((lot, r) => lot.forEach(([it, , ch]) => { const I = DB.items[it]; if (I) (I.qsrc = I.qsrc || []).push([q.id, r, ch]); }));
+  delete X.quests;
+}
 Object.assign(DB, X);
 
 const out = path.join(ROOT, 'app', 'data.js');
