@@ -93,8 +93,8 @@ Done
 
 Next
 1. Checks
-   - [ ] `tools/check.js`: compare the extracted data with mh3-data and the sibling sites after every extraction
-   - [ ] In-game checks for the values that come from code only: bowgun slots (sum capped at 3), "All Up" ammo skills and level 1 shots, the underwater point in Land Arena (9) High Rank, Uragaan's tail break
+   - [x] `tools/check.js`: 4,233 values compared with mh3-data (bowgun parts, rounds per load, melee weapons) and the MHTri-weakness attack values checked against the disc raw values; the 24 known differences are listed with the reason the disc value is kept. It found and fixed: barrels and stocks swapped in the matscalculator lists, 7 parts missing, frames reaching level 7 (or 4), not 5
+   - [ ] In-game checks for the values that come from code only: bowgun slots (sum capped at 3), "All Up" ammo skills and level 1 shots, the underwater point in Land Arena (9) High Rank, Uragaan's tail break, frame levels up to 7
 2. Quests
    - [ ] Key and urgent quests, prerequisites and HR requirements, from the quest records
 3. Ammo

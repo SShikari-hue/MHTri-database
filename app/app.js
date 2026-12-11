@@ -942,7 +942,9 @@ const bgGet = id => bgLoad().find(x => x.id === +id);
 const bgPut = s => { const l = bgLoad(); l[l.findIndex(x => x.id === s.id)] = s; bgSave(l); };
 const BG_PARTS = ['Frame', 'Barrel', 'Stock'];
 const BG_DEV_RATING = [0, 10, 20, 10, 20, 10, 20, 0], BG_DEV_DIR = [0, 1, 1, 2, 2, 3, 3, 0], BG_BARREL_DEV = [0, 5, 15, -6, -16, 0, 0, 0];
-const bgLevels = w => w && w.lv && w.lv.length > 1 ? w.lv.length : 1;
+// a frame has one level per non-zero step of its growth row (gun_level_bonus_tbl), plus level 1; the matscalculator
+// 'cap' field and mh3-data's max attack agree (7 levels for most frames, 4 for the monster ones)
+const bgLevels = w => { const g = w && w.d && w.d.grow; if (!g) return 1; let n = g.length; while (n && !g[n - 1]) n--; return n + 1; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // skills that change bowgun stats (activation ids; effects from the decomp: fn_80270018 attack, fn_80274174 affinity,
 // pl_gun_reload_get, pl_gun_recoil_get, gun_recoil_level_get deviation, pl_gun_clip_get rounds per load)

@@ -178,6 +178,22 @@ if (X.rewards) {
 }
 // weapon details (tools/disc/weapons.js): rarity, price, slots, real sharpness bars, bowgun part stats
 if (X.weapons) {
+  // bowgun parts: MHTri-matscalculator files barrels as stocks and stocks as barrels (its two lists are the disc's
+  // data00 block 2 tables 1 and 2 with the kinds exchanged; the stats of barrel_data / stock_data agree with
+  // mh3-data only under the disc's own names), so the kinds are swapped back, then every part is checked by name
+  const SWAP = { Barrel: 'Stock', Stock: 'Barrel' };
+  for (const w of DB.weapons) if (SWAP[w.k]) { w.k = SWAP[w.k]; w.id = w.k + ':' + w.id.split(':')[1]; }
+  for (const k of ['Frame', 'Barrel', 'Stock']) {
+    for (const w of DB.weapons.filter(x => x.k === k)) {
+      const d = X.weapons[k][w.id.split(':')[1]];
+      if (!d || !d.n || d.n.en !== w.n.en) throw new Error(`bowgun part ${w.id} "${w.n.en}" does not match the disc row "${d && d.n && d.n.en}"`);
+    }
+    // parts the matscalculator does not list (no recipe known): added from the disc rows
+    for (const [num, d] of Object.entries(X.weapons[k])) {
+      if (!d.n || d.n.en === 'Dummy' || DB.weapons.some(x => x.id === `${k}:${num}`)) continue;
+      DB.weapons.push({ id: `${k}:${num}`, k, n: d.n, cr: null, up: null, p: [], c: [] });
+    }
+  }
   for (const w of DB.weapons) {
     const [k, num] = w.id.split(':');
     const d = X.weapons[k] && X.weapons[k][num];

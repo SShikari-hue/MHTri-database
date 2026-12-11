@@ -55,9 +55,11 @@ for (const [k, [exp, row]] of Object.entries(MELEE)) {
   for (let id = 1; id < n; id++) {
     const p = base + id * 0x18;
     if (!b.readUInt16BE(p + 0x0A)) continue;
-    out[k][id] = { rar: b[p + 2] + 1, price: b.readUInt32BE(p + 4), slots: b[p + 0x12], sharp: bar(row, b[p + 8], b[p + 9], 0), sharpUp: bar(row, b[p + 8], b[p + 9], 1) };
+    out[k][id] = { raw: b.readUInt16BE(p + 0x0A), rar: b[p + 2] + 1, price: b.readUInt32BE(p + 4), slots: b[p + 0x12], sharp: bar(row, b[p + 8], b[p + 9], 0), sharpUp: bar(row, b[p + 8], b[p + 9], 1) };
   }
 }
+// part names by row (data00 block 2: table 0 frames, 1 stocks, 2 barrels); the build pairs parts by these names
+const PART_NAMES = { Frame: textTable(disc, 'data00', 2, 0), Stock: textTable(disc, 'data00', 2, 1), Barrel: textTable(disc, 'data00', 2, 2) };
 for (const [k, exp] of [['Frame', 'frame_data'], ['Barrel', 'barrel_data'], ['Stock', 'stock_data']]) {
   const base = r.exports[exp], n = Math.floor(sizeOf(exp) / 0x24);
   out[k] = {};
@@ -79,6 +81,7 @@ for (const [k, exp] of [['Frame', 'frame_data'], ['Barrel', 'barrel_data'], ['St
       if (crow && (crow[s] || k === 'Frame')) am[s] = crow[s];
     }
     if (Object.keys(am).length) o.ammo = am;
+    if (PART_NAMES[k][id]) o.n = PART_NAMES[k][id];
     out[k][id] = o;
   }
 }
