@@ -103,7 +103,7 @@ const T = {
   asb: 'Armor Set Builder',
   bowgun: 'Bowgun Builder', bowguns: 'Bowgun Builder', newBowgun: 'New bowgun', bgEmpty: 'No bowguns yet. Tap + to create one.', bgPickFrame: 'Pick a frame to see the combined stats.',
   light: 'Light', medium: 'Medium', heavy: 'Heavy', lvShort: 'Lv',
-  bowgunNote: 'Combined as the game does: attack = frame at its level + barrel; reload and recoil = frame + stock; range = frame × barrel; deviation = frame, corrected by the barrel; weight, affinity, slots and ammo = all three parts. Weight up to 29 makes a light bowgun, 71 and over a heavy one. Skills are not included.',
+  bowgunNote: 'Combined as the game does: attack = frame at its level + barrel; reload and recoil = frame + stock; range = frame × barrel; deviation = frame, corrected by the barrel; weight, affinity, slots and ammo = all three parts. Weight up to 29 makes a light bowgun, 71 and over a heavy one. Skills are applied as the game does: ammo skills only add to ammo the bowgun already loads, and Load Up adds 1 to every loadable ammo.',
   newSet: 'New set',
   asbEmpty: 'No sets yet. Tap + to create one.',
   equipment: 'Equipment',
@@ -935,23 +935,44 @@ const BG_PARTS = ['Frame', 'Barrel', 'Stock'];
 const BG_DEV_RATING = [0, 10, 20, 10, 20, 10, 20, 0], BG_DEV_DIR = [0, 1, 1, 2, 2, 3, 3, 0], BG_BARREL_DEV = [0, 5, 15, -6, -16, 0, 0, 0];
 const bgLevels = w => w && w.lv && w.lv.length > 1 ? w.lv.length : 1;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// skills that change bowgun stats (activation ids; effects from the decomp: fn_80270018 attack, fn_80274174 affinity,
+// pl_gun_reload_get, pl_gun_recoil_get, gun_recoil_level_get deviation, pl_gun_clip_get rounds per load)
+const BG_SKILLS = [[0x4A, 0x4B, 0x4C, 0x4D, 0x4E, 0x4F], [0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E], [0x27, 0x28, 0x29, 0x2A, 0x2B, 0x2C],
+  [0x2D, 0x2E, 0x2F, 0x30, 0x31, 0x32], [0xAB, 0xAC, 0xAD], [0x36], [0x37, 0x38], [0x39, 0x3A], [0x3B, 0x3C], [0x3D, 0x3E], [0xAA]];
+const BG_FX = {
+  0x4A: { atk: 10 }, 0x4B: { atk: 15 }, 0x4C: { atk: 20 }, 0x4D: { atk: -5 }, 0x4E: { atk: -10 }, 0x4F: { atk: -15 },
+  0x19: { aff: 10 }, 0x1A: { aff: 20 }, 0x1B: { aff: 30 }, 0x1C: { aff: -5 }, 0x1D: { aff: -10 }, 0x1E: { aff: -15 },
+  0x27: { rel: 2 }, 0x28: { rel: 3 }, 0x29: { rel: 4 }, 0x2A: { rel: -1 }, 0x2B: { rel: -2 }, 0x2C: { rel: -3 },
+  0x2D: { rec: 2 }, 0x2E: { rec: 3 }, 0x2F: { rec: 4 }, 0x30: { rec: -1 }, 0x31: { rec: -2 }, 0x32: { rec: -3 },
+  0xAB: { dev: -1 }, 0xAC: { dev: -2 }, 0xAD: { dev: 1 },
+  0x36: { clip: [[0, 1, 2], 3] }, 0x37: { clip: [[3], 2] }, 0x38: { clip: [[4, 5], 2] }, 0x39: { clip: [[6], 2] }, 0x3A: { clip: [[7, 8], 2] },
+  0x3B: { clip: [[9], 1] }, 0x3C: { clip: [[10, 11], 1] }, 0x3D: { clip: [[12], 1] }, 0x3E: { clip: [[13, 14], 1] }, 0xAA: { load: 1 },
+};
+const actTree = a => (DB.acts.find(x => x[2] === a) || [])[0];
 function bgStats(s) {
   const [f, b, k] = BG_PARTS.map(p => WEP[s[p]] && WEP[s[p]].d ? WEP[s[p]].d : null);
   if (!f) return null;
+  const fx = Object.values(s.sk || {}).filter(a => BG_FX[a]).map(a => BG_FX[a]);
+  const add = key => fx.reduce((a, e) => a + (typeof e[key] === 'number' ? e[key] : 0), 0);
   const lv = clamp(s.lv || 1, 1, bgLevels(WEP[s.Frame]));
   const raw = f.base + f.grow.slice(0, lv - 1).reduce((a, x) => a + x, 0) + (b ? b.base : 0); // equip_gun_level_bonus_get
   const parts = [f, b, k].filter(Boolean);
   const sum = key => parts.reduce((a, d) => a + (d[key] || 0), 0);
   const wt = sum('wt');
   const rating = BG_DEV_RATING[f.dev] - (b ? BG_BARREL_DEV[b.devRed] : 0); // gun_recoil_level_get
-  const devLv = rating <= 5 ? 0 : rating < 16 ? 1 : 2;
-  const ammo = {};
+  let devLv = rating <= 5 ? 0 : rating < 16 ? 1 : 2;
+  const devFx = add('dev');
+  devLv = devFx === -2 ? 0 : clamp(devLv + devFx, 0, 2);
+  const ammo = {}, base = {};
   for (const d of parts) for (const [sh, n] of Object.entries(d.ammo || {})) ammo[sh] = (ammo[sh] || 0) + n;
+  for (const sh in ammo) base[sh] = ammo[sh];
+  for (const e of fx) if (e.clip) for (const sh of e.clip[0]) if (ammo[sh]) ammo[sh] += e.clip[1];
+  if (add('load')) for (const sh in ammo) if (ammo[sh]) ammo[sh] += 1;
   return {
-    lv, atk: Math.round(raw * 1.2), aff: sum('aff'), wt, cls: wt >= 71 ? 'heavy' : wt <= 29 ? 'light' : 'medium',
-    reload: clamp(f.rel + (k ? k.rel : 0) + 3, 0, 9), recoil: clamp((f.rec || 1) + (k ? k.rec : 0), 0, 6),
+    lv, atk: Math.round((raw + add('atk')) * 1.2), aff: sum('aff') + add('aff'), wt, cls: wt >= 71 ? 'heavy' : wt <= 29 ? 'light' : 'medium',
+    reload: clamp(f.rel + (k ? k.rel : 0) + add('rel') + 3, 0, 9), recoil: clamp((f.rec || 1) + (k ? k.rec : 0) + add('rec'), 0, 6),
     rng: f.rng * (b ? b.rng : 1), dev: devLv ? [BG_DEV_DIR[f.dev] || 3, devLv] : null,
-    slots: Math.min(3, sum('slots')), price: sum('price'), ammo,
+    slots: Math.min(3, sum('slots')), price: sum('price'), ammo, base,
   };
 }
 function bgNew() {
@@ -984,6 +1005,13 @@ function viewBowgun(id) {
     } else h += `<a class="li" href="${href('bowgun-pick', s.id, p)}">${eqIcon(p, 1)}<div class="tx"><div class="nm" style="color:var(--text2)">${esc(kindName(p))}</div><div class="sub">${T.choose}</div></div></a>`;
   }
   h += '</div>';
+  s.sk = s.sk || {};
+  h += secH(T.skills) + '<div class="list">' + BG_SKILLS.map(acts => {
+    const t = actTree(acts[0]); if (t == null) return '';
+    const cur = s.sk[t] || 0;
+    return `<label class="li dense"><span class="ic">${svg('star')}</span><div class="tx"><div class="nm">${esc(DB.skills[lang][t])}</div></div>`
+      + `<select data-sk="${t}" class="bg-sel"><option value="0">—</option>${acts.map(a => `<option value="${a}" ${cur === a ? 'selected' : ''}>${esc(DB.actn[lang][a])}</option>`).join('')}</select></label>`;
+  }).join('') + '</div>';
   const st = bgStats(s);
   if (st) {
     h += secH(T.summary) + '<div class="props">' + prop(T.attack, st.atk) + prop(T.affinity, (st.aff > 0 ? '+' : '') + st.aff + '%')
@@ -991,12 +1019,13 @@ function viewBowgun(id) {
       + prop(T.range, st.rng.toFixed(2)) + prop(T.deviation, st.dev ? `${T.devDir[st.dev[0]]} (${T.devLv[st.dev[1] - 1]})` : T.none)
       + prop(T.slots, `<span class="slots">${slotsTxt(st.slots)}</span>`) + prop(T.buy, fmt(st.price) + 'z') + '</div>';
     const am = Object.entries(st.ammo).filter(([sh, n]) => n > 0 && DB.items[53 + +sh]).sort((a, b) => a[0] - b[0]);
-    h += secH(T.ammo, am.length) + '<div class="list">' + am.map(([sh, n]) => row({ h: href('item', 53 + +sh), icon: itemIcon(53 + +sh), nm: esc(N(DB.items[53 + +sh].n)), val: n, cls: 'dense' })).join('') + '</div>';
+    h += secH(T.ammo, am.length) + '<div class="list">' + am.map(([sh, n]) => row({ h: href('item', 53 + +sh), icon: itemIcon(53 + +sh), nm: esc(N(DB.items[53 + +sh].n)), val: n !== st.base[sh] ? `<b class="up">${n}</b><small>${st.base[sh]} + ${n - st.base[sh]}</small>` : n, cls: 'dense' })).join('') + '</div>';
     h += `<div class="note">${T.bowgunNote}</div>`;
   } else h += `<div class="empty">${T.bgPickFrame}</div>`;
   render(h);
   const redo = () => { bgPut(s); const y = window.scrollY; route(); window.scrollTo(0, y); };
   V.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { s.lv = clamp((s.lv || 1) + +b.dataset.lv, 1, bgLevels(WEP[s.Frame])); redo(); });
+  V.querySelectorAll('[data-sk]').forEach(el => el.onchange = () => { const v = +el.value; if (v) s.sk[el.dataset.sk] = v; else delete s.sk[el.dataset.sk]; redo(); });
   V.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { delete s[b.dataset.rp]; if (b.dataset.rp === 'Frame') s.lv = 1; redo(); });
 }
 function viewBowgunPick(id, part) {

@@ -211,3 +211,7 @@ table.dmg td .ic { width: 20px; height: 20px; vertical-align: middle; margin-rig
 .li.done { background: #eef5ee; }
 
 @media (min-width: 481px) { #drawer { left: calc(50% - 240px); } }
+
+/* bowgun builder: skill pickers and skill-raised ammo counts */
+.li .bg-sel { font: inherit; font-size: 14px; max-width: 55%; padding: 4px 6px; border: 1px solid #c8c8c8; border-radius: 4px; background: #fff; color: var(--text); }
+.li .val b.up { color: var(--accent); }
