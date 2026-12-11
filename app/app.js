@@ -101,6 +101,9 @@ const T = {
   devDir: ['','Left','Right','Both'],
   devLv: ['slight','strong'],
   asb: 'Armor Set Builder',
+  bowgun: 'Bowgun Builder', bowguns: 'Bowgun Builder', newBowgun: 'New bowgun', bgEmpty: 'No bowguns yet. Tap + to create one.', bgPickFrame: 'Pick a frame to see the combined stats.',
+  light: 'Light', medium: 'Medium', heavy: 'Heavy', lvShort: 'Lv',
+  bowgunNote: 'Combined as the game does: attack = frame at its level + barrel; reload and recoil = frame + stock; range = frame × barrel; deviation = frame, corrected by the barrel; weight, affinity, slots and ammo = all three parts. Weight up to 29 makes a light bowgun, 71 and over a heavy one. Skills are not included.',
   newSet: 'New set',
   asbEmpty: 'No sets yet. Tap + to create one.',
   equipment: 'Equipment',
@@ -281,7 +284,7 @@ const ARMOR_SER = {}; for (const s of DB.series) for (const p of s.p) ARMOR_SER[
 
 // ---------------------------------------------------------------- chrome: toolbar, drawer, tabs
 const NAV = [
-  ['monsters', 'mon'], ['weapons', 'sword'], ['armor', 'shield'], ...(DB.quests ? [['quests', 'quest']] : []), ['items', 'bag'], ...(DB.combos ? [['combos', 'combo']] : []), ...(DB.gathering ? [['locations', 'map']] : []), ['decos', 'gem'], ['skills', 'star'], ['asb', 'build'], ['wishlists', 'bookmark'],
+  ['monsters', 'mon'], ['weapons', 'sword'], ['armor', 'shield'], ...(DB.quests ? [['quests', 'quest']] : []), ['items', 'bag'], ...(DB.combos ? [['combos', 'combo']] : []), ...(DB.gathering ? [['locations', 'map']] : []), ['decos', 'gem'], ['skills', 'star'], ['asb', 'build'], ['bowgun', 'gun'], ['wishlists', 'bookmark'],
   '-', ['settings', 'tune'], ['about', 'info'],
 ];
 function drawerIcon(k) {
@@ -922,6 +925,88 @@ function viewAsbDeco(id, key) {
   V.querySelectorAll('[data-deco]').forEach(a => a.onclick = () => { (s.decos[key] = s.decos[key] || []).push(a.dataset.deco); asbPut(s); history.back(); });
 }
 
+// ----- bowgun builder: frame + barrel + stock combined as the game does (decomp Pl/pl_act.cpp, menu/menu_infomation.cpp)
+const BG_KEY = 'mhtri-db-bowguns';
+const bgLoad = () => { try { return JSON.parse(localStorage.getItem(BG_KEY)) || []; } catch { return []; } };
+const bgSave = l => localStorage.setItem(BG_KEY, JSON.stringify(l));
+const bgGet = id => bgLoad().find(x => x.id === +id);
+const bgPut = s => { const l = bgLoad(); l[l.findIndex(x => x.id === s.id)] = s; bgSave(l); };
+const BG_PARTS = ['Frame', 'Barrel', 'Stock'];
+const BG_DEV_RATING = [0, 10, 20, 10, 20, 10, 20, 0], BG_DEV_DIR = [0, 1, 1, 2, 2, 3, 3, 0], BG_BARREL_DEV = [0, 5, 15, -6, -16, 0, 0, 0];
+const bgLevels = w => w && w.lv && w.lv.length > 1 ? w.lv.length : 1;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function bgStats(s) {
+  const [f, b, k] = BG_PARTS.map(p => WEP[s[p]] && WEP[s[p]].d ? WEP[s[p]].d : null);
+  if (!f) return null;
+  const lv = clamp(s.lv || 1, 1, bgLevels(WEP[s.Frame]));
+  const raw = f.base + f.grow.slice(0, lv - 1).reduce((a, x) => a + x, 0) + (b ? b.base : 0); // equip_gun_level_bonus_get
+  const parts = [f, b, k].filter(Boolean);
+  const sum = key => parts.reduce((a, d) => a + (d[key] || 0), 0);
+  const wt = sum('wt');
+  const rating = BG_DEV_RATING[f.dev] - (b ? BG_BARREL_DEV[b.devRed] : 0); // gun_recoil_level_get
+  const devLv = rating <= 5 ? 0 : rating < 16 ? 1 : 2;
+  const ammo = {};
+  for (const d of parts) for (const [sh, n] of Object.entries(d.ammo || {})) ammo[sh] = (ammo[sh] || 0) + n;
+  return {
+    lv, atk: Math.round(raw * 1.2), aff: sum('aff'), wt, cls: wt >= 71 ? 'heavy' : wt <= 29 ? 'light' : 'medium',
+    reload: clamp(f.rel + (k ? k.rel : 0) + 3, 0, 9), recoil: clamp((f.rec || 1) + (k ? k.rec : 0), 0, 6),
+    rng: f.rng * (b ? b.rng : 1), dev: devLv ? [BG_DEV_DIR[f.dev] || 3, devLv] : null,
+    slots: Math.min(3, sum('slots')), price: sum('price'), ammo,
+  };
+}
+function bgNew() {
+  dialog(T.newBowgun, `<input id="bg-name" value="${esc(T.bowgun)} ${bgLoad().length + 1}">`, [[T.cancel, () => {}], ['OK', () => {
+    const l = bgLoad(), s = { id: Date.now(), name: $('#bg-name').value.trim() || T.bowgun, lv: 1 };
+    l.push(s); bgSave(l); location.hash = href('bowgun', s.id);
+  }]]);
+}
+function viewBowgunList() {
+  chrome({ title: T.bowguns, top: true, active: 'bowgun', fab: { icon: 'add', run: bgNew } });
+  const l = bgLoad();
+  render(l.length ? '<div class="list">' + l.map(s => {
+    const st = bgStats(s), f = WEP[s.Frame];
+    return row({ h: href('bowgun', s.id), icon: eqIcon('Frame', f && f.d ? f.d.rar : 1), nm: esc(s.name),
+      sub: st ? `${T[st.cls]} · ${T.attack} ${st.atk}` : T.choose });
+  }).join('') + '</div>' : `<div class="empty">${T.bgEmpty}</div>`);
+}
+function viewBowgun(id) {
+  const s = bgGet(id); if (!s) return notFound();
+  chrome({ title: s.name, active: 'bowgun',
+    action: { icon: 'del', label: T.del, run: () => dialog(T.del + '?', esc(s.name), [[T.cancel, () => {}], ['OK', () => { bgSave(bgLoad().filter(x => x.id !== s.id)); location.replace('#/bowgun'); }]]) } });
+  let h = '<div class="list asb">';
+  for (const p of BG_PARTS) {
+    const w = WEP[s[p]];
+    if (w) {
+      const n = bgLevels(w);
+      h += `<div class="li"><a href="${href('bowgun-pick', s.id, p)}" style="display:contents">${wIcon(w)}<div class="tx"><div class="nm">${esc(N(w.n))}</div><div class="sub">${esc(kindName(p))} · ${weaponRowInfo(w)}</div></div></a>`
+        + (p === 'Frame' && n > 1 ? `<div class="qty"><button data-lv="-1">−</button><b>${T.lvShort}${clamp(s.lv || 1, 1, n)}</b><button data-lv="1">+</button></div>` : '')
+        + `<button class="xbtn" data-rp="${p}">${svg('close')}</button></div>`;
+    } else h += `<a class="li" href="${href('bowgun-pick', s.id, p)}">${eqIcon(p, 1)}<div class="tx"><div class="nm" style="color:var(--text2)">${esc(kindName(p))}</div><div class="sub">${T.choose}</div></div></a>`;
+  }
+  h += '</div>';
+  const st = bgStats(s);
+  if (st) {
+    h += secH(T.summary) + '<div class="props">' + prop(T.attack, st.atk) + prop(T.affinity, (st.aff > 0 ? '+' : '') + st.aff + '%')
+      + prop(T.weight, `${st.wt} <small>${T[st.cls]}</small>`) + prop(T.reload, esc(N(DB.gunText.reload[st.reload]))) + prop(T.recoil, esc(N(DB.gunText.recoil[st.recoil])))
+      + prop(T.range, st.rng.toFixed(2)) + prop(T.deviation, st.dev ? `${T.devDir[st.dev[0]]} (${T.devLv[st.dev[1] - 1]})` : T.none)
+      + prop(T.slots, `<span class="slots">${slotsTxt(st.slots)}</span>`) + prop(T.buy, fmt(st.price) + 'z') + '</div>';
+    const am = Object.entries(st.ammo).filter(([sh, n]) => n > 0 && DB.items[53 + +sh]).sort((a, b) => a[0] - b[0]);
+    h += secH(T.ammo, am.length) + '<div class="list">' + am.map(([sh, n]) => row({ h: href('item', 53 + +sh), icon: itemIcon(53 + +sh), nm: esc(N(DB.items[53 + +sh].n)), val: n, cls: 'dense' })).join('') + '</div>';
+    h += `<div class="note">${T.bowgunNote}</div>`;
+  } else h += `<div class="empty">${T.bgPickFrame}</div>`;
+  render(h);
+  const redo = () => { bgPut(s); const y = window.scrollY; route(); window.scrollTo(0, y); };
+  V.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { s.lv = clamp((s.lv || 1) + +b.dataset.lv, 1, bgLevels(WEP[s.Frame])); redo(); });
+  V.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { delete s[b.dataset.rp]; if (b.dataset.rp === 'Frame') s.lv = 1; redo(); });
+}
+function viewBowgunPick(id, part) {
+  const s = bgGet(id); if (!s || !BG_PARTS.includes(part)) return notFound();
+  chrome({ title: kindName(part), active: 'bowgun' });
+  const l = DB.weapons.filter(w => w.k === part && w.d).sort((a, b) => (a.d.rar - b.d.rar) || (+a.id.split(':')[1] - +b.id.split(':')[1]));
+  render('<div class="list">' + l.map(w => `<a class="li" data-pick="${w.id}">${wIcon(w)}<div class="tx"><div class="nm">${esc(N(w.n))}</div><div class="sub">${weaponRowInfo(w)}</div></div>${w.id === s[part] ? `<div class="val">✓</div>` : ''}</a>`).join('') + '</div>');
+  V.querySelectorAll('[data-pick]').forEach(a => a.onclick = () => { s[part] = a.dataset.pick; if (part === 'Frame') s.lv = bgLevels(WEP[s.Frame]); bgPut(s); history.back(); });
+}
+
 // ----- wishlists (GHS feature): named lists of equipment with the total materials and owned counts
 const WL_KEY = 'mhtri-db-wishlists';
 const wlLoad = () => { try { return JSON.parse(localStorage.getItem(WL_KEY)) || []; } catch { return []; } };
@@ -1068,6 +1153,8 @@ function route() {
     case 'asb': a ? viewAsb(a, b) : viewAsbList(); break;
     case 'asb-pick': viewAsbPick(a, b); break;
     case 'asb-deco': viewAsbDeco(a, b); break;
+    case 'bowgun': a ? viewBowgun(a) : viewBowgunList(); break;
+    case 'bowgun-pick': viewBowgunPick(a, b); break;
     case 'wishlists': viewWishlists(); break;
     case 'wishlist': viewWishlist(a, b); break;
     case 'search': viewSearch(); break;

@@ -27,6 +27,7 @@ Locally, open `app/index.html` in a browser (works from `file://`, no server, no
 | Decorations | Slots, skills and recipe |
 | Skills | Skill trees: activations, armor pieces and decorations with points |
 | Armor Set Builder | Sets of five armor pieces, weapon slots and a talisman with decorations; summary with defense, skill points and active skills (Torso Up included), saved in the browser |
+| Bowgun Builder | Saved bowguns: pick frame, barrel and stock and the frame level; combined attack, affinity, weight (light / medium / heavy), reload and recoil in the game's words, range, deviation, slots, price and rounds per load of every ammo, with the formulas from the decompilation |
 | Wishlists | Named lists of weapons, armor and decorations (bookmark button on their page) with the total materials and an owned counter, saved in the browser |
 | Search | Every game name, in all five languages |
 | Settings | Game data language: Italiano, English, Français, Español, Deutsch |
@@ -72,7 +73,7 @@ Done
 - [x] Weapons: types, upgrade tree, detail, sharpness bars, slots, rarity, price (`tools/disc/weapons.js`)
 - [x] Bowgun parts: attack, weight, reload, range, recoil, affinity, deviation, slots, rarity, price (checked against mh3-data)
 - [x] Bowgun ammo: rounds per load for every frame, barrel and stock (`main.dol` pl_gun_clip_table, frame ammo mask)
-- [ ] Bowgun builder: pick frame, barrel and stock and see the combined stats and ammo
+- [x] Bowgun Builder: frame (with its level), barrel and stock combined as the game does: attack, affinity, weight class, reload and recoil ratings, range, deviation, slots, price and ammo
 - [x] Armor (sets, pieces), decorations, skills
 - [x] Breakable parts named for every monster (part numbers matched to the MHTri-weakness zones)
 - [x] Full item list: 716 items with rarity, prices, carry limit, description and in-game icon (`tools/disc/items.js`)

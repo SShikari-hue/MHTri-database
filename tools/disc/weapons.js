@@ -12,7 +12,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { readRso, discDir, writeJson } = require('./lib');
+const { readRso, textTable, discDir, writeJson } = require('./lib');
 
 const disc = discDir();
 const r = readRso(path.join(disc, 'files/01/com_data.rso'));
@@ -38,6 +38,12 @@ const bar = (row, prof, len, plus) => {
 const clipAt = dol.indexOf(Buffer.from('030303020101010101010101010101010101010102020201020202020202010101010101010101010101', 'hex'));
 if (clipAt < 0) throw new Error('pl_gun_clip_table not found');
 const CLIP = Array.from({ length: 40 }, (_, i) => [...dol.subarray(clipAt + i * 42, clipAt + i * 42 + 42)]);
+// gun_level_bonus_tbl: rows of 7 s16; a part's attack at level L is its base (+0x04) plus entries 1..L-1 of row +0x03
+// (decomp equip_gun_level_bonus_get). Located by its first two rows.
+const growPat = Buffer.alloc(28); [0, 20, 20, 30, 10, 10, 10, 0, 20, 20, 20, 20, 10, 10].forEach((v, i) => growPat.writeInt16BE(v, i * 2));
+const growAt = dol.indexOf(growPat);
+if (growAt < 0) throw new Error('gun_level_bonus_tbl not found');
+const growRow = k => Array.from({ length: 6 }, (_, i) => dol.readInt16BE(growAt + (k * 7 + 1 + i) * 2));
 
 const MELEE = { GS: ['lsword_data', 0], SnS: ['sword_data', 1], Hammer: ['hammer_data', 2], Lance: ['lance_data', 3], LS: ['lsword2_data', 0], SwAxe: ['axe_data', 4] };
 const sorted = Object.entries(r.exports).filter(([, a]) => a != null).sort((x, y) => x[1] - y[1]);
@@ -64,6 +70,7 @@ for (const [k, exp] of [['Frame', 'frame_data'], ['Barrel', 'barrel_data'], ['St
     if (k !== 'Barrel') o.rec = b[p + 7];
     if (k === 'Frame') o.dev = b[p + 0x10];
     if (k === 'Barrel') o.devRed = b[p + 0x10];
+    if (k !== 'Stock') o.base = b.readUInt16BE(p + 4), o.grow = growRow(b[p + 3]);
     // ammo (decomp Pl/pl_act.cpp equip_gun_clip_get): +0x14 row of pl_gun_clip_table; a frame loads a shell kind only
     // when its bit is set in the u32[2] mask at +0x1C, barrels and stocks always add their row
     const crow = CLIP[b[p + 0x14]], am = {};
@@ -75,5 +82,8 @@ for (const [k, exp] of [['Frame', 'frame_data'], ['Barrel', 'barrel_data'], ['St
     out[k][id] = o;
   }
 }
+// the game's reload (0-9) and recoil (0-6) ratings, data00 block 4 tables 56 and 57
+const t56 = textTable(disc, 'data00', 4, 56), t57 = textTable(disc, 'data00', 4, 57);
+out.gunText = { reload: t56.slice(0, 10), recoil: t57.slice(0, 7) };
 writeJson('weapons', out);
 console.log(Object.fromEntries(Object.entries(out).map(([k, v]) => [k, Object.keys(v).length])));

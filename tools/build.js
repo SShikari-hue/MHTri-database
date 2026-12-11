@@ -183,6 +183,7 @@ if (X.weapons) {
     const d = X.weapons[k] && X.weapons[k][num];
     if (d) w.d = d;
   }
+  DB.gunText = X.weapons.gunText;
   delete X.weapons;
 }
 // quests (tools/disc/quests.js) + monster ecology text
