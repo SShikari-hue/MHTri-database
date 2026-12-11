@@ -199,9 +199,22 @@ if (X.quests) {
   for (const q of Q.quests) q.rows.forEach((lot, r) => lot.forEach(([it, , ch]) => { const I = DB.items[it]; if (I) (I.qsrc = I.qsrc || []).push([q.id, r, ch]); }));
   delete X.quests;
 }
+// fishing spots (tools/disc/fishing.js) become points of the gathering areas: quest spots in the Low and High Rank sets,
+// the Moga Woods ones in the free-hunt set; each special bait that changes the fish is one more point
+if (X.fishing && X.gathering) {
+  for (const f of X.fishing) {
+    const g = X.gathering.find(x => x.map === f.map); if (!g) continue;
+    for (const s of g.sets.filter(x => f.k === 'free' ? x.k === 'free' : x.k !== 'free')) {
+      let ar = s.areas.find(x => x.a === f.a);
+      if (!ar) { ar = { a: f.a, pts: [] }; s.areas.push(ar); s.areas.sort((x, y) => x.a - y.a); }
+      ar.pts.push({ t: 'fish', g: 0, lot: f.fish }, ...f.bait.map(b => ({ t: 'fish', g: 0, bait: b.b, lot: b.fish })));
+    }
+  }
+  delete X.fishing;
+}
 // gathering points (tools/disc/gathering.js): per item, map, rank set and area, the best chance and the point count
 if (X.gathering) {
-  for (const g of X.gathering) for (const s of g.sets) for (const { a, pts } of s.areas) for (const pt of pts) for (const [it, , w] of pt.lot) {
+  for (const g of X.gathering) for (const s of g.sets) for (const { a, pts } of s.areas) for (const pt of pts.filter(p => !p.bait)) for (const [it, , w] of pt.lot) {
     const I = DB.items[it]; if (!I) continue;
     I.gsrc = I.gsrc || [];
     const e = I.gsrc.find(x => x[0] === g.map && x[1] === s.k && x[2] === a);
