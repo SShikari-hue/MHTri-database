@@ -1,0 +1,44 @@
+# MHTri Database
+
+Offline database app for **Monster Hunter Tri** (Wii, European release RMHP08), laid out like the
+Gathering Hall Studios apps ([MHGU Database](https://github.com/gatheringhallstudios/MHGenDatabase),
+[MHWorld Database](https://github.com/gatheringhallstudios/MHWorldDatabase)): navigation drawer,
+blue toolbar with orange tab indicator, lavender section headers, 48/64 dp list rows, title bar cells
+and damage tables. Colors, sizes and text styles come from the MHGU Database resources
+(`color.xml`, `dimens.xml`, `styles.xml`).
+
+Open `app/index.html` in a browser (works from `file://`, no server, no network). On a phone, serve
+the `app/` folder over http(s) once and "Add to home screen": the service worker keeps it offline.
+
+## Screens
+
+| Drawer | Content |
+|---|---|
+| Monsters | 18 large monsters. Tabs: Summary (HP by rank, ailments, traps, breakable parts, model render), Damage (hitzones, elemental weakness), Low Rank / High Rank materials with the estimated chance per hunt |
+| Weapons | Weapon types → upgrade tree with attack, element/status (hidden in brackets), sharpness. Detail: stats, create/upgrade materials, upgrade path. Bowgun frames, barrels and stocks with their levels |
+| Armor | Blademaster / Gunner, Low Rank / High Rank sets (expandable). Detail: defense, slots, rarity, skills, materials, rest of the set |
+| Items | Monster materials (by monster), ores and gathering, other items, coins. Detail: source monsters and everything the item is used for |
+| Decorations | Slots, skills and recipe |
+| Skills | Skill trees: activations, armor pieces and decorations with points |
+| Search | Every name in all five languages |
+| Settings | Language: Italiano, English, Français, Español, Deutsch (official names from the PAL disc) |
+
+## Data
+
+`tools/build.js` writes `app/data.js` from data already extracted from the PAL disc in the sibling projects:
+
+- [MHTri-matscalculator](https://github.com/SShikari-hue/MHTri-matscalculator): weapons, armor, decorations, skills, recipes, item names, drop rarity (`lobby_data.rso`, `com_data.rso`, `em_data.rso`, `quest_data.rso`, `main.dol`, `data*_*.bin`)
+- [MHTri-weakness](https://github.com/SShikari-hue/MHTri-weakness): hitzones, ailments, traps, HP by rank, breakable parts, blademaster weapon stats, in-game icons and model renders
+
+```
+node tools/build.js [--mats <MHTri-matscalculator/docs>] [--weak <MHTri-weakness/docs/index.html>]
+```
+
+JSON files placed in `data/` (output of the disc extractors) are merged into the database under their file name.
+
+`tools/shot.ps1` takes phone-size screenshots with headless Edge.
+
+## License
+
+Code: MIT. Unofficial fan project, not affiliated with Capcom. Monster Hunter and the monster names,
+icons, models and textures are © CAPCOM. The repository contains no game files.

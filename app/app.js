@@ -1,0 +1,608 @@
+/* MHTri Database - offline Monster Hunter Tri (PAL, RMHP08) database with the look of the
+   Gathering Hall Studios apps (MHGU Database). Plain JS, no dependencies, works from file://. */
+'use strict';
+const DB = window.DB;
+const LANGS = Object.keys(DB.langs);
+
+// ---------------------------------------------------------------- UI strings
+const UI = {
+  it: {
+    app: 'MHTri Database', monsters: 'Mostri', weapons: 'Armi', armor: 'Armature', items: 'Oggetti', decos: 'Gioielli', skills: 'Abilità',
+    settings: 'Impostazioni', about: 'Informazioni', other: 'Altro', search: 'Cerca', noResults: 'Nessun risultato',
+    summary: 'Riepilogo', damage: 'Danni', lr: 'Basso rango', hr: 'Alto rango', status: 'Stati', traps: 'Trappole', breaks: 'Parti rompibili',
+    hp: 'HP', hpBase: 'HP base', hpVillage: 'Villaggio', hpCity: 'Città', part: 'Parte', cut: 'Taglio', impact: 'Impatto', shot: 'Proiettili', ko: 'KO',
+    stun: 'Stordimento', exhaust: 'Sfinimento', immune: 'Immune', initial: 'Soglia', increase: 'Aumento', max: 'Massimo', duration: 'Durata', decay: 'Calo',
+    pit: 'Trappola a fossa', shock: 'Trappola shock', normal: 'Normale', enraged: 'Furia', tired: 'Sfinito', attempt: 'Cattura',
+    brk: 'si rompe', sev: 'si taglia', noData: 'Nessun dato', poisonDmg: 'danni totali',
+    materials: 'Materiali', chance: 'Prob. stimata', chanceNote: 'Probabilità stimata di ottenere il materiale in una caccia (intaglio, cattura, rotture e ricompense), dai dati del disco.',
+    attack: 'Attacco', affinity: 'Affinità', element: 'Elemento', sharpness: 'Affilatura', sharpUp: 'con Affilatura +1', slots: 'Spazi', rarity: 'Rarità', phial: 'Fiala',
+    defense: 'Difesa', gender: 'Sesso', male: 'Maschio', female: 'Femmina', both: 'Entrambi', class: 'Classe', blade: 'Spadaccino', gun: 'Artigliere', bothCls: 'Entrambe',
+    create: 'Creazione', upgrade: 'Potenziamento', upgradesFrom: 'Deriva da', upgradesTo: 'Si potenzia in', capacity: 'Capacità', levels: 'Livelli',
+    level: 'Livello', usedIn: 'Usato per', source: 'Si ottiene da', activations: 'Attivazioni', armorPieces: 'Pezzi d\'armatura', points: 'Punti',
+    hidden: 'nascosto (serve Risveglio)', none: 'Nessuno', language: 'Lingua', all: 'Tutti', set: 'Set', pieces: 'pezzi',
+    g_m: 'Materiali di mostri', g_gen: 'Minerali e raccolta', g_oth: 'Altri oggetti', g_coin: 'Monete e ticket', elders: 'Draghi anziani',
+    ph: ['', 'Potere', 'Elemento', 'Paralisi', 'Drago'], st: ['', 'Veleno', 'Paralisi', 'Sonno'],
+    sh: ['Rosso', 'Arancione', 'Giallo', 'Verde', 'Blu', 'Bianco'], sec: 's', every: 'ogni',
+    aboutText: 'Database non ufficiale e offline di Monster Hunter Tri (Wii, versione europea RMHP08). Tutti i valori vengono dai file del disco PAL, letti con l\'aiuto della decompilazione della comunità.',
+    styleText: 'Aspetto e organizzazione delle schermate ripresi dalle app di Gathering Hall Studios (MHGU Database, MHWorld Database), progetti open source con licenza MIT.',
+    legal: 'Progetto amatoriale, non affiliato a Capcom. Monster Hunter, i nomi, le icone e le immagini dei mostri sono © CAPCOM.',
+    dataVer: 'Dati generati il',
+  },
+  en: {
+    app: 'MHTri Database', monsters: 'Monsters', weapons: 'Weapons', armor: 'Armor', items: 'Items', decos: 'Decorations', skills: 'Skills',
+    settings: 'Settings', about: 'About', other: 'Other', search: 'Search', noResults: 'No results',
+    summary: 'Summary', damage: 'Damage', lr: 'Low Rank', hr: 'High Rank', status: 'Status', traps: 'Traps', breaks: 'Breakable parts',
+    hp: 'HP', hpBase: 'Base HP', hpVillage: 'Village', hpCity: 'City', part: 'Part', cut: 'Cut', impact: 'Impact', shot: 'Shot', ko: 'KO',
+    stun: 'Stun', exhaust: 'Exhaust', immune: 'Immune', initial: 'Initial', increase: 'Increase', max: 'Max', duration: 'Duration', decay: 'Decay',
+    pit: 'Pitfall Trap', shock: 'Shock Trap', normal: 'Normal', enraged: 'Enraged', tired: 'Exhausted', attempt: 'Capture',
+    brk: 'breakable', sev: 'severable', noData: 'No data', poisonDmg: 'total damage',
+    materials: 'Materials', chance: 'Est. chance', chanceNote: 'Estimated chance to get the material from one hunt (carves, capture, breaks and rewards), from the disc data.',
+    attack: 'Attack', affinity: 'Affinity', element: 'Element', sharpness: 'Sharpness', sharpUp: 'with Sharpness +1', slots: 'Slots', rarity: 'Rarity', phial: 'Phial',
+    defense: 'Defense', gender: 'Gender', male: 'Male', female: 'Female', both: 'Both', class: 'Class', blade: 'Blademaster', gun: 'Gunner', bothCls: 'Both',
+    create: 'Create', upgrade: 'Upgrade', upgradesFrom: 'Upgrades from', upgradesTo: 'Upgrades into', capacity: 'Capacity', levels: 'Levels',
+    level: 'Level', usedIn: 'Used in', source: 'Obtained from', activations: 'Activations', armorPieces: 'Armor pieces', points: 'Points',
+    hidden: 'hidden (needs Awaken)', none: 'None', language: 'Language', all: 'All', set: 'Set', pieces: 'pieces',
+    g_m: 'Monster materials', g_gen: 'Ores and gathering', g_oth: 'Other items', g_coin: 'Coins and tickets', elders: 'Elder Dragons',
+    ph: ['', 'Power', 'Element', 'Paralysis', 'Dragon'], st: ['', 'Poison', 'Paralysis', 'Sleep'],
+    sh: ['Red', 'Orange', 'Yellow', 'Green', 'Blue', 'White'], sec: 's', every: 'every',
+    aboutText: 'Unofficial offline database for Monster Hunter Tri (Wii, European release RMHP08). Every value comes from the PAL disc files, read with help from the community decompilation.',
+    styleText: 'Look and screen layout follow the Gathering Hall Studios apps (MHGU Database, MHWorld Database), open source projects under the MIT license.',
+    legal: 'Fan project, not affiliated with Capcom. Monster Hunter and the monster names, icons and images are © CAPCOM.',
+    dataVer: 'Data built on',
+  },
+  fr: {
+    app: 'MHTri Database', monsters: 'Monstres', weapons: 'Armes', armor: 'Armures', items: 'Objets', decos: 'Joyaux', skills: 'Talents',
+    settings: 'Paramètres', about: 'À propos', other: 'Autre', search: 'Rechercher', noResults: 'Aucun résultat',
+    summary: 'Résumé', damage: 'Dégâts', lr: 'Rang inférieur', hr: 'Rang supérieur', status: 'États', traps: 'Pièges', breaks: 'Parties destructibles',
+    hp: 'PV', hpBase: 'PV de base', hpVillage: 'Village', hpCity: 'Ville', part: 'Partie', cut: 'Tranchant', impact: 'Contondant', shot: 'Munitions', ko: 'KO',
+    stun: 'Étourdissement', exhaust: 'Épuisement', immune: 'Immunisé', initial: 'Seuil', increase: 'Hausse', max: 'Max', duration: 'Durée', decay: 'Baisse',
+    pit: 'Piège-trappe', shock: 'Piège électrique', normal: 'Normal', enraged: 'Enragé', tired: 'Épuisé', attempt: 'Capture',
+    brk: 'destructible', sev: 'tranchable', noData: 'Aucune donnée', poisonDmg: 'dégâts totaux',
+    materials: 'Matériaux', chance: 'Prob. estimée', chanceNote: 'Probabilité estimée d\'obtenir le matériau en une chasse (découpes, capture, destructions et récompenses), d\'après les données du disque.',
+    attack: 'Attaque', affinity: 'Affinité', element: 'Élément', sharpness: 'Tranchant', sharpUp: 'avec Tranchant +1', slots: 'Fentes', rarity: 'Rareté', phial: 'Fiole',
+    defense: 'Défense', gender: 'Sexe', male: 'Homme', female: 'Femme', both: 'Les deux', class: 'Classe', blade: 'Épéiste', gun: 'Artilleur', bothCls: 'Les deux',
+    create: 'Fabrication', upgrade: 'Amélioration', upgradesFrom: 'Amélioré depuis', upgradesTo: 'S\'améliore en', capacity: 'Capacité', levels: 'Niveaux',
+    level: 'Niveau', usedIn: 'Utilisé pour', source: 'Obtenu sur', activations: 'Activations', armorPieces: 'Pièces d\'armure', points: 'Points',
+    hidden: 'caché (Éveil requis)', none: 'Aucun', language: 'Langue', all: 'Tous', set: 'Ensemble', pieces: 'pièces',
+    g_m: 'Matériaux de monstres', g_gen: 'Minerais et cueillette', g_oth: 'Autres objets', g_coin: 'Pièces et tickets', elders: 'Dragons anciens',
+    ph: ['', 'Puissance', 'Élément', 'Paralysie', 'Dragon'], st: ['', 'Poison', 'Paralysie', 'Sommeil'],
+    sh: ['Rouge', 'Orange', 'Jaune', 'Vert', 'Bleu', 'Blanc'], sec: 's', every: 'toutes les',
+    aboutText: 'Base de données non officielle et hors ligne de Monster Hunter Tri (Wii, version européenne RMHP08). Toutes les valeurs viennent des fichiers du disque PAL.',
+    styleText: 'Apparence et organisation des écrans reprises des applications Gathering Hall Studios (MHGU Database, MHWorld Database), projets libres sous licence MIT.',
+    legal: 'Projet de fan, non affilié à Capcom. Monster Hunter et les noms, icônes et images des monstres sont © CAPCOM.',
+    dataVer: 'Données générées le',
+  },
+  es: {
+    app: 'MHTri Database', monsters: 'Monstruos', weapons: 'Armas', armor: 'Armaduras', items: 'Objetos', decos: 'Joyas', skills: 'Habilidades',
+    settings: 'Ajustes', about: 'Acerca de', other: 'Otros', search: 'Buscar', noResults: 'Sin resultados',
+    summary: 'Resumen', damage: 'Daño', lr: 'Rango bajo', hr: 'Rango alto', status: 'Estados', traps: 'Trampas', breaks: 'Partes rompibles',
+    hp: 'PS', hpBase: 'PS base', hpVillage: 'Aldea', hpCity: 'Ciudad', part: 'Parte', cut: 'Corte', impact: 'Impacto', shot: 'Munición', ko: 'KO',
+    stun: 'Aturdimiento', exhaust: 'Agotamiento', immune: 'Inmune', initial: 'Umbral', increase: 'Aumento', max: 'Máx.', duration: 'Duración', decay: 'Bajada',
+    pit: 'Trampa de foso', shock: 'Trampa eléctrica', normal: 'Normal', enraged: 'Furia', tired: 'Agotado', attempt: 'Captura',
+    brk: 'rompible', sev: 'cortable', noData: 'Sin datos', poisonDmg: 'daño total',
+    materials: 'Materiales', chance: 'Prob. estimada', chanceNote: 'Probabilidad estimada de conseguir el material en una caza (despieces, captura, roturas y recompensas), según los datos del disco.',
+    attack: 'Ataque', affinity: 'Afinidad', element: 'Elemento', sharpness: 'Filo', sharpUp: 'con Filo +1', slots: 'Ranuras', rarity: 'Rareza', phial: 'Vial',
+    defense: 'Defensa', gender: 'Sexo', male: 'Hombre', female: 'Mujer', both: 'Ambos', class: 'Clase', blade: 'Espadachín', gun: 'Artillero', bothCls: 'Ambas',
+    create: 'Fabricar', upgrade: 'Mejorar', upgradesFrom: 'Mejora de', upgradesTo: 'Se mejora a', capacity: 'Capacidad', levels: 'Niveles',
+    level: 'Nivel', usedIn: 'Se usa en', source: 'Se obtiene de', activations: 'Activaciones', armorPieces: 'Piezas de armadura', points: 'Puntos',
+    hidden: 'oculto (requiere Despertar)', none: 'Ninguno', language: 'Idioma', all: 'Todos', set: 'Conjunto', pieces: 'piezas',
+    g_m: 'Materiales de monstruos', g_gen: 'Minerales y recolección', g_oth: 'Otros objetos', g_coin: 'Monedas y tickets', elders: 'Dragones ancianos',
+    ph: ['', 'Fuerza', 'Elemento', 'Parálisis', 'Dragón'], st: ['', 'Veneno', 'Parálisis', 'Sueño'],
+    sh: ['Rojo', 'Naranja', 'Amarillo', 'Verde', 'Azul', 'Blanco'], sec: 's', every: 'cada',
+    aboutText: 'Base de datos no oficial y sin conexión de Monster Hunter Tri (Wii, versión europea RMHP08). Todos los valores vienen de los archivos del disco PAL.',
+    styleText: 'Aspecto y organización de las pantallas tomados de las apps de Gathering Hall Studios (MHGU Database, MHWorld Database), proyectos libres con licencia MIT.',
+    legal: 'Proyecto de fans, no afiliado a Capcom. Monster Hunter y los nombres, iconos e imágenes de los monstruos son © CAPCOM.',
+    dataVer: 'Datos generados el',
+  },
+  de: {
+    app: 'MHTri Database', monsters: 'Monster', weapons: 'Waffen', armor: 'Rüstungen', items: 'Gegenstände', decos: 'Juwelen', skills: 'Fähigkeiten',
+    settings: 'Einstellungen', about: 'Info', other: 'Sonstiges', search: 'Suchen', noResults: 'Keine Ergebnisse',
+    summary: 'Übersicht', damage: 'Schaden', lr: 'Niedriger Rang', hr: 'Hoher Rang', status: 'Zustände', traps: 'Fallen', breaks: 'Zerstörbare Teile',
+    hp: 'LP', hpBase: 'Basis-LP', hpVillage: 'Dorf', hpCity: 'Stadt', part: 'Teil', cut: 'Schnitt', impact: 'Stumpf', shot: 'Munition', ko: 'KO',
+    stun: 'Betäubung', exhaust: 'Erschöpfung', immune: 'Immun', initial: 'Schwelle', increase: 'Anstieg', max: 'Max.', duration: 'Dauer', decay: 'Abbau',
+    pit: 'Fallgrube', shock: 'Schockfalle', normal: 'Normal', enraged: 'Wütend', tired: 'Erschöpft', attempt: 'Fang',
+    brk: 'zerstörbar', sev: 'abtrennbar', noData: 'Keine Daten', poisonDmg: 'Gesamtschaden',
+    materials: 'Materialien', chance: 'Gesch. Chance', chanceNote: 'Geschätzte Chance, das Material bei einer Jagd zu erhalten (Schnitzen, Fang, Zerstörung und Belohnungen), aus den Disc-Daten.',
+    attack: 'Angriff', affinity: 'Affinität', element: 'Element', sharpness: 'Schärfe', sharpUp: 'mit Schärfe +1', slots: 'Slots', rarity: 'Seltenheit', phial: 'Phiole',
+    defense: 'Verteid.', gender: 'Geschlecht', male: 'Mann', female: 'Frau', both: 'Beide', class: 'Klasse', blade: 'Klingenmeister', gun: 'Schütze', bothCls: 'Beide',
+    create: 'Herstellen', upgrade: 'Verbessern', upgradesFrom: 'Verbessert aus', upgradesTo: 'Verbessert zu', capacity: 'Kapazität', levels: 'Stufen',
+    level: 'Stufe', usedIn: 'Verwendet für', source: 'Erhältlich von', activations: 'Aktivierungen', armorPieces: 'Rüstungsteile', points: 'Punkte',
+    hidden: 'versteckt (Erwachen nötig)', none: 'Keins', language: 'Sprache', all: 'Alle', set: 'Set', pieces: 'Teile',
+    g_m: 'Monstermaterialien', g_gen: 'Erze und Sammeln', g_oth: 'Andere Gegenstände', g_coin: 'Münzen und Tickets', elders: 'Ältere Drachen',
+    ph: ['', 'Kraft', 'Element', 'Lähmung', 'Drache'], st: ['', 'Gift', 'Lähmung', 'Schlaf'],
+    sh: ['Rot', 'Orange', 'Gelb', 'Grün', 'Blau', 'Weiß'], sec: 's', every: 'alle',
+    aboutText: 'Inoffizielle Offline-Datenbank für Monster Hunter Tri (Wii, europäische Version RMHP08). Alle Werte stammen aus den Dateien der PAL-Disc.',
+    styleText: 'Aussehen und Aufbau der Bildschirme folgen den Apps von Gathering Hall Studios (MHGU Database, MHWorld Database), Open-Source-Projekte unter MIT-Lizenz.',
+    legal: 'Fanprojekt, nicht mit Capcom verbunden. Monster Hunter sowie Namen, Symbole und Bilder der Monster sind © CAPCOM.',
+    dataVer: 'Daten erstellt am',
+  },
+};
+
+// ---------------------------------------------------------------- state & helpers
+let lang = localStorage.getItem('mhtri-db-lang');
+if (!LANGS.includes(lang)) lang = (navigator.language || 'it').slice(0, 2);
+if (!LANGS.includes(lang)) lang = 'en';
+let T = UI[lang];
+const N = o => (o && typeof o === 'object') ? (o[lang] ?? o.en ?? Object.values(o)[0]) : (o ?? '');
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const fmt = n => n.toLocaleString({ it: 'it-IT', en: 'en-GB', fr: 'fr-FR', es: 'es-ES', de: 'de-DE' }[lang]);
+const sec = f => { const x = f / 30; return (Number.isInteger(x) ? x : +x.toFixed(1)).toLocaleString(lang) + ' ' + T.sec; };
+const pct = p => (p >= 0.995 ? '≈100' : Math.round(p * 100)) + '%';
+const href = (...p) => '#/' + p.map(encodeURIComponent).join('/');
+
+const P = { // Material Design icon paths (Apache 2.0) + MDI sword
+  menu: 'M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z',
+  back: 'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
+  search: 'M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',
+  close: 'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+  chev: 'M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z',
+  expand: 'M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z',
+  sword: 'M6.92 5H5l9 9 1-.94m4.96 6.06l-.84.84a.996.996 0 0 1-1.41 0l-3.12-3.12-2.68 2.66-1.41-1.41 1.42-1.42L3 7.75V3h4.75l8.92 8.92 1.42-1.42 1.41 1.41-2.67 2.67 3.12 3.12c.4.4.4 1.02.01 1.41z',
+  shield: 'M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z',
+  bag: 'M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z',
+  gem: 'M6 3h12l4 6-10 12L2 9z',
+  star: 'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',
+  tune: 'M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z',
+  info: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z',
+  gun: 'M7 5h14v4h-2v2h-3l-1 3h-3l-1 4H6l1-4H4v-3l3-2V5z',
+};
+const svg = (p, cls = '') => `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true"><path d="${P[p]}"/></svg>`;
+
+// item icon: colored bag by item group (in-game item icons are not extracted yet)
+const IC_COL = { m: '#b890c0', gen: '#90b0f8', oth: '#70c888', coin: '#e2a626' }; // item_purple, item_blue, item_green, item_gold
+const itemIcon = id => {
+  const it = DB.items[id];
+  const c = IC_COL[it && it.g] || '#a0a0a0';
+  return `<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path fill="${c}" stroke="#555" stroke-width=".6" d="${P.bag}"/></svg>`;
+};
+const KIND_ICON = { GS: 'sword', LS: 'sword', SnS: 'sword', Hammer: 'sword', Lance: 'sword', SwAxe: 'sword', Frame: 'gun', Barrel: 'gun', Stock: 'gun' };
+const kindName = k => (DB.kinds[lang] || DB.kinds.it)[k];
+const elName = i => DB.el[lang][i - 1];
+const elIcon = i => `<img class="el-ic" src="${DB.elicon[2 + i]}" alt="">`; // elicon 3..7 = fire..dragon
+const AILK = [null, 'poison', 'para', 'sleep'];
+
+// ---------------------------------------------------------------- indexes
+const MON = Object.fromEntries(DB.monsters.map(m => [m.id, m]));
+const WEP = Object.fromEntries(DB.weapons.map(w => [w.id, w]));
+const ARM = Object.fromEntries(DB.armor.map(a => [a.id, a]));
+const SER = Object.fromEntries(DB.series.map(s => [s.id, s]));
+const DEC = Object.fromEntries(DB.decos.map(d => [d.id, d]));
+const ELDERS = [20, 24, 25];
+// "used in": item id -> [{type, id, qty, how}]
+const USED = {};
+const addUse = (cr, type, id, how) => { if (cr) for (const [it, q] of Object.entries(cr)) (USED[it] = USED[it] || []).push({ type, id, q, how }); };
+for (const w of DB.weapons) { addUse(w.cr, 'w', w.id, 'create'); addUse(w.up, 'w', w.id, 'upgrade'); }
+for (const a of DB.armor) addUse(a.cr, 'a', a.id, 'create');
+for (const d of DB.decos) addUse(d.cr, 'd', d.id, 'create');
+const ARMOR_SER = {}; for (const s of DB.series) for (const p of s.p) ARMOR_SER[p] = s.id;
+
+// ---------------------------------------------------------------- chrome: toolbar, drawer, tabs
+const NAV = [
+  ['monsters', 'mon'], ['weapons', 'sword'], ['armor', 'shield'], ['items', 'bag'], ['decos', 'gem'], ['skills', 'star'],
+  '-', ['settings', 'tune'], ['about', 'info'],
+];
+function drawerIcon(k) {
+  if (k === 'mon') return `<img src="${MON[1].icon}" alt="">`;
+  return svg(k);
+}
+function buildDrawer(active) {
+  const lag = MON[15];
+  $('#drawer-head').innerHTML = `${lag && lag.img ? `<img src="${lag.img}" alt="">` : ''}<div class="t"><b>${T.app}</b><span>Monster Hunter Tri · Wii</span></div>`;
+  $('#drawer-items').innerHTML = NAV.map(x => x === '-' ? '<li class="sep"></li>' :
+    `<li><a href="#/${x[0]}" class="${x[0] === active ? 'on' : ''}"><span class="di">${drawerIcon(x[1])}</span>${T[x[0]]}</a></li>`).join('');
+}
+function openDrawer(open) {
+  $('#drawer').classList.toggle('open', open);
+  $('#drawer').setAttribute('aria-hidden', String(!open));
+  $('#scrim').hidden = !open;
+}
+$('#scrim').onclick = () => openDrawer(false);
+$('#drawer-items').addEventListener('click', e => { if (e.target.closest('a')) openDrawer(false); });
+$('#search-btn').innerHTML = svg('search');
+$('#search-close').innerHTML = svg('back');
+let isTop = true;
+$('#nav-btn').onclick = () => isTop ? openDrawer(true) : history.back();
+$('#search-btn').onclick = () => { location.hash = '#/search'; };
+$('#search-close').onclick = () => history.back();
+let searchTimer;
+$('#search-input').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => renderSearch($('#search-input').value), 120); });
+
+function chrome({ title, top = false, tabs = null, tab = null, base = '', active = '' }) {
+  isTop = top;
+  $('#nav-btn').innerHTML = svg(top ? 'menu' : 'back');
+  $('#tb-title').textContent = title;
+  document.title = title === T.app ? T.app : `${title} · ${T.app}`;
+  const tb = $('#tabs');
+  if (tabs) {
+    tb.hidden = false;
+    tb.innerHTML = tabs.map(([k, label]) => `<button data-k="${k}" class="${k === tab ? 'on' : ''}">${esc(label)}</button>`).join('');
+    tb.onclick = e => { const b = e.target.closest('button'); if (b) location.replace(base + '/' + b.dataset.k); };
+    const on = tb.querySelector('.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+  } else tb.hidden = true;
+  $('#toolbar').classList.toggle('has-tabs', !!tabs);
+  buildDrawer(active);
+}
+
+// ---------------------------------------------------------------- list cell builders
+const row = ({ h, icon = '', nm, sub = '', val = '', large = false, cls = '', style = '' }) =>
+  `<a class="li${large ? ' large' : ''}${cls ? ' ' + cls : ''}" ${h ? `href="${h}"` : ''} ${style ? `style="${style}"` : ''}>${icon}<div class="tx"><div class="nm">${nm}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>${val ? `<div class="val">${val}</div>` : ''}</a>`;
+const secH = (t, r = '', icon = '') => `<div class="sec">${icon}${esc(t)}${r ? `<span class="r">${r}</span>` : ''}</div>`;
+const prop = (k, v) => `<div class="prop"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`;
+const monIcon = m => `<img class="ic" src="${m.icon}" alt="">`;
+const rarCol = r => `var(--r${Math.min(11, Math.max(1, r || 1))})`;
+const slotsTxt = n => n ? '◯'.repeat(n) + '—'.repeat(3 - n) : '———';
+function matRows(cr) {
+  if (!cr) return '';
+  return Object.entries(cr).map(([id, q]) => {
+    const it = DB.items[id];
+    return row({ h: href('item', id), icon: itemIcon(id), nm: esc(it ? N(it.n) : '#' + id), val: '×' + q });
+  }).join('');
+}
+function sharpBar(sh, up) {
+  // only the top color is stored: draw red..top as equal blocks, with the +1 color as a thin extension
+  let h = '<span class="sharp">';
+  for (let i = 0; i <= sh; i++) h += `<i style="width:${100 / 6}%;background:var(--sh${i})"></i>`;
+  if (up > sh) h += `<i style="width:${100 / 12}%;background:var(--sh${up});opacity:.55"></i>`;
+  return h + '</span>';
+}
+function weaponSpecial(s, short = false) {
+  if (!s) return '';
+  const out = [];
+  if (s.el) out.push(`${elIcon(s.el)}${short ? '' : esc(elName(s.el)) + ' '}${s.ehid ? '(' + s.ev + ')' : s.ev}`);
+  if (s.st) out.push(`<img class="el-ic" src="${DB.ailicon[AILK[s.st]]}" alt="">${short ? '' : esc(T.st[s.st]) + ' '}${s.shid ? '(' + s.sv + ')' : s.sv}`);
+  return out.join(' ');
+}
+
+// ---------------------------------------------------------------- views
+const V = $('#view');
+function render(html) { V.innerHTML = html; }
+
+// ----- monsters
+function viewMonsters() {
+  chrome({ title: T.monsters, top: true, active: 'monsters' });
+  render(`<div class="list">${DB.monsters.map(m => row({ h: href('monster', m.id), icon: monIcon(m), nm: esc(N(m.n)), large: true })).join('')}</div>`);
+}
+
+function hpBlock(m) {
+  const r = m.rankhp;
+  const cells = [prop(T.hpBase, fmt(m.hp))];
+  if (r) {
+    const rng = a => a ? (a[0] === a[1] ? fmt(a[0]) : `${fmt(a[0])} – ${fmt(a[1])}`) : '';
+    if (r.v) cells.push(prop(`${T.hp} ${T.hpVillage}`, rng(r.v)));
+    if (r.lr) cells.push(prop(`${T.hp} ${T.lr}`, rng(r.lr)));
+    if (r.hr) cells.push(prop(`${T.hp} ${T.hr}`, rng(r.hr)));
+  }
+  return `<div class="props">${cells.join('')}</div>`;
+}
+function ailBlock(m) {
+  const names = { poison: DB.ailn[lang][0], sleep: DB.ailn[lang][1], para: DB.ailn[lang][2], stun: T.stun, exhaust: T.exhaust };
+  if (!m.ail || !Object.keys(m.ail).length) return secH(T.status) + `<div class="empty">${T.immune}</div>`;
+  let h = `<div class="tbl"><table class="dmg"><thead><tr><th></th><th>${T.initial}</th><th>${T.increase}</th><th>${T.max}</th><th>${T.duration}</th><th>${T.decay}</th></tr></thead><tbody>`;
+  for (const k of ['poison', 'sleep', 'para', 'stun', 'exhaust']) {
+    const a = m.ail[k];
+    const ic = `<img class="ic" src="${DB.ailicon[k]}" alt="">`;
+    if (!a) { h += `<tr><td>${ic}${esc(names[k])}</td><td colspan="5" class="lo">${T.immune}</td></tr>`; continue; }
+    let dur = k === 'exhaust' ? '–' : sec(a.dur);
+    if (k === 'poison' && a.per) { const ticks = Math.floor((a.dur - 1) / a.per) + 1; dur += `<br><small>${a.dmg * ticks} ${T.poisonDmg}</small>`; }
+    h += `<tr><td>${ic}${esc(names[k])}</td><td>${a.lim}</td><td>+${a.step}</td><td>${a.max}</td><td>${dur}</td><td>−${a.dec_a}/${sec(a.dec_f)}</td></tr>`;
+  }
+  return secH(T.status) + h + '</tbody></table></div>';
+}
+function trapBlock(m) {
+  const TR = m.traps;
+  if (!TR || (!TR.pit && !TR.shock)) return '';
+  const spec = { pit: { step: 300, floor: 240 }, shock: { step: 150, floor: 150 } };
+  let h = `<div class="tbl"><table class="dmg"><thead><tr><th></th><th>${T.normal}</th><th>${T.enraged}</th><th>${T.tired}</th></tr></thead><tbody>`;
+  for (const k of ['shock', 'pit']) {
+    const r = TR[k]; if (!r) continue;
+    const S = spec[k];
+    const at = (b, n) => Math.max(S.floor, b - S.step * (n - 1));
+    let n = 1; while (n < 6 && r.some(b => at(b, n) > S.floor)) n++;
+    for (let i = 1; i <= n; i++) {
+      h += `<tr><td>${i === 1 ? `<img class="ic" src="${DB.trapicon[k]}" alt="">${esc(T[k])}` : `<span style="padding-left:26px"></span>`} <small>${T.attempt} ${i}${i === n ? '+' : ''}</small></td>${r.map(b => `<td>${sec(at(b, i))}</td>`).join('')}</tr>`;
+    }
+  }
+  return secH(T.traps) + h + '</tbody></table></div>';
+}
+function breakBlock(m) {
+  if (!m.breaks.length) return '';
+  return secH(T.breaks) + '<div class="list">' + m.breaks.map(b =>
+    row({ nm: esc(N(b.n)), val: `<small>${b.k === 'c' || b.k === 's' ? '✂ ' + T.sev : '✦ ' + T.brk}</small>`, cls: 'dense' })).join('') + '</div>';
+}
+function dmgBlock(m) {
+  const head = `<tr><th>${T.part}</th>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<th title="${esc(i < 3 ? [T.cut, T.impact, T.shot][i] : DB.el[lang][i - 3])}"><img src="${DB.elicon[i]}" alt=""></th>`).join('')}<th title="${T.ko}"><img src="${DB.ailicon.stun}" alt=""></th></tr>`;
+  const cls = (v, i) => i < 3 ? (v >= 45 ? 'hi' : v >= 30 ? 'mid' : v < 20 ? 'lo' : '') : (v >= 25 ? 'hi' : v >= 15 ? 'mid' : v < 5 ? 'lo' : '');
+  let body = '';
+  for (const z of m.zones) {
+    const bk = m.breaks.find(b => N(b.n) === N(z.n));
+    body += `<tr><td>${esc(N(z.n))}${bk ? `<span class="mark">${bk.k === 'c' || bk.k === 's' ? '✂' : '✦'}</span>` : ''}</td>${z.v.map((v, i) => `<td class="${i < 8 ? cls(v, i) : ''}">${v}</td>`).join('')}</tr>`;
+    if (z.alt) body += `<tr class="alt"><td>↳ ${esc(N(m.altn))}</td>${z.alt.map(v => `<td>${v}</td>`).join('')}</tr>`;
+  }
+  let h = `<div class="tbl"><table class="dmg"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+  if (m.altn) h += `<div class="note">↳ <b>${esc(N(m.altn))}</b>: ${esc(N(m.altd))}</div>`;
+  // elemental weakness summary (best zone per element), like the GHS "weakness" strip
+  const best = [3, 4, 5, 6, 7].map(i => [i, Math.max(...m.zones.map(z => Math.max(z.v[i], z.alt ? z.alt[i] : 0)))]).sort((a, b) => b[1] - a[1]);
+  h = secH(T.element) + `<div class="props">${best.map(([i, v]) => prop(DB.el[lang][i - 3], `<img src="${DB.elicon[i]}" alt="">${v ? '★'.repeat(v >= 25 ? 3 : v >= 15 ? 2 : 1) : '✕'}`)).join('')}</div>` + secH(T.damage) + h;
+  return h;
+}
+function monMaterials(m, rank) {
+  const ids = Object.entries(DB.items).filter(([, it]) => it.r === rank && (it.mon.includes(m.id))).sort((a, b) => (b[1].p ?? 0) - (a[1].p ?? 0));
+  if (!ids.length) return `<div class="empty">${T.noData}</div>`;
+  return `<div class="note">${T.chanceNote}</div><div class="list">${ids.map(([id, it]) => row({ h: href('item', id), icon: itemIcon(id), nm: esc(N(it.n)), val: it.p != null ? pct(it.p) : '' })).join('')}</div>`;
+}
+function viewMonster(id, tab) {
+  const m = MON[id]; if (!m) return notFound();
+  const hasLR = Object.values(DB.items).some(it => it.r === 'LR' && it.mon.includes(m.id));
+  const hasHR = Object.values(DB.items).some(it => it.r === 'HR' && it.mon.includes(m.id));
+  const tabs = [['summary', T.summary], ['damage', T.damage]];
+  if (hasLR) tabs.push(['lr', T.lr]);
+  if (hasHR) tabs.push(['hr', T.hr]);
+  if (!tabs.some(t => t[0] === tab)) tab = 'summary';
+  chrome({ title: N(m.n), tabs, tab, base: href('monster', id), active: 'monsters' });
+  if (tab === 'summary') render(`<div class="titlebar"><img class="ic" src="${m.icon}" alt=""><div><div class="nm">${esc(N(m.n))}</div></div></div>`
+    + (m.img ? `<div class="hero"><img src="${m.img}" alt=""></div>` : '') + hpBlock(m) + ailBlock(m) + trapBlock(m) + breakBlock(m));
+  else if (tab === 'damage') render(dmgBlock(m));
+  else render(monMaterials(m, tab === 'lr' ? 'LR' : 'HR'));
+}
+
+// ----- weapons
+const W_KINDS = ['GS', 'LS', 'SnS', 'Hammer', 'Lance', 'SwAxe', 'Frame', 'Barrel', 'Stock'];
+function viewWeapons() {
+  chrome({ title: T.weapons, top: true, active: 'weapons' });
+  render(`<div class="grid">${W_KINDS.map(k => `<a href="${href('weapons', k)}">${svg(KIND_ICON[k])}<span>${esc(kindName(k))}</span><small>${DB.weapons.filter(w => w.k === k).length}</small></a>`).join('')}</div>`);
+}
+function weaponRowInfo(w) {
+  if (w.s) return `<span class="atk">${w.s.atk}</span> ${weaponSpecial(w.s, true)} ${sharpBar(w.s.sh, w.s.sh1)}`;
+  if (w.cap != null) return `${T.capacity} ${w.cap}`;
+  return '';
+}
+function viewWeaponTree(kind) {
+  if (!W_KINDS.includes(kind)) return notFound();
+  chrome({ title: kindName(kind), active: 'weapons' });
+  const list = DB.weapons.filter(w => w.k === kind);
+  const seen = new Set(); let h = '';
+  const walk = (w, d) => {
+    if (seen.has(w.id)) return; seen.add(w.id);
+    h += row({ h: href('weapon', w.id), nm: esc(N(w.n)), sub: weaponRowInfo(w), style: `--d:${d}` });
+    // a straight upgrade line stays at the same depth; only branches indent
+    const kids = (w.c || []).filter(c => WEP[c]);
+    for (const c of kids) walk(WEP[c], kids.length > 1 ? d + 1 : d);
+  };
+  for (const w of list.filter(w => !w.p || !w.p.length)) walk(w, 0);
+  for (const w of list) walk(w, 0); // anything not reachable from a root
+  render(`<div class="list tree">${h}</div>`);
+}
+function viewWeapon(id) {
+  const w = WEP[id]; if (!w) return notFound();
+  chrome({ title: N(w.n), active: 'weapons' });
+  let h = `<div class="titlebar">${svg(KIND_ICON[w.k], 'ic')}<div><div class="nm">${esc(N(w.n))}</div><div class="sub">${esc(kindName(w.k))}</div></div></div>`;
+  const s = w.s;
+  if (s) {
+    h += `<div class="props">${prop(T.attack, s.atk)}${prop(T.affinity, (s.aff > 0 ? '+' : '') + s.aff + '%')}`
+      + (s.el ? prop(T.element, `${elIcon(s.el)}${esc(elName(s.el))} ${s.ev}${s.ehid ? `<small>&nbsp;${T.hidden}</small>` : ''}`) : '')
+      + (s.st ? prop(T.status, `<img src="${DB.ailicon[AILK[s.st]]}" alt="">${esc(T.st[s.st])} ${s.sv}${s.shid ? `<small>&nbsp;${T.hidden}</small>` : ''}`) : '')
+      + (!s.el && !s.st ? prop(T.element, T.none) : '')
+      + (w.k === 'SwAxe' && s.ph ? prop(T.phial, esc(T.ph[s.ph])) : '')
+      + prop(T.sharpness, `${sharpBar(s.sh, s.sh1)} <small>${esc(T.sh[s.sh])}${s.sh1 > s.sh ? ` → ${esc(T.sh[s.sh1])} ${T.sharpUp}` : ''}</small>`)
+      + '</div>';
+  }
+  if (w.cap != null) h += `<div class="props">${prop(T.capacity, w.cap)}</div>`;
+  if (w.p && w.p.length) h += secH(T.upgradesFrom) + '<div class="list">' + w.p.map(p => WEP[p] ? row({ h: href('weapon', p), nm: esc(N(WEP[p].n)), sub: weaponRowInfo(WEP[p]) }) : '').join('') + '</div>';
+  if (w.cr) h += secH(T.create) + '<div class="list">' + matRows(w.cr) + '</div>';
+  if (w.up) h += secH(T.upgrade) + '<div class="list">' + matRows(w.up) + '</div>';
+  if (w.lv) w.lv.forEach((cr, i) => { if (i > 0) h += secH(`${T.level} ${i + 1}`) + '<div class="list">' + matRows(cr) + '</div>'; });
+  if (w.c && w.c.length) h += secH(T.upgradesTo) + '<div class="list">' + w.c.map(c => WEP[c] ? row({ h: href('weapon', c), nm: esc(N(WEP[c].n)), sub: weaponRowInfo(WEP[c]) }) : '').join('') + '</div>';
+  render(h);
+}
+
+// ----- armor
+const ARMOR_PARTS = ['Helm', 'Body', 'Arm', 'Waist', 'Leg'];
+const clsName = c => c === 'b' ? T.blade : c === 'g' ? T.gun : T.bothCls;
+function viewArmor(tab) {
+  const tabs = [['b', T.blade], ['g', T.gun]];
+  if (!tabs.some(t => t[0] === tab)) tab = 'b';
+  chrome({ title: T.armor, top: true, tabs, tab, base: '#/armor', active: 'armor' });
+  const sets = DB.series.filter(s => s.cl === tab || s.cl === 'bg');
+  let h = '';
+  for (const rank of [false, true]) {
+    const rs = sets.filter(s => s.p.some(p => ARM[p] && ARM[p].hr === rank));
+    if (!rs.length) continue;
+    h += secH(rank ? T.hr : T.lr, rs.length);
+    h += rs.map(s => {
+      const ps = s.p.map(p => ARM[p]).filter(Boolean);
+      const rar = Math.max(...ps.map(p => p.rar));
+      const def = ps.reduce((a, p) => a + p.df, 0);
+      return `<div class="grp"><a class="li" data-exp>${svg('shield', 'ic')}<div class="tx"><div class="nm" style="color:${rar > 1 ? 'inherit' : 'inherit'}">${esc(N(s.n))}</div><div class="sub">${T.rarity} ${rar} · ${T.defense} ${def} · ${ps.length} ${T.pieces}</div></div>${svg('expand', 'exp')}</a><div class="kids">`
+        + ps.map(p => row({ h: href('armor-piece', p.id), nm: esc(N(p.n)), sub: esc(N(DB.terms[p.k])), val: `${p.df}<small class="slots">${slotsTxt(p.sl)}</small>` })).join('') + '</div></div>';
+    }).join('');
+  }
+  render(h);
+  V.querySelectorAll('[data-exp]').forEach(a => a.onclick = () => a.parentNode.classList.toggle('open'));
+}
+function skillList(sk) {
+  return sk.map(([t, p]) => row({ h: href('skill', t), nm: esc(DB.skills[lang][t]), val: `<span class="pts ${p < 0 ? 'neg' : 'pos'}">${p > 0 ? '+' : ''}${p}</span>`, cls: 'dense' })).join('');
+}
+function viewArmorPiece(id) {
+  const a = ARM[id]; if (!a) return notFound();
+  chrome({ title: N(a.n), active: 'armor' });
+  const s = SER[ARMOR_SER[id]];
+  let h = `<div class="titlebar">${svg('shield', 'ic')}<div><div class="nm">${esc(N(a.n))}</div><div class="sub">${esc(N(DB.terms[a.k]))}${a.hr ? '<span class="badge hr">HR</span>' : '<span class="badge lr">LR</span>'}</div></div></div>`;
+  h += `<div class="props">${prop(T.defense, a.df)}${prop(T.slots, `<span class="slots">${slotsTxt(a.sl)}</span>`)}${prop(T.rarity, a.rar)}`
+    + prop(T.class, esc(clsName(a.cl === 'bg' ? '' : a.cl))) + prop(T.gender, a.sx === 'm' ? T.male : a.sx === 'f' ? T.female : T.both) + '</div>';
+  if (a.sk && a.sk.length) h += secH(T.skills) + '<div class="list">' + skillList(a.sk) + '</div>';
+  if (a.cr) h += secH(T.create) + '<div class="list">' + matRows(a.cr) + '</div>';
+  if (s) h += secH(`${T.set}: ${N(s.n)}`) + '<div class="list">' + s.p.filter(p => p !== id && ARM[p]).map(p => row({ h: href('armor-piece', p), nm: esc(N(ARM[p].n)), sub: esc(N(DB.terms[ARM[p].k])), val: ARM[p].df })).join('') + '</div>';
+  render(h);
+}
+
+// ----- decorations
+function viewDecos() {
+  chrome({ title: T.decos, top: true, active: 'decos' });
+  const ds = [...DB.decos].sort((a, b) => N(a.n).localeCompare(N(b.n), lang));
+  render('<div class="list">' + ds.map(d => row({ h: href('deco', d.id), icon: svg('gem', 'ic'), nm: esc(N(d.n)),
+    sub: d.sk.map(([t, p]) => `${esc(DB.skills[lang][t])} ${p > 0 ? '+' : ''}${p}`).join(', '), val: `<span class="slots">${slotsTxt(d.sz)}</span>` })).join('') + '</div>');
+}
+function viewDeco(id) {
+  const d = DEC[id]; if (!d) return notFound();
+  chrome({ title: N(d.n), active: 'decos' });
+  let h = `<div class="titlebar">${svg('gem', 'ic')}<div><div class="nm">${esc(N(d.n))}</div></div></div>`;
+  h += `<div class="props">${prop(T.slots, `<span class="slots">${slotsTxt(d.sz)}</span>`)}</div>`;
+  h += secH(T.skills) + '<div class="list">' + skillList(d.sk) + '</div>';
+  if (d.cr) h += secH(T.create) + '<div class="list">' + matRows(d.cr) + '</div>';
+  render(h);
+}
+
+// ----- skills
+const treeName = t => DB.skills[lang][t];
+function viewSkills() {
+  chrome({ title: T.skills, top: true, active: 'skills' });
+  const ids = DB.skills[lang].map((n, i) => i).filter(i => i > 0 && DB.acts.some(a => a[0] === i)).sort((a, b) => treeName(a).localeCompare(treeName(b), lang));
+  render('<div class="list">' + ids.map(t => row({ h: href('skill', t), icon: svg('star', 'ic'), nm: esc(treeName(t)),
+    sub: DB.acts.filter(a => a[0] === t && a[1] > 0).map(a => esc(DB.actn[lang][a[2]])).join(', ') })).join('') + '</div>');
+}
+function viewSkill(t) {
+  t = +t; if (!treeName(t)) return notFound();
+  const tabs = [['act', T.activations], ['armor', T.armorPieces], ['decos', T.decos]];
+  chrome({ title: treeName(t), active: 'skills', tabs, tab: route.tab || 'act', base: href('skill', t) });
+  const tab = tabs.some(x => x[0] === route.tab) ? route.tab : 'act';
+  if (tab === 'act') {
+    const acts = DB.acts.filter(a => a[0] === t).sort((a, b) => b[1] - a[1]);
+    render('<div class="list">' + acts.map(a => row({ nm: esc(DB.actn[lang][a[2]]), val: `<span class="pts ${a[1] < 0 ? 'neg' : 'pos'}">${a[1] > 0 ? '+' : ''}${a[1]}</span>` })).join('') + '</div>');
+  } else if (tab === 'armor') {
+    const ps = DB.armor.map(a => [a, (a.sk.find(s => s[0] === t) || [])[1]]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+    render(ps.length ? '<div class="list">' + ps.map(([a, p]) => row({ h: href('armor-piece', a.id), nm: esc(N(a.n)), sub: esc(N(DB.terms[a.k])) + ' · ' + (a.hr ? 'HR' : 'LR'), val: `<span class="pts ${p < 0 ? 'neg' : 'pos'}">${p > 0 ? '+' : ''}${p}</span>` })).join('') + '</div>' : `<div class="empty">${T.noData}</div>`);
+  } else {
+    const ds = DB.decos.map(d => [d, (d.sk.find(s => s[0] === t) || [])[1]]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+    render(ds.length ? '<div class="list">' + ds.map(([d, p]) => row({ h: href('deco', d.id), icon: svg('gem', 'ic'), nm: esc(N(d.n)), sub: `<span class="slots">${slotsTxt(d.sz)}</span>`, val: `<span class="pts ${p < 0 ? 'neg' : 'pos'}">${p > 0 ? '+' : ''}${p}</span>` })).join('') + '</div>' : `<div class="empty">${T.noData}</div>`);
+  }
+}
+
+// ----- items
+const I_GROUPS = ['m', 'gen', 'oth', 'coin'];
+function viewItems(tab) {
+  if (!I_GROUPS.includes(tab)) tab = 'm';
+  chrome({ title: T.items, top: true, tabs: I_GROUPS.map(g => [g, T['g_' + g]]), tab, base: '#/items', active: 'items' });
+  const list = Object.entries(DB.items).filter(([, it]) => it.g === tab);
+  let h = '';
+  if (tab === 'm') {
+    // grouped by monster like the in-game material lists
+    for (const m of DB.monsters) {
+      const own = list.filter(([, it]) => it.mon.length === 1 && it.mon[0] === m.id);
+      if (!own.length) continue;
+      h += secH(N(m.n), '', `<img class="ic" src="${m.icon}" alt="">`) + own.sort((a, b) => (a[1].r > b[1].r) - (a[1].r < b[1].r)).map(([id, it]) => itemRow(id, it)).join('');
+    }
+    const shared = list.filter(([, it]) => it.mon.length !== 1);
+    if (shared.length) h += secH(T.other) + shared.map(([id, it]) => itemRow(id, it)).join('');
+  } else h = list.sort((a, b) => N(a[1].n).localeCompare(N(b[1].n), lang)).map(([id, it]) => itemRow(id, it)).join('');
+  render('<div class="list">' + h + '</div>');
+}
+const itemRow = (id, it) => row({ h: href('item', id), icon: itemIcon(id), nm: esc(N(it.n)) + (it.r ? `<span class="badge ${it.r.toLowerCase()}">${it.r}</span>` : '') });
+function viewItem(id) {
+  const it = DB.items[id]; if (!it) return notFound();
+  chrome({ title: N(it.n), active: 'items' });
+  let h = `<div class="titlebar">${itemIcon(id)}<div><div class="nm">${esc(N(it.n))}</div><div class="sub">${esc(T['g_' + it.g] || '')}${it.r ? `<span class="badge ${it.r.toLowerCase()}">${it.r}</span>` : ''}</div></div></div>`;
+  if (it.mon.length || it.p != null) {
+    h += secH(T.source) + '<div class="list">' + it.mon.map(mid => row({ h: href('monster', mid, it.r === 'HR' ? 'hr' : 'lr'), icon: monIcon(MON[mid]), nm: esc(N(MON[mid].n)), val: it.p != null ? pct(it.p) : '' })).join('') + '</div>';
+    if (it.p != null) h += `<div class="note">${T.chanceNote}</div>`;
+  }
+  const uses = USED[id] || [];
+  if (uses.length) {
+    const groups = { w: T.weapons, a: T.armor, d: T.decos };
+    for (const g of ['w', 'a', 'd']) {
+      const us = uses.filter(u => u.type === g);
+      if (!us.length) continue;
+      h += secH(`${T.usedIn}: ${groups[g]}`, us.length) + '<div class="list">' + us.map(u => {
+        const o = g === 'w' ? WEP[u.id] : g === 'a' ? ARM[u.id] : DEC[u.id];
+        const sub = g === 'w' ? `${esc(kindName(o.k))} · ${u.how === 'create' ? T.create : T.upgrade}` : g === 'a' ? esc(N(DB.terms[o.k])) + ' · ' + (o.hr ? 'HR' : 'LR') : '';
+        return row({ h: href(g === 'w' ? 'weapon' : g === 'a' ? 'armor-piece' : 'deco', u.id), nm: esc(N(o.n)), sub, val: '×' + u.q });
+      }).join('') + '</div>';
+    }
+  }
+  render(h);
+}
+
+// ----- search
+function renderSearch(q) {
+  q = q.trim().toLowerCase();
+  if (q.length < 2) { render(''); return; }
+  const hit = o => Object.values(o).some(n => String(n).toLowerCase().includes(q));
+  const res = [];
+  const mons = DB.monsters.filter(m => hit(m.n));
+  if (mons.length) res.push(secH(T.monsters) + mons.map(m => row({ h: href('monster', m.id), icon: monIcon(m), nm: esc(N(m.n)) })).join(''));
+  const ws = DB.weapons.filter(w => hit(w.n)).slice(0, 40);
+  if (ws.length) res.push(secH(T.weapons) + ws.map(w => row({ h: href('weapon', w.id), nm: esc(N(w.n)), sub: esc(kindName(w.k)) })).join(''));
+  const as = DB.armor.filter(a => hit(a.n)).slice(0, 40);
+  if (as.length) res.push(secH(T.armor) + as.map(a => row({ h: href('armor-piece', a.id), nm: esc(N(a.n)), sub: esc(N(DB.terms[a.k])) })).join(''));
+  const is = Object.entries(DB.items).filter(([, it]) => hit(it.n)).slice(0, 40);
+  if (is.length) res.push(secH(T.items) + is.map(([id, it]) => itemRow(id, it)).join(''));
+  const ds = DB.decos.filter(d => hit(d.n)).slice(0, 40);
+  if (ds.length) res.push(secH(T.decos) + ds.map(d => row({ h: href('deco', d.id), icon: svg('gem', 'ic'), nm: esc(N(d.n)) })).join(''));
+  const sk = DB.skills[lang].map((n, i) => [i, n]).filter(([i]) => i > 0 && LANGS.some(l => (DB.skills[l][i] || '').toLowerCase().includes(q)));
+  if (sk.length) res.push(secH(T.skills) + sk.map(([i, n]) => row({ h: href('skill', i), icon: svg('star', 'ic'), nm: esc(n) })).join(''));
+  render(res.length ? '<div class="list">' + res.join('') + '</div>' : `<div class="empty">${T.noResults}</div>`);
+}
+function viewSearch() {
+  chrome({ title: T.search });
+  $('#searchbar').hidden = false;
+  $('#search-input').placeholder = T.search;
+  $('#search-input').focus();
+  renderSearch($('#search-input').value);
+}
+
+// ----- settings & about
+function viewSettings() {
+  chrome({ title: T.settings, top: true, active: 'settings' });
+  render(secH(T.language) + '<div class="list">' + LANGS.map(l => `<a class="li" data-lang="${l}"><span class="radio${l === lang ? ' on' : ''}"></span><div class="tx"><div class="nm">${DB.langs[l]}</div></div></a>`).join('') + '</div>');
+  V.querySelectorAll('[data-lang]').forEach(a => a.onclick = () => { setLang(a.dataset.lang); });
+}
+function viewAbout() {
+  chrome({ title: T.about, top: true, active: 'about' });
+  render(`<div class="titlebar"><img class="ic" src="icon.svg" alt=""><div><div class="nm">${T.app}</div><div class="sub">Monster Hunter Tri · RMHP08</div></div></div>`
+    + `<div class="desc">${esc(T.aboutText)}</div><div class="desc">${esc(T.styleText)}</div><div class="desc">${esc(T.legal)}</div>`
+    + `<div class="note">${T.dataVer} ${DB.v}</div>`);
+}
+function setLang(l) {
+  lang = l; T = UI[l]; localStorage.setItem('mhtri-db-lang', l);
+  document.documentElement.lang = l;
+  route();
+}
+function notFound() { chrome({ title: T.app }); render(`<div class="empty">${T.noData}</div>`); }
+
+// ---------------------------------------------------------------- router
+const scrollPos = {};
+let lastHash = '';
+function route() {
+  const hash = location.hash || '#/monsters';
+  if (lastHash) scrollPos[lastHash] = window.scrollY;
+  const parts = hash.slice(2).split('/').map(decodeURIComponent);
+  const [page, a, b] = parts;
+  route.tab = b;
+  $('#searchbar').hidden = true;
+  switch (page) {
+    case 'monsters': viewMonsters(); break;
+    case 'monster': viewMonster(a, b); break;
+    case 'weapons': a ? viewWeaponTree(a) : viewWeapons(); break;
+    case 'weapon': viewWeapon(a); break;
+    case 'armor': viewArmor(a); break;
+    case 'armor-piece': viewArmorPiece(a); break;
+    case 'decos': viewDecos(); break;
+    case 'deco': viewDeco(a); break;
+    case 'skills': viewSkills(); break;
+    case 'skill': viewSkill(a); break;
+    case 'items': viewItems(a); break;
+    case 'item': viewItem(a); break;
+    case 'search': viewSearch(); break;
+    case 'settings': viewSettings(); break;
+    case 'about': viewAbout(); break;
+    default: viewMonsters();
+  }
+  window.scrollTo(0, scrollPos[hash] || 0);
+  lastHash = hash;
+}
+window.addEventListener('hashchange', route);
+document.documentElement.lang = lang;
+route();
+
+// offline cache when served over http(s) (file:// already works offline)
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
