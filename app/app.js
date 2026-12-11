@@ -119,7 +119,7 @@ const T = {
   point: 'Point',
   table: 'Table',
   gathering: 'Gathering',
-  gatherNote: 'Gathering points by area, with the chance of each item per gather. Low Rank quests and High Rank quests place different points; Moga Woods has its own. A random point appears at one of several spots in its area. Fishing: the fish caught with any bait, then with each special bait that changes them.',
+  gatherNote: 'Gathering points by area, with the chance of each item per gather. Low Rank quests and High Rank quests place different points; Moga Woods has its own. A random point appears at one of several spots in its area. Fishing: the fish caught with any bait, then with each special bait that changes them. In the arenas the points hold the supplies you can pick up.',
   area: 'Area', gathers: 'gathers', rndSpot: 'random, 1 of %d spots', rndOne: 'random', rare: 'rare, not always there',
   gt: { hand: 'Gather', water: 'Underwater', mine: 'Mining', bug: 'Bug catching', fish: 'Fishing' }, withBait: 'with %s', camp: 'Base Camp',
   large: 'Large',
@@ -694,7 +694,7 @@ function viewItem(id) {
   if (it.gsrc && it.gsrc.length) {
     const setOf = (map, k) => (DB.gathering.find(x => x.map === map) || { sets: [] }).sets.find(x => x.k === k) || { k };
     h += secH(T.gathering, it.gsrc.length) + '<div class="list">' + it.gsrc.sort((a, b) => b[3] - a[3]).map(([map, k, a, w, n]) =>
-      row({ h: href('location', map, k), icon: svg('map', 'ic'), nm: `${esc(mapName(map))} · ${areaName(a)}`, sub: `${esc(setName(setOf(map, k)))} · ${n} ${n > 1 ? T.points : T.point.toLowerCase()}`, val: w + '%' })).join('') + '</div>';
+      row({ h: href('location', map, k), icon: svg('map', 'ic'), nm: `${esc(locName(map))} · ${areaName(a, map)}`, sub: `${esc(setName(setOf(map, k)))} · ${n} ${n > 1 ? T.points : T.point.toLowerCase()}`, val: w + '%' })).join('') + '</div>';
   }
   if (it.qsrc && it.qsrc.length) {
     const qs = it.qsrc.filter(([qid]) => QST[qid]).sort((a, b) => b[2] - a[2]);
@@ -780,10 +780,17 @@ function viewCombos() {
 const setName = s => s.k === 'lr' ? T.lr : s.k === 'hr' ? T.hr : N(s.n);
 const GT_ICON = { mine: 34, bug: 37 }; // Old Pickaxe, Old Bug Net
 const ptCount = s => s.areas.reduce((n, a) => n + a.pts.filter(p => !p.bait).length, 0);
-const areaName = a => a === 0 ? T.camp : `${T.area} ${a}`;
+const areaName = (a, map) => a === 0 && map <= 7 ? T.camp : `${T.area} ${a}`;
+// hunting grounds use the quest map names; arenas carry their own (two Land Arena stages: the stage number tells them apart)
+function locName(map) {
+  const g = DB.gathering.find(x => x.map === +map);
+  if (!g || !g.n) return mapName(map);
+  const dup = DB.gathering.some(x => x !== g && x.n && N(x.n) === N(g.n));
+  return N(g.n) + (dup ? ` (${map})` : '');
+}
 function viewLocations() {
   chrome({ title: T.locations, top: true, active: 'locations' });
-  render('<div class="list">' + DB.gathering.map(g => row({ h: href('location', g.map), icon: svg('map', 'ic'), nm: esc(mapName(g.map)),
+  render('<div class="list">' + DB.gathering.map(g => row({ h: href('location', g.map), icon: svg('map', 'ic'), nm: esc(locName(g.map)),
     sub: g.sets.map(s => `${esc(setName(s))} ${ptCount(s)}`).join(' · ') + ` ${T.points}` })).join('') + '</div>');
 }
 function ptHead(pt) {
@@ -799,9 +806,9 @@ function viewLocation(map, tab) {
   const g = DB.gathering.find(x => x.map === +map); if (!g) return notFound();
   const s = g.sets.find(x => x.k === tab) || g.sets[0];
   const tabs = g.sets.length > 1 ? g.sets.map(x => [x.k, setName(x)]) : null;
-  chrome({ title: mapName(g.map), tabs, tab: s.k, base: href('location', map), active: 'locations' });
+  chrome({ title: locName(g.map), tabs, tab: s.k, base: href('location', map), active: 'locations' });
   render(`<div class="note">${T.gatherNote}</div>` + s.areas.map(({ a, pts }) =>
-    `<div id="area-${a}">` + secH(areaName(a), ((n) => n + ' ' + (n === 1 ? T.point.toLowerCase() : T.points))(pts.filter(p => !p.bait).length)) + '<div class="list">' + pts.map(pt => ptHead(pt) + lotRows(pt.lot)).join('') + '</div></div>').join(''));
+    `<div id="area-${a}">` + secH(areaName(a, g.map), ((n) => n + ' ' + (n === 1 ? T.point.toLowerCase() : T.points))(pts.filter(p => !p.bait).length)) + '<div class="list">' + pts.map(pt => ptHead(pt) + lotRows(pt.lot)).join('') + '</div></div>').join(''));
 }
 // ----- armor set builder (GHS "Armor Set Builder")
 const ASB_KEY = 'mhtri-db-asb';

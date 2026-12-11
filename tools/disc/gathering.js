@@ -47,7 +47,10 @@ function mix(parts) {
 }
 
 const out = [];
-for (let map = 1; map <= 7; map++) {
+// maps 1-7 are the hunting grounds; 8 and 9 the Land Arena, 11 the Water Arena (supply points from st008_item_tbl).
+// Arena file numbers are stage kinds, named by data00 block 4 table 61 (the quest map table numbers them differently).
+const KIND_NAMES = textTable(disc, 'data00', 4, 61);
+for (let map = 1; map <= 11; map++) {
   const fixedLot = lotTable('st_item_tbl_00', map), rndLot = lotTable('st_rnd_item_tbl_00', map);
   const sets = [];
   for (const [variant, key] of VARIANTS) {
@@ -85,7 +88,7 @@ for (let map = 1; map <= 7; map++) {
       .map(a => ({ a, pts: pts.filter(x => x.a === a).map(({ a: _, ...x }) => x) }));
     sets.push({ k: key, ...(key === 'free' ? { n: MOGA } : {}), areas });
   }
-  if (sets.length) out.push({ map, sets });
+  if (sets.some(x => x.areas.length)) out.push({ map, ...(map > 7 ? { n: KIND_NAMES[map] } : {}), sets: sets.filter(x => x.areas.length) });
 }
 writeJson('gathering', out);
 console.log(out.map(m => `map${m.map}: ` + m.sets.map(s => `${s.k} ${s.areas.reduce((n, a) => n + a.pts.length, 0)}`).join(', ')).join(' | '));

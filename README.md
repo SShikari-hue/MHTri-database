@@ -23,7 +23,7 @@ Locally, open `app/index.html` in a browser (works from `file://`, no server, no
 | Quests | Village, City and Arena by rank and stars. Detail: goal, reward, fee, time, map, client, description, monsters with level and HP, main and subquest rewards |
 | Items | Monster materials (by monster), ores and gathering, other items, coins. Detail: source monsters and everything the item is used for |
 | Combining | 131 recipes with result, ingredients, success rate and quantity; also on each item page |
-| Locations | Gathering points of each map by area, for Low Rank quests, High Rank quests and Moga Woods: type (gather, mining, bugs, underwater, fishing with each special bait), gathers per point, random and rare points, chance of every item. Item pages list every area where the item can be gathered |
+| Locations | Gathering points of each map and arena by area, for Low Rank quests, High Rank quests and Moga Woods: type (gather, mining, bugs, underwater, fishing with each special bait), gathers per point, random and rare points, chance of every item. Item pages list every area where the item can be gathered |
 | Decorations | Slots, skills and recipe |
 | Skills | Skill trees: activations, armor pieces and decorations with points |
 | Armor Set Builder | Sets of five armor pieces, weapon slots and a talisman with decorations; summary with defense, skill points and active skills (Torso Up included), saved in the browser |
@@ -82,6 +82,7 @@ Done
 - [x] Quests: 162 village / city / arena quests with goals, subquests, monsters with level and HP, rewards (`tools/disc/quests.js`)
 - [x] Combining list: 131 recipes with success rate and quantity (`tools/disc/combos.js`)
 - [x] Locations: gathering points per map, area and rank from the point files, with fixed, random and rare points (`tools/disc/gathering.js`)
+- [x] Arena supply points: Land Arena (both stages) and Water Arena, by rank and area
 - [x] Fishing: the fish of every fishing spot in quests and Moga Woods, and what each special bait changes (`tools/disc/fishing.js`)
 - [x] Wishlists and Armor Set Builder (saved in the browser); Torso Up repeats the chest's skill and decoration points (confirmed in game)
 - [x] Search, English interface, game data in five languages
@@ -89,7 +90,6 @@ Done
 
 Next
 - [ ] Full map names (the disc text found so far only has the short ones)
-- [ ] Arena supply points
 ## License
 
 Code: MIT. Unofficial fan project, not affiliated with Capcom. Monster Hunter and the monster names,
