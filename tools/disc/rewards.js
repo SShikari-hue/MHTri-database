@@ -78,12 +78,12 @@ for (const id of LARGE) {
 
 // Break part -> zone label (the Italian keys of MHTri-weakness ZONES, which carry the 5 translations).
 // The part numbers of em_bui_tbl are not in hitzone order; these are matched from the reward contents
-// (e.g. Fearsome Maw = head, Poison Sac = belly). Parts not listed are shown as numbered parts.
+// (e.g. Fearsome Maw = head, Poison Sac = belly, claws = arms, fins = back) against the breakable zones\n// listed by MHTri-weakness BREAKS. Parts not listed are shown as numbered parts.
 const PART = {
   1: { 2: 'Testa', 3: 'Ali' }, 2: { 2: 'Testa', 3: 'Ali' }, 3: { 1: 'Testa', 2: 'Ali' }, 4: { 1: 'Testa', 2: 'Ventre' },
-  5: { 1: 'Punte delle ali', 2: 'Testa' }, 6: { 2: 'Testa e corna' }, 7: { 2: 'Testa' }, 9: { 1: 'Mascella' },
-  12: { 1: 'Testa' }, 14: { 1: 'Testa' }, 15: { 1: 'Spine dorsali', 4: 'Zampe', 5: 'Testa' }, 16: { 1: 'Criniera', 2: 'Testa' },
-  18: { 1: 'Lanterna' }, 19: { 1: 'Becco' }, 20: { 1: 'Barba' }, 24: { 1: 'Testa', 2: 'Ali e dorso', 3: 'Zampe' },
+  5: { 1: 'Punte delle ali', 2: 'Testa' }, 6: { 2: 'Testa e corna' }, 7: { 2: 'Testa' }, 8: { 3: 'Braccia' }, 9: { 1: 'Mascella', 2: 'Coda' },
+  12: { 1: 'Testa' }, 14: { 1: 'Testa' }, 15: { 1: 'Spine dorsali', 3: 'Petto', 4: 'Zampe', 5: 'Testa' }, 16: { 1: 'Criniera', 2: 'Testa' },
+  18: { 1: 'Lanterna' }, 19: { 1: 'Becco', 3: 'Petto', 4: 'Braccia', 5: 'Dorso' }, 20: { 1: 'Barba', 2: 'Coda', 4: 'Dorso' }, 24: { 1: 'Testa', 2: 'Ali e dorso', 3: 'Zampe' },
   25: { 1: 'Zanne', 2: 'Gobba', 3: 'Pinne' },
 };
 

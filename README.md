@@ -23,7 +23,7 @@ Locally, open `app/index.html` in a browser (works from `file://`, no server, no
 | Quests | Village, City and Arena by rank and stars. Detail: goal, reward, fee, time, map, client, description, monsters with level and HP, main and subquest rewards |
 | Items | Monster materials (by monster), ores and gathering, other items, coins. Detail: source monsters and everything the item is used for |
 | Combining | 131 recipes with result, ingredients, success rate and quantity; also on each item page |
-| Locations | Gathering points of each map with the chance of every item (two tables per map on the disc) |
+| Locations | Gathering points of each map by area, for Low Rank quests, High Rank quests and Moga Woods: type (gather, mining, bugs, underwater), gathers per point, random and rare points, chance of every item. Item pages list every area where the item can be gathered |
 | Decorations | Slots, skills and recipe |
 | Skills | Skill trees: activations, armor pieces and decorations with points |
 | Armor Set Builder | Sets of five armor pieces, weapon slots and a talisman with decorations; summary with defense, skill points and active skills (Torso Up included), saved in the browser |
@@ -53,7 +53,7 @@ node tools/disc/items.js   --disc <disc>/DATA   # 716 items: names/descriptions 
 node tools/disc/rewards.js --disc <disc>/DATA   # per monster and rank: carves, shiny drops, capture, breaks (em_data.rso), quest rewards (quest_data.rso)
 node tools/disc/weapons.js --disc <disc>/DATA   # weapon rarity, price, slots, sharpness bars (com_data.rso + main.dol pl_sharpness_tbl), bowgun parts
 node tools/disc/smallmon.js --disc <disc>/DATA  # small monsters: names, ecology, icon_m icons
-node tools/disc/gathering.js --disc <disc>/DATA # gathering points per map (quest_data.rso stNNN_item_tbl / stNNN_rnd_item_tbl)
+node tools/disc/gathering.js --disc <disc>/DATA # gathering points per map, area and rank (06/m*_f_pop.dat, m*_r_pop.dat + quest_data.rso item tables)
 node tools/disc/combos.js  --disc <disc>/DATA   # combination list (main.dol lb_combo_recipe_tbl / index / yield odds / base rates)
 node tools/disc/quests.js  --disc <disc>/DATA   # 162 quests (05/quest00/01/03_*.bin), map and monster names, ecology, HP scale per level
 ```
@@ -72,21 +72,21 @@ Done
 - [x] Weapons: types, upgrade tree, detail, sharpness bars, slots, rarity, price (`tools/disc/weapons.js`)
 - [x] Bowgun parts: attack, weight, reload, range, recoil, affinity, deviation, slots, rarity, price (checked against mh3-data)
 - [x] Armor (sets, pieces), decorations, skills
+- [x] Breakable parts named for every monster (part numbers matched to the MHTri-weakness zones)
 - [x] Full item list: 716 items with rarity, prices, carry limit, description and in-game icon (`tools/disc/items.js`)
 - [x] Equipment and decoration icons tinted by rarity
 - [x] Quests: 162 village / city / arena quests with goals, subquests, monsters with level and HP, rewards (`tools/disc/quests.js`)
 - [x] Combining list: 131 recipes with success rate and quantity (`tools/disc/combos.js`)
-- [x] Locations: gathering points per map, two disc tables each (`tools/disc/gathering.js`)
-- [x] Wishlists and Armor Set Builder (saved in the browser)
+- [x] Locations: gathering points per map, area and rank from the point files, with fixed, random and rare points (`tools/disc/gathering.js`)
+- [x] Wishlists and Armor Set Builder (saved in the browser); Torso Up repeats the chest's skill and decoration points (confirmed in game)
 - [x] Search, English interface, game data in five languages
 - [x] PWA manifest and service worker
 
 Next
-- [ ] Locations: area of each gathering point and which table each quest uses
 - [ ] Bowgun ammo capacities (bit field at +0x1C of frame rows, combined from the three parts)
-- [ ] Name the remaining break parts (Barroth, Uragaan, Lagiacrus chest, Agnaktor, Ceadeus)
 - [ ] Full map names (the disc text found so far only has the short ones)
-- [ ] Check in game whether Torso Up also repeats the chest's decoration points
+- [ ] Fishing spots and their fish (separate tables in main.dol, eft050)
+- [ ] Arena supply points
 ## License
 
 Code: MIT. Unofficial fan project, not affiliated with Capcom. Monster Hunter and the monster names,

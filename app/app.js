@@ -116,7 +116,9 @@ const T = {
   point: 'Point',
   table: 'Table',
   gathering: 'Gathering',
-  gatherNote: 'Gathering points of the map with the chance of each item. The disc has two tables per map; which area each point is in, and which table each quest uses, is not decoded yet.',
+  gatherNote: 'Gathering points by area, with the chance of each item per gather. Low Rank quests and High Rank quests place different points; Moga Woods has its own. A random point appears at one of several spots in its area.',
+  area: 'Area', gathers: 'gathers', rndSpot: 'random, 1 of %d spots', rndOne: 'random', rare: 'rare, not always there',
+  gt: { hand: 'Gather', water: 'Underwater', mine: 'Mining', bug: 'Bug catching' },
   large: 'Large',
   small: 'Small',
   wishlists: 'Wishlists',
@@ -679,8 +681,9 @@ function viewItem(id) {
   const cmb = (DB.combos || []).filter(c => c.r === +id || c.a === +id || c.b === +id);
   if (cmb.length) h += secH(T.combos, cmb.length) + '<div class="list">' + cmb.map(comboRow).join('') + '</div>';
   if (it.gsrc && it.gsrc.length) {
-    h += secH(T.gathering) + '<div class="list">' + it.gsrc.sort((a, b) => b[2] - a[2]).map(([map, t, w, n]) =>
-      row({ h: href('location', map, t), icon: svg('map', 'ic'), nm: esc(mapName(map)), sub: `${T.table} ${t + 1} · ${n} ${T.points}`, val: w + '%' })).join('') + '</div>';
+    const setOf = (map, k) => (DB.gathering.find(x => x.map === map) || { sets: [] }).sets.find(x => x.k === k) || { k };
+    h += secH(T.gathering, it.gsrc.length) + '<div class="list">' + it.gsrc.sort((a, b) => b[3] - a[3]).map(([map, k, a, w, n]) =>
+      row({ h: href('location', map, k), icon: svg('map', 'ic'), nm: `${esc(mapName(map))} · ${T.area} ${a}`, sub: `${esc(setName(setOf(map, k)))} · ${n} ${n > 1 ? T.points : T.point.toLowerCase()}`, val: w + '%' })).join('') + '</div>';
   }
   if (it.qsrc && it.qsrc.length) {
     const qs = it.qsrc.filter(([qid]) => QST[qid]).sort((a, b) => b[2] - a[2]);
@@ -762,21 +765,31 @@ function viewCombos() {
   render(`<div class="note">${T.comboNote}</div><div class="list">` + cs.map(comboRow).join('') + '</div>');
 }
 
-// ----- locations (gathering points per map)
+// ----- locations (gathering points per map, area and rank)
+const setName = s => s.k === 'lr' ? T.lr : s.k === 'hr' ? T.hr : N(s.n);
+const GT_ICON = { mine: 34, bug: 37 }; // Old Pickaxe, Old Bug Net
+const ptCount = s => s.areas.reduce((n, a) => n + a.pts.length, 0);
 function viewLocations() {
   chrome({ title: T.locations, top: true, active: 'locations' });
   render('<div class="list">' + DB.gathering.map(g => row({ h: href('location', g.map), icon: svg('map', 'ic'), nm: esc(mapName(g.map)),
-    sub: `${g.tables.reduce((a, t) => a + t.length, 0)} ${T.points}` })).join('') + '</div>');
+    sub: g.sets.map(s => `${esc(setName(s))} ${ptCount(s)}`).join(' · ') + ` ${T.points}` })).join('') + '</div>');
+}
+function ptHead(pt) {
+  const ic = GT_ICON[pt.t] != null && DB.items[GT_ICON[pt.t]] ? GT_ICON[pt.t] : pt.lot[0][0];
+  const bits = [T.gt[pt.t]];
+  if (pt.g) bits.push(`${pt.g} ${T.gathers}`);
+  if (pt.rnd) bits.push(pt.rnd > 1 ? T.rndSpot.replace('%d', pt.rnd) : T.rndOne);
+  if (pt.rare) bits.push(T.rare);
+  return `<div class="sec mini">${itemIcon(ic)}${esc(bits.join(' · '))}</div>`;
 }
 function viewLocation(map, tab) {
   const g = DB.gathering.find(x => x.map === +map); if (!g) return notFound();
-  const tabs = g.tables.length > 1 ? g.tables.map((_, i) => [String(i), `${T.table} ${i + 1}`]) : null;
-  const t = g.tables[+tab] ? +tab : 0;
-  chrome({ title: mapName(g.map), tabs, tab: String(t), base: href('location', map), active: 'locations' });
-  render(`<div class="note">${T.gatherNote}</div><div class="list">` + g.tables[t].map((lot, i) =>
-    secH(`${T.point} ${i + 1}`, '', itemIcon(lot.slice().sort((a, b) => b[2] - a[2])[0][0])) + lotRows(lot)).join('') + '</div>');
+  const s = g.sets.find(x => x.k === tab) || g.sets[0];
+  const tabs = g.sets.length > 1 ? g.sets.map(x => [x.k, setName(x)]) : null;
+  chrome({ title: mapName(g.map), tabs, tab: s.k, base: href('location', map), active: 'locations' });
+  render(`<div class="note">${T.gatherNote}</div>` + s.areas.map(({ a, pts }) =>
+    `<div id="area-${a}">` + secH(`${T.area} ${a}`, pts.length + ' ' + T.points) + '<div class="list">' + pts.map(pt => ptHead(pt) + lotRows(pt.lot)).join('') + '</div></div>').join(''));
 }
-
 // ----- armor set builder (GHS "Armor Set Builder")
 const ASB_KEY = 'mhtri-db-asb';
 const asbLoad = () => { try { return JSON.parse(localStorage.getItem(ASB_KEY)) || []; } catch { return []; } };
