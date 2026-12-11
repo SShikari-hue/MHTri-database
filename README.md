@@ -89,8 +89,27 @@ Done
 - [x] Search, English interface, game data in five languages
 - [x] PWA manifest and service worker
 
-Next
 - [x] Full map names, taken from the game's own quest titles and dialogue and checked per language (`tools/disc/mapnames.js`); Underwater Ruin, and the Land Arena in Italian, French and Spanish, never appear in full and keep the short names
+
+Next
+1. Checks
+   - [ ] `tools/check.js`: compare the extracted data with mh3-data and the sibling sites after every extraction
+   - [ ] In-game checks for the values that come from code only: bowgun slots (sum capped at 3), "All Up" ammo skills and level 1 shots, the underwater point in Land Arena (9) High Rank, Uragaan's tail break
+2. Quests
+   - [ ] Key and urgent quests, prerequisites and HR requirements, from the quest records
+3. Ammo
+   - [ ] Power, element, hit count and status of every shot (main.dol shell tables)
+   - [ ] Damage estimate per shot in the Bowgun Builder against each monster's hitzones
+4. Armor set search
+   - [ ] Pick the skills you want and get armor and decoration combinations (Torso Up included)
+5. Talismans
+   - [ ] What each shard can turn into, from the MHTri-charms tables, and talismans in the Armor Set Builder
+6. Village
+   - [ ] Shops by progress, Argosy trades, farm and fishing fleet, Decor Center (with MHTri-furnishings)
+8. Technical
+   - [ ] Load the data in parts instead of one 3.7 MB file
+   - [ ] "New version available" notice from the service worker
+   - [ ] Keep the extracted disc in a stable folder (not a temp directory)
 ## License
 
 Code: MIT. Unofficial fan project, not affiliated with Capcom. Monster Hunter and the monster names,
