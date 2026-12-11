@@ -19,6 +19,7 @@ the `app/` folder over http(s) once and "Add to home screen": the service worker
 | Armor | Blademaster / Gunner, Low Rank / High Rank sets (expandable). Detail: defense, slots, rarity, skills, materials, rest of the set |
 | Quests | Village, City and Arena by rank and stars. Detail: goal, reward, fee, time, map, client, description, monsters with level and HP, main and subquest rewards |
 | Items | Monster materials (by monster), ores and gathering, other items, coins. Detail: source monsters and everything the item is used for |
+| Combining | 131 recipes with result, ingredients, success rate and quantity; also on each item page |
 | Locations | Gathering points of each map with the chance of every item (two tables per map on the disc) |
 | Decorations | Slots, skills and recipe |
 | Skills | Skill trees: activations, armor pieces and decorations with points |
@@ -45,6 +46,7 @@ node tools/disc/rewards.js --disc <disc>/DATA   # per monster and rank: carves, 
 node tools/disc/weapons.js --disc <disc>/DATA   # weapon rarity, price, slots, sharpness bars (com_data.rso + main.dol pl_sharpness_tbl), bowgun parts
 node tools/disc/smallmon.js --disc <disc>/DATA  # small monsters: names, ecology, icon_m icons
 node tools/disc/gathering.js --disc <disc>/DATA # gathering points per map (quest_data.rso stNNN_item_tbl / stNNN_rnd_item_tbl)
+node tools/disc/combos.js  --disc <disc>/DATA   # combination list (main.dol lb_combo_recipe_tbl / index / yield odds / base rates)
 node tools/disc/quests.js  --disc <disc>/DATA   # 162 quests (05/quest00/01/03_*.bin), map and monster names, ecology, HP scale per level
 ```
 

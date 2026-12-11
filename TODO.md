@@ -16,7 +16,7 @@ Next (straight from the disc, `tools/disc/`)
 - [ ] Locations: area of each point and which table each quest uses
 - [x] Full sharpness bars, slots, rarity and price for weapons; bowgun part attack/weight/reload/range/price (tools/disc/weapons.js)
 - [ ] Bowgun part ammo capacities, recoil, deviation, slots
-- [ ] Combining list
+- [x] Combining list: 131 recipes with success rate and quantity (tools/disc/combos.js)
 - [x] In-game item icons (atlas tinted with item_kind_color_tbl)
 - [x] Weapon / armor / decoration icons tinted by rarity
 - [ ] Name the remaining break parts (Barroth, Uragaan tail, Lagiacrus chest, Agnaktor, Ceadeus)
