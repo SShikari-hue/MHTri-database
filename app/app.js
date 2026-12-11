@@ -27,6 +27,7 @@ const UI = {
     styleText: 'Aspetto e organizzazione delle schermate ripresi dalle app di Gathering Hall Studios (MHGU Database, MHWorld Database), progetti open source con licenza MIT.',
     legal: 'Progetto amatoriale, non affiliato a Capcom. Monster Hunter, i nomi, le icone e le immagini dei mostri sono © CAPCOM.',
     dataVer: 'Dati generati il',
+    locations: 'Luoghi', points: 'punti', point: 'Punto', table: 'Tabella', gathering: 'Raccolta', gatherNote: "Punti di raccolta della mappa con le probabilità di ogni oggetto. Il disco ha due tabelle per mappa; in quale area si trovi ogni punto e quale tabella usi ciascuna quest non è ancora stato decodificato.",
     large: 'Grandi', small: 'Piccoli', wishlists: 'Liste desideri', wishlist: 'Lista', newWishlist: 'Nuova lista', addToWishlist: 'Aggiungi alla lista', addedTo: 'Aggiunto a', cancel: 'Annulla', del: 'Elimina', wlItems: 'Contenuto', wishEmpty: 'Nessuna lista. Tocca + per crearne una.', wishHint: 'Aggiungi armi, armature e gioielli con il segnalibro in alto nella loro scheda.', ownedNote: 'Tocca + e − per segnare quanti materiali hai già.',
     weight: 'Peso', reload: 'Ricarica', range: 'Gittata',
     quests: 'Quest', village: 'Villaggio', city: 'Città', arena: 'Arena', goal: 'Obiettivo', subquest: 'Sottoquest', fee: 'Costo', rewardZ: 'Premio', time: 'Tempo', minutes: 'min', location: 'Luogo', client: 'Cliente', hrp: 'Punti GR', faint: 'Penalità svenimento', failCond: 'Fallimento', mainRewards: 'Ricompense principali', subRewards: 'Ricompense sottoquest', questOf: 'Quest',
@@ -53,6 +54,7 @@ const UI = {
     styleText: 'Look and screen layout follow the Gathering Hall Studios apps (MHGU Database, MHWorld Database), open source projects under the MIT license.',
     legal: 'Fan project, not affiliated with Capcom. Monster Hunter and the monster names, icons and images are © CAPCOM.',
     dataVer: 'Data built on',
+    locations: 'Locations', points: 'points', point: 'Point', table: 'Table', gathering: 'Gathering', gatherNote: "Gathering points of the map with the chance of each item. The disc has two tables per map; which area each point is in, and which table each quest uses, is not decoded yet.",
     large: 'Large', small: 'Small', wishlists: 'Wishlists', wishlist: 'Wishlist', newWishlist: 'New wishlist', addToWishlist: 'Add to wishlist', addedTo: 'Added to', cancel: 'Cancel', del: 'Delete', wlItems: 'Items', wishEmpty: 'No wishlists yet. Tap + to create one.', wishHint: 'Add weapons, armor and decorations with the bookmark button on their page.', ownedNote: 'Tap + and − to track how many materials you already have.',
     weight: 'Weight', reload: 'Reload', range: 'Range',
     quests: 'Quests', village: 'Village', city: 'City', arena: 'Arena', goal: 'Goal', subquest: 'Subquest', fee: 'Fee', rewardZ: 'Reward', time: 'Time', minutes: 'min', location: 'Location', client: 'Client', hrp: 'HRP', faint: 'Faint penalty', failCond: 'Failure', mainRewards: 'Main rewards', subRewards: 'Subquest rewards', questOf: 'Quest',
@@ -79,6 +81,7 @@ const UI = {
     styleText: 'Apparence et organisation des écrans reprises des applications Gathering Hall Studios (MHGU Database, MHWorld Database), projets libres sous licence MIT.',
     legal: 'Projet de fan, non affilié à Capcom. Monster Hunter et les noms, icônes et images des monstres sont © CAPCOM.',
     dataVer: 'Données générées le',
+    locations: 'Lieux', points: 'points', point: 'Point', table: 'Table', gathering: 'Récolte', gatherNote: "Points de récolte de la carte avec la probabilité de chaque objet. Le disque a deux tables par carte ; la zone de chaque point et la table utilisée par chaque quête ne sont pas encore décodées.",
     large: 'Grands', small: 'Petits', wishlists: 'Listes de souhaits', wishlist: 'Liste', newWishlist: 'Nouvelle liste', addToWishlist: 'Ajouter à la liste', addedTo: 'Ajouté à', cancel: 'Annuler', del: 'Supprimer', wlItems: 'Contenu', wishEmpty: 'Aucune liste. Touchez + pour en créer une.', wishHint: 'Ajoutez armes, armures et joyaux avec le signet en haut de leur page.', ownedNote: 'Touchez + et − pour noter les matériaux que vous avez déjà.',
     weight: 'Poids', reload: 'Rechargement', range: 'Portée',
     quests: 'Quêtes', village: 'Village', city: 'Ville', arena: 'Arène', goal: 'Objectif', subquest: 'Sous-quête', fee: 'Coût', rewardZ: 'Prime', time: 'Temps', minutes: 'min', location: 'Lieu', client: 'Client', hrp: 'Points RC', faint: 'Pénalité KO', failCond: 'Échec', mainRewards: 'Récompenses principales', subRewards: 'Récompenses de sous-quête', questOf: 'Quête',
@@ -105,6 +108,7 @@ const UI = {
     styleText: 'Aspecto y organización de las pantallas tomados de las apps de Gathering Hall Studios (MHGU Database, MHWorld Database), proyectos libres con licencia MIT.',
     legal: 'Proyecto de fans, no afiliado a Capcom. Monster Hunter y los nombres, iconos e imágenes de los monstruos son © CAPCOM.',
     dataVer: 'Datos generados el',
+    locations: 'Lugares', points: 'puntos', point: 'Punto', table: 'Tabla', gathering: 'Recolección', gatherNote: "Puntos de recolección del mapa con la probabilidad de cada objeto. El disco tiene dos tablas por mapa; aún no se ha descodificado en qué zona está cada punto ni qué tabla usa cada misión.",
     large: 'Grandes', small: 'Pequeños', wishlists: 'Listas de deseos', wishlist: 'Lista', newWishlist: 'Nueva lista', addToWishlist: 'Añadir a la lista', addedTo: 'Añadido a', cancel: 'Cancelar', del: 'Eliminar', wlItems: 'Contenido', wishEmpty: 'No hay listas. Toca + para crear una.', wishHint: 'Añade armas, armaduras y joyas con el marcador de arriba en su página.', ownedNote: 'Toca + y − para anotar los materiales que ya tienes.',
     weight: 'Peso', reload: 'Recarga', range: 'Alcance',
     quests: 'Misiones', village: 'Aldea', city: 'Ciudad', arena: 'Arena', goal: 'Objetivo', subquest: 'Submisión', fee: 'Coste', rewardZ: 'Recompensa', time: 'Tiempo', minutes: 'min', location: 'Lugar', client: 'Cliente', hrp: 'Puntos RC', faint: 'Penalización', failCond: 'Fracaso', mainRewards: 'Recompensas principales', subRewards: 'Recompensas de submisión', questOf: 'Misión',
@@ -131,6 +135,7 @@ const UI = {
     styleText: 'Aussehen und Aufbau der Bildschirme folgen den Apps von Gathering Hall Studios (MHGU Database, MHWorld Database), Open-Source-Projekte unter MIT-Lizenz.',
     legal: 'Fanprojekt, nicht mit Capcom verbunden. Monster Hunter sowie Namen, Symbole und Bilder der Monster sind © CAPCOM.',
     dataVer: 'Daten erstellt am',
+    locations: 'Gebiete', points: 'Punkte', point: 'Punkt', table: 'Tabelle', gathering: 'Sammeln', gatherNote: "Sammelpunkte der Karte mit der Chance jedes Gegenstands. Die Disc hat zwei Tabellen pro Karte; in welchem Gebiet jeder Punkt liegt und welche Tabelle eine Quest nutzt, ist noch nicht entschlüsselt.",
     large: 'Groß', small: 'Klein', wishlists: 'Wunschlisten', wishlist: 'Liste', newWishlist: 'Neue Liste', addToWishlist: 'Zur Wunschliste', addedTo: 'Hinzugefügt zu', cancel: 'Abbrechen', del: 'Löschen', wlItems: 'Inhalt', wishEmpty: 'Keine Listen. Tippe auf +, um eine zu erstellen.', wishHint: 'Füge Waffen, Rüstungen und Juwelen mit dem Lesezeichen oben auf ihrer Seite hinzu.', ownedNote: 'Tippe auf + und −, um vorhandene Materialien zu zählen.',
     weight: 'Gewicht', reload: 'Nachladen', range: 'Reichweite',
     quests: 'Quests', village: 'Dorf', city: 'Stadt', arena: 'Arena', goal: 'Ziel', subquest: 'Nebenquest', fee: 'Gebühr', rewardZ: 'Belohnung', time: 'Zeit', minutes: 'Min.', location: 'Ort', client: 'Auftraggeber', hrp: 'JR-Punkte', faint: 'Abzug bei Ohnmacht', failCond: 'Fehlschlag', mainRewards: 'Hauptbelohnungen', subRewards: 'Nebenquest-Belohnungen', questOf: 'Quest',
@@ -166,6 +171,7 @@ const P = { // Material Design icon paths (Apache 2.0) + MDI sword
   tune: 'M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z',
   info: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z',
   gun: 'M7 5h14v4h-2v2h-3l-1 3h-3l-1 4H6l1-4H4v-3l3-2V5z',
+  map: 'M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z',
   bookmark: 'M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z',
   bookmarkAdd: 'M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm-2 8h-2v2h-2v-2H9V9h2V7h2v2h2v2z',
   add: 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
@@ -236,7 +242,7 @@ const ARMOR_SER = {}; for (const s of DB.series) for (const p of s.p) ARMOR_SER[
 
 // ---------------------------------------------------------------- chrome: toolbar, drawer, tabs
 const NAV = [
-  ['monsters', 'mon'], ['weapons', 'sword'], ['armor', 'shield'], ...(DB.quests ? [['quests', 'quest']] : []), ['items', 'bag'], ['decos', 'gem'], ['skills', 'star'], ['wishlists', 'bookmark'],
+  ['monsters', 'mon'], ['weapons', 'sword'], ['armor', 'shield'], ...(DB.quests ? [['quests', 'quest']] : []), ['items', 'bag'], ...(DB.gathering ? [['locations', 'map']] : []), ['decos', 'gem'], ['skills', 'star'], ['wishlists', 'bookmark'],
   '-', ['settings', 'tune'], ['about', 'info'],
 ];
 function drawerIcon(k) {
@@ -633,6 +639,10 @@ function viewItem(id) {
     h += secH(T.source) + '<div class="list">' + it.mon.map(mid => row({ h: href('monster', mid, it.r === 'HR' ? 'hr' : 'lr'), icon: monIcon(MON[mid]), nm: esc(N(MON[mid].n)), val: it.p != null ? pct(it.p) : '' })).join('') + '</div>';
     if (it.p != null) h += `<div class="note">${T.chanceNote}</div>`;
   }
+  if (it.gsrc && it.gsrc.length) {
+    h += secH(T.gathering) + '<div class="list">' + it.gsrc.sort((a, b) => b[2] - a[2]).map(([map, t, w, n]) =>
+      row({ h: href('location', map, t), icon: svg('map', 'ic'), nm: esc(mapName(map)), sub: `${T.table} ${t + 1} · ${n} ${T.points}`, val: w + '%' })).join('') + '</div>';
+  }
   if (it.qsrc && it.qsrc.length) {
     const qs = it.qsrc.filter(([qid]) => QST[qid]).sort((a, b) => b[2] - a[2]);
     h += secH(T.questReward, qs.length) + '<div class="list">' + qs.slice(0, 60).map(([qid, r, ch]) => { const q = QST[qid];
@@ -700,6 +710,21 @@ function viewQuest(id) {
     h += secH(`${T.subquest}: ${N(q[k])}`, q.subRw[i] ? fmt(q.subRw[i]) + 'z' : '') + (q.rows[r].length ? '<div class="list">' + lotRows(q.rows[r]) + '</div>' : '');
   });
   render(h);
+}
+
+// ----- locations (gathering points per map)
+function viewLocations() {
+  chrome({ title: T.locations, top: true, active: 'locations' });
+  render('<div class="list">' + DB.gathering.map(g => row({ h: href('location', g.map), icon: svg('map', 'ic'), nm: esc(mapName(g.map)),
+    sub: `${g.tables.reduce((a, t) => a + t.length, 0)} ${T.points}` })).join('') + '</div>');
+}
+function viewLocation(map, tab) {
+  const g = DB.gathering.find(x => x.map === +map); if (!g) return notFound();
+  const tabs = g.tables.length > 1 ? g.tables.map((_, i) => [String(i), `${T.table} ${i + 1}`]) : null;
+  const t = g.tables[+tab] ? +tab : 0;
+  chrome({ title: mapName(g.map), tabs, tab: String(t), base: href('location', map), active: 'locations' });
+  render(`<div class="note">${T.gatherNote}</div><div class="list">` + g.tables[t].map((lot, i) =>
+    secH(`${T.point} ${i + 1}`, '', itemIcon(lot.slice().sort((a, b) => b[2] - a[2])[0][0])) + lotRows(lot)).join('') + '</div>');
 }
 
 // ----- wishlists (GHS feature): named lists of equipment with the total materials and owned counts
@@ -843,6 +868,8 @@ function route() {
     case 'quest': viewQuest(+a); break;
     case 'items': viewItems(a); break;
     case 'item': viewItem(a); break;
+    case 'locations': viewLocations(); break;
+    case 'location': viewLocation(a, b); break;
     case 'wishlists': viewWishlists(); break;
     case 'wishlist': viewWishlist(a, b); break;
     case 'search': viewSearch(); break;

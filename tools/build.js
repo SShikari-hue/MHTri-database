@@ -198,6 +198,15 @@ if (X.quests) {
   for (const q of Q.quests) q.rows.forEach((lot, r) => lot.forEach(([it, , ch]) => { const I = DB.items[it]; if (I) (I.qsrc = I.qsrc || []).push([q.id, r, ch]); }));
   delete X.quests;
 }
+// gathering points (tools/disc/gathering.js): index the best chance per item, map and table
+if (X.gathering) {
+  for (const g of X.gathering) g.tables.forEach((pts, t) => pts.forEach(lot => lot.forEach(([it, , w]) => {
+    const I = DB.items[it]; if (!I) return;
+    I.gsrc = I.gsrc || [];
+    const e = I.gsrc.find(x => x[0] === g.map && x[1] === t);
+    if (e) { e[2] = Math.max(e[2], w); e[3]++; } else I.gsrc.push([g.map, t, w, 1]);
+  })));
+}
 Object.assign(DB, X);
 
 const out = path.join(ROOT, 'app', 'data.js');

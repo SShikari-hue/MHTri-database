@@ -12,7 +12,8 @@ Next (straight from the disc, `tools/disc/`)
 - [x] Quests: 162 village / city / arena quests with goals, subquests, monsters with level and HP, rewards (tools/disc/quests.js)
 - [x] Monster ecology text
 - [x] Small monsters: names, ecology, icons, carves (tools/disc/smallmon.js)
-- [ ] Locations and gathering points per zone and rank
+- [x] Locations: gathering points per map, two disc tables each (tools/disc/gathering.js)
+- [ ] Locations: area of each point and which table each quest uses
 - [x] Full sharpness bars, slots, rarity and price for weapons; bowgun part attack/weight/reload/range/price (tools/disc/weapons.js)
 - [ ] Bowgun part ammo capacities, recoil, deviation, slots
 - [ ] Combining list
