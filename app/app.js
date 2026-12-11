@@ -101,6 +101,7 @@ const T = {
   devDir: ['','Left','Right','Both'],
   devLv: ['slight','strong'],
   asb: 'Armor Set Builder',
+  setsearch: 'Armor Set Search', results: 'Results', setSearch: 'Armor Set Search', addSkill: 'Add skill', options: 'Options', includeHR: 'Include High Rank armor', noNeg: 'No negative skills', searching: 'Searching… sets found:', noSets: 'No set reaches these skills.', saveSet: 'Open in the Armor Set Builder', searchHint: 'Pick up to five skills, then tap the search button. Torso Up and the decorations of every slot (armor, weapon, talisman) are used.', stoppedEarly: 'The search stopped early (time or 200 sets): more sets may exist; adding a skill narrows it.',
   bowgun: 'Bowgun Builder', bowguns: 'Bowgun Builder', newBowgun: 'New bowgun', bgEmpty: 'No bowguns yet. Tap + to create one.', bgPickFrame: 'Pick a frame to see the combined stats.',
   light: 'Light', medium: 'Medium', heavy: 'Heavy', lvShort: 'Lv',
   bowgunNote: 'Combined as the game does: attack = frame at its level + barrel; reload and recoil = frame + stock; range = frame × barrel; deviation = frame, corrected by the barrel; weight, affinity, slots and ammo = all three parts. Weight up to 29 makes a light bowgun, 71 and over a heavy one. Skills are applied as the game does: ammo skills only add to ammo the bowgun already loads, and Load Up adds 1 to every loadable ammo.',
@@ -285,7 +286,7 @@ const ARMOR_SER = {}; for (const s of DB.series) for (const p of s.p) ARMOR_SER[
 
 // ---------------------------------------------------------------- chrome: toolbar, drawer, tabs
 const NAV = [
-  ['monsters', 'mon'], ['weapons', 'sword'], ['armor', 'shield'], ...(DB.quests ? [['quests', 'quest']] : []), ['items', 'bag'], ...(DB.combos ? [['combos', 'combo']] : []), ...(DB.gathering ? [['locations', 'map']] : []), ['decos', 'gem'], ['skills', 'star'], ['asb', 'build'], ['bowgun', 'gun'], ['wishlists', 'bookmark'],
+  ['monsters', 'mon'], ['weapons', 'sword'], ['armor', 'shield'], ...(DB.quests ? [['quests', 'quest']] : []), ['items', 'bag'], ...(DB.combos ? [['combos', 'combo']] : []), ...(DB.gathering ? [['locations', 'map']] : []), ['decos', 'gem'], ['skills', 'star'], ['asb', 'build'], ['setsearch', 'search'], ['bowgun', 'gun'], ['wishlists', 'bookmark'],
   '-', ['settings', 'tune'], ['about', 'info'],
 ];
 function drawerIcon(k) {
@@ -1205,6 +1206,7 @@ function route() {
     case 'asb-deco': viewAsbDeco(a, b); break;
     case 'bowgun': a ? viewBowgun(a) : viewBowgunList(); break;
     case 'bowgun-pick': viewBowgunPick(a, b); break;
+    case 'setsearch': viewSetSearch(a); break;
     case 'wishlists': viewWishlists(); break;
     case 'wishlist': viewWishlist(a, b); break;
     case 'search': viewSearch(); break;

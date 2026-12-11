@@ -28,6 +28,7 @@ Locally, open `app/index.html` in a browser (works from `file://`, no server, no
 | Skills | Skill trees: activations, armor pieces and decorations with points |
 | Armor Set Builder | Sets of five armor pieces, weapon slots and a talisman with decorations; summary with defense, skill points and active skills (Torso Up included), saved in the browser |
 | Bowgun Builder | Saved bowguns: pick frame, barrel and stock and the frame level; combined attack, affinity, weight (light / medium / heavy), reload and recoil in the game's words, range, deviation, slots, price and rounds per load of every ammo, with the formulas from the decompilation. Skills (Attack, Expert, Reload Speed, Recoil, Steadiness, ammo Up skills, Load Up) change the totals as in the game |
+| Armor Set Search | Pick up to five skills and get armor + decoration sets (Torso Up, weapon and talisman slots included), sorted by defense; open any of them in the Armor Set Builder |
 | Wishlists | Named lists of weapons, armor and decorations (bookmark button on their page) with the total materials and an owned counter, saved in the browser |
 | Search | Every game name, in all five languages |
 | Settings | Game data language: Italiano, English, Français, Español, Deutsch |
@@ -98,10 +99,10 @@ Next
 2. Quests
    - [x] Key and urgent quests: badges in the lists; each urgent quest lists the key quests it needs ("any 2 of" where the game counts), the HR for the city ones and the village story scenes; each key quest links its urgent quest. From the progression code in the decompilation (the quest records hold no such flag)
 3. Ammo
-   - [ ] Power, element, hit count and status of every shot (main.dol shell tables)
+   - [ ] Power, element, hit count and status of every shot. Found: the shot attack records (`_HIT_DATA`, 0x1A bytes) at `quest_data.rso` 0x56600, power per hit first (Normal 6/12/10, Pierce 10/9/8, Pellet 5); still open: which record each shot uses past the basic ones, the meaning of the element/status mask (Pellet and Water S share a bit), hit counts. No independent source to check them yet (mh3-data and the archived stilltruth site only have recoil and reload)
    - [ ] Damage estimate per shot in the Bowgun Builder against each monster's hitzones
 4. Armor set search
-   - [ ] Pick the skills you want and get armor and decoration combinations (Torso Up included)
+   - [x] Armor Set Search (`app/setsearch.js`): up to five skills, class, gender, High Rank on/off, weapon slots, talisman, "no negative skills"; armor and decoration combinations sorted by defense, Torso Up included, each one opens in the Armor Set Builder. Every result is re-checked with the Armor Set Builder's own point count
 5. Talismans
    - [ ] What each shard can turn into, from the MHTri-charms tables, and talismans in the Armor Set Builder
 6. Village

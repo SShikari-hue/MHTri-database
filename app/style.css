@@ -215,3 +215,6 @@ table.dmg td .ic { width: 20px; height: 20px; vertical-align: middle; margin-rig
 /* bowgun builder: skill pickers and skill-raised ammo counts */
 .li .bg-sel { font: inherit; font-size: 14px; max-width: 55%; padding: 4px 6px; border: 1px solid #c8c8c8; border-radius: 4px; background: #fff; color: var(--text); }
 .li .val b.up { color: var(--accent); }
+
+/* armor set search results: one card per set */
+.ss-res { margin-bottom: 12px; border-top: 1px solid var(--divider); }
