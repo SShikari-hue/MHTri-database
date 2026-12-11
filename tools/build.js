@@ -171,6 +171,15 @@ if (X.rewards) {
   }
   delete X.rewards;
 }
+// weapon details (tools/disc/weapons.js): rarity, price, slots, real sharpness bars, bowgun part stats
+if (X.weapons) {
+  for (const w of DB.weapons) {
+    const [k, num] = w.id.split(':');
+    const d = X.weapons[k] && X.weapons[k][num];
+    if (d) w.d = d;
+  }
+  delete X.weapons;
+}
 // quests (tools/disc/quests.js) + monster ecology text
 if (X.quests) {
   const Q = X.quests;

@@ -40,6 +40,7 @@ Data read straight from the extracted PAL disc (`DolphinTool extract`) goes to `
 ```
 node tools/disc/items.js   --disc <disc>/DATA   # 716 items: names/descriptions (data00_*.bin), rarity, prices, carry limit, icon (com_data.rso Item_data, icon_ita.brres, main.dol colors)
 node tools/disc/rewards.js --disc <disc>/DATA   # per monster and rank: carves, shiny drops, capture, breaks (em_data.rso), quest rewards (quest_data.rso)
+node tools/disc/weapons.js --disc <disc>/DATA   # weapon rarity, price, slots, sharpness bars (com_data.rso + main.dol pl_sharpness_tbl), bowgun parts
 node tools/disc/quests.js  --disc <disc>/DATA   # 162 quests (05/quest00/01/03_*.bin), map and monster names, ecology, HP scale per level
 ```
 

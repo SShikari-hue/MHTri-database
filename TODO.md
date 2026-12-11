@@ -13,10 +13,12 @@ Next (straight from the disc, `tools/disc/`)
 - [x] Monster ecology text
 - [ ] Small monsters (names, ecology, icon_m atlas, carves)
 - [ ] Locations and gathering points per zone and rank
-- [ ] Full sharpness bars, slots, rarity and price for weapons; bowgun frame/barrel/stock stats (`com_data.rso`)
+- [x] Full sharpness bars, slots, rarity and price for weapons; bowgun part attack/weight/reload/range/price (tools/disc/weapons.js)
+- [ ] Bowgun part ammo capacities, recoil, deviation, slots
 - [ ] Combining list
 - [x] In-game item icons (atlas tinted with item_kind_color_tbl)
-- [ ] Armor/weapon icons, small monsters (icon_m atlas)
+- [x] Weapon / armor / decoration icons tinted by rarity
+- [ ] Small monster icons (icon_m atlas)
 - [ ] Name the remaining break parts (Barroth, Uragaan tail, Lagiacrus chest, Agnaktor, Ceadeus)
 - [ ] Wishlists (GHS feature): add weapons/armor, total materials
 - [ ] Armor set builder

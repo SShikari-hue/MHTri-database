@@ -153,6 +153,10 @@ table.dmg td .ic { width: 20px; height: 20px; vertical-align: middle; margin-rig
 /* weapon bits */
 .sharp { display: inline-flex; width: 72px; height: 8px; background: #222; border: 1px solid #222; vertical-align: middle; }
 .sharp i { display: block; height: 100%; }
+.sharpbox { background: #fff; padding: 10px 16px; border-bottom: 1px solid var(--divider); display: grid; gap: 8px; }
+.sharpbox .sharp { width: 220px; height: 12px; }
+.sharpbox small { color: var(--text2); margin-left: 8px; }
+.grid a img.gi { width: 48px; height: 48px; }
 .slots { letter-spacing: 1px; color: var(--text2); font-size: 14px; }
 .el-ic { width: 18px; height: 18px; vertical-align: -3px; margin-right: 2px; }
 .atk { font-size: 14px; color: var(--prop); }

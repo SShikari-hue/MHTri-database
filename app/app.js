@@ -27,6 +27,7 @@ const UI = {
     styleText: 'Aspetto e organizzazione delle schermate ripresi dalle app di Gathering Hall Studios (MHGU Database, MHWorld Database), progetti open source con licenza MIT.',
     legal: 'Progetto amatoriale, non affiliato a Capcom. Monster Hunter, i nomi, le icone e le immagini dei mostri sono © CAPCOM.',
     dataVer: 'Dati generati il',
+    weight: 'Peso', reload: 'Ricarica', range: 'Gittata',
     quests: 'Quest', village: 'Villaggio', city: 'Città', arena: 'Arena', goal: 'Obiettivo', subquest: 'Sottoquest', fee: 'Costo', rewardZ: 'Premio', time: 'Tempo', minutes: 'min', location: 'Luogo', client: 'Cliente', hrp: 'Punti GR', faint: 'Penalità svenimento', failCond: 'Fallimento', mainRewards: 'Ricompense principali', subRewards: 'Ricompense sottoquest', questOf: 'Quest',
     carveBody: 'Intaglio corpo', carveTail: 'Intaglio coda', carveOther: 'Altro intaglio', carves: 'intagli', carve1: 'intaglio', shiny: 'Oggetto luccicante', capture: 'Cattura', breakOf: 'Rottura:', questReward: 'Ricompense quest', carry: 'Max', buy: 'Acquisto', sell: 'Vendita', g_ammo: 'Munizioni',
   },
@@ -51,6 +52,7 @@ const UI = {
     styleText: 'Look and screen layout follow the Gathering Hall Studios apps (MHGU Database, MHWorld Database), open source projects under the MIT license.',
     legal: 'Fan project, not affiliated with Capcom. Monster Hunter and the monster names, icons and images are © CAPCOM.',
     dataVer: 'Data built on',
+    weight: 'Weight', reload: 'Reload', range: 'Range',
     quests: 'Quests', village: 'Village', city: 'City', arena: 'Arena', goal: 'Goal', subquest: 'Subquest', fee: 'Fee', rewardZ: 'Reward', time: 'Time', minutes: 'min', location: 'Location', client: 'Client', hrp: 'HRP', faint: 'Faint penalty', failCond: 'Failure', mainRewards: 'Main rewards', subRewards: 'Subquest rewards', questOf: 'Quest',
     carveBody: 'Body carve', carveTail: 'Tail carve', carveOther: 'Other carve', carves: 'carves', carve1: 'carve', shiny: 'Shiny drop', capture: 'Capture', breakOf: 'Break:', questReward: 'Quest rewards', carry: 'Carry', buy: 'Buy', sell: 'Sell', g_ammo: 'Ammo',
   },
@@ -75,6 +77,7 @@ const UI = {
     styleText: 'Apparence et organisation des écrans reprises des applications Gathering Hall Studios (MHGU Database, MHWorld Database), projets libres sous licence MIT.',
     legal: 'Projet de fan, non affilié à Capcom. Monster Hunter et les noms, icônes et images des monstres sont © CAPCOM.',
     dataVer: 'Données générées le',
+    weight: 'Poids', reload: 'Rechargement', range: 'Portée',
     quests: 'Quêtes', village: 'Village', city: 'Ville', arena: 'Arène', goal: 'Objectif', subquest: 'Sous-quête', fee: 'Coût', rewardZ: 'Prime', time: 'Temps', minutes: 'min', location: 'Lieu', client: 'Client', hrp: 'Points RC', faint: 'Pénalité KO', failCond: 'Échec', mainRewards: 'Récompenses principales', subRewards: 'Récompenses de sous-quête', questOf: 'Quête',
     carveBody: 'Découpe corps', carveTail: 'Découpe queue', carveOther: 'Autre découpe', carves: 'découpes', carve1: 'découpe', shiny: 'Objet brillant', capture: 'Capture', breakOf: 'Destruction :', questReward: 'Récompenses de quête', carry: 'Max', buy: 'Achat', sell: 'Vente', g_ammo: 'Munitions',
   },
@@ -99,6 +102,7 @@ const UI = {
     styleText: 'Aspecto y organización de las pantallas tomados de las apps de Gathering Hall Studios (MHGU Database, MHWorld Database), proyectos libres con licencia MIT.',
     legal: 'Proyecto de fans, no afiliado a Capcom. Monster Hunter y los nombres, iconos e imágenes de los monstruos son © CAPCOM.',
     dataVer: 'Datos generados el',
+    weight: 'Peso', reload: 'Recarga', range: 'Alcance',
     quests: 'Misiones', village: 'Aldea', city: 'Ciudad', arena: 'Arena', goal: 'Objetivo', subquest: 'Submisión', fee: 'Coste', rewardZ: 'Recompensa', time: 'Tiempo', minutes: 'min', location: 'Lugar', client: 'Cliente', hrp: 'Puntos RC', faint: 'Penalización', failCond: 'Fracaso', mainRewards: 'Recompensas principales', subRewards: 'Recompensas de submisión', questOf: 'Misión',
     carveBody: 'Despiece cuerpo', carveTail: 'Despiece cola', carveOther: 'Otro despiece', carves: 'despieces', carve1: 'despiece', shiny: 'Objeto brillante', capture: 'Captura', breakOf: 'Rotura:', questReward: 'Recompensas de misión', carry: 'Máx.', buy: 'Compra', sell: 'Venta', g_ammo: 'Munición',
   },
@@ -123,6 +127,7 @@ const UI = {
     styleText: 'Aussehen und Aufbau der Bildschirme folgen den Apps von Gathering Hall Studios (MHGU Database, MHWorld Database), Open-Source-Projekte unter MIT-Lizenz.',
     legal: 'Fanprojekt, nicht mit Capcom verbunden. Monster Hunter sowie Namen, Symbole und Bilder der Monster sind © CAPCOM.',
     dataVer: 'Daten erstellt am',
+    weight: 'Gewicht', reload: 'Nachladen', range: 'Reichweite',
     quests: 'Quests', village: 'Dorf', city: 'Stadt', arena: 'Arena', goal: 'Ziel', subquest: 'Nebenquest', fee: 'Gebühr', rewardZ: 'Belohnung', time: 'Zeit', minutes: 'Min.', location: 'Ort', client: 'Auftraggeber', hrp: 'JR-Punkte', faint: 'Abzug bei Ohnmacht', failCond: 'Fehlschlag', mainRewards: 'Hauptbelohnungen', subRewards: 'Nebenquest-Belohnungen', questOf: 'Quest',
     carveBody: 'Körper schnitzen', carveTail: 'Schwanz schnitzen', carveOther: 'Weiteres Schnitzen', carves: 'Schnitzvorgänge', carve1: 'Schnitzvorgang', shiny: 'Glänzendes Objekt', capture: 'Fang', breakOf: 'Zerstört:', questReward: 'Quest-Belohnungen', carry: 'Max.', buy: 'Kauf', sell: 'Verkauf', g_ammo: 'Munition',
   },
@@ -164,11 +169,13 @@ const svg = (p, cls = '') => `<svg viewBox="0 0 24 24" class="${cls}" aria-hidde
 const ICON_CACHE = new Map();
 const ATLAS = DB.itemIcons ? Object.assign(new Image(), { src: DB.itemIcons.atlas }) : null;
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+// col: item color index, or a CSS color string (equipment tinted by rarity)
 function iconURL(ic, col) {
   const key = ic + ':' + col;
   if (ICON_CACHE.has(key)) return ICON_CACHE.get(key);
   if (!ATLAS || !ATLAS.complete || !ATLAS.naturalWidth) return null;
-  const { cell: C, cols, colors } = DB.itemIcons;
+  const { cell: C, cols } = DB.itemIcons;
+  const colors = typeof col === 'string' ? { [col]: col } : DB.itemIcons.colors;
   const cv = document.createElement('canvas'); cv.width = cv.height = C;
   const g = cv.getContext('2d');
   const sx = (ic % cols) * C, sy = Math.floor(ic / cols) * C;
@@ -180,8 +187,16 @@ function iconURL(ic, col) {
   return url;
 }
 function paintIcons(root = document) {
-  root.querySelectorAll('img[data-ic]').forEach(img => { const [a, b] = img.dataset.ic.split(':'); const u = iconURL(+a, +b); if (u) { img.src = u; img.removeAttribute('data-ic'); } });
+  root.querySelectorAll('img[data-ic]').forEach(img => { const [a, b] = img.dataset.ic.split(':'); const u = iconURL(+a, b.startsWith('#') ? b : +b); if (u) { img.src = u; img.removeAttribute('data-ic'); } });
 }
+// equipment icons (cells of the same atlas) tinted with the MHGU Database rarity colors rare_1..rare_11
+const EQ_CELL = { GS: 82, LS: 83, SnS: 81, Hammer: 85, Lance: 84, SwAxe: 89, Frame: 97, Barrel: 98, Stock: 99, Helm: 90, Body: 91, Arm: 92, Waist: 93, Leg: 94, talisman: 80 };
+const RARE = ['#757575', '#757575', '#B53BC6', '#FBD646', '#F287A2', '#57D284', '#90b0f8', '#FF3E56', '#9ACCFF', '#FF9A53', '#FF33FF', '#5834b8'];
+const eqIcon = (kind, rar, cls = 'ic') => {
+  if (!DB.itemIcons || EQ_CELL[kind] == null) return svg(KIND_ICON[kind] || 'shield', cls);
+  const col = rar ? RARE[Math.min(11, rar)] : '#c8c8c8', u = iconURL(EQ_CELL[kind], col);
+  return u ? `<img class="${cls}" src="${u}" alt="">` : `<img class="${cls}" src="${BLANK}" data-ic="${EQ_CELL[kind]}:${col}" alt="">`;
+};
 if (ATLAS) ATLAS.onload = () => paintIcons();
 const itemIcon = (id, cls = 'ic') => {
   const it = DB.items[id];
@@ -279,6 +294,11 @@ function sharpBar(sh, up) {
   if (up > sh) h += `<i style="width:${100 / 12}%;background:var(--sh${up});opacity:.55"></i>`;
   return h + '</span>';
 }
+// real bar from the disc: segment lengths (red..white) out of 450 hits
+function sharpSeg(seg) {
+  return '<span class="sharp">' + seg.map((v, i) => v ? `<i style="width:${(v / 450 * 100).toFixed(2)}%;background:var(--sh${i})"></i>` : '').join('') + '</span>';
+}
+const wSharp = w => w.d && w.d.sharp ? sharpSeg(w.d.sharp) : w.s ? sharpBar(w.s.sh, w.s.sh1) : '';
 function weaponSpecial(s, short = false) {
   if (!s) return '';
   const out = [];
@@ -416,13 +436,16 @@ function viewMonster(id, tab) {
 const W_KINDS = ['GS', 'LS', 'SnS', 'Hammer', 'Lance', 'SwAxe', 'Frame', 'Barrel', 'Stock'];
 function viewWeapons() {
   chrome({ title: T.weapons, top: true, active: 'weapons' });
-  render(`<div class="grid">${W_KINDS.map(k => `<a href="${href('weapons', k)}">${svg(KIND_ICON[k])}<span>${esc(kindName(k))}</span><small>${DB.weapons.filter(w => w.k === k).length}</small></a>`).join('')}</div>`);
+  render(`<div class="grid">${W_KINDS.map(k => `<a href="${href('weapons', k)}">${eqIcon(k, 6, 'gi')}<span>${esc(kindName(k))}</span><small>${DB.weapons.filter(w => w.k === k).length}</small></a>`).join('')}</div>`);
 }
 function weaponRowInfo(w) {
-  if (w.s) return `<span class="atk">${w.s.atk}</span> ${weaponSpecial(w.s, true)} ${sharpBar(w.s.sh, w.s.sh1)}`;
+  const sl = w.d && w.d.slots != null ? ` <span class="slots">${slotsTxt(w.d.slots)}</span>` : '';
+  if (w.s) return `<span class="atk">${w.s.atk}</span> ${weaponSpecial(w.s, true)} ${wSharp(w)}${sl}`;
+  if (w.d && w.d.wt != null) return `${w.d.atk ? `<span class="atk">${w.d.atk}</span> · ` : ''}${T.weight} ${w.d.wt}${w.cap != null ? ` · ${T.capacity} ${w.cap}` : ''}`;
   if (w.cap != null) return `${T.capacity} ${w.cap}`;
   return '';
 }
+const wIcon = w => eqIcon(w.k, w.d && w.d.rar);
 function viewWeaponTree(kind) {
   if (!W_KINDS.includes(kind)) return notFound();
   chrome({ title: kindName(kind), active: 'weapons' });
@@ -430,7 +453,7 @@ function viewWeaponTree(kind) {
   const seen = new Set(); let h = '';
   const walk = (w, d) => {
     if (seen.has(w.id)) return; seen.add(w.id);
-    h += row({ h: href('weapon', w.id), nm: esc(N(w.n)), sub: weaponRowInfo(w), style: `--d:${d}` });
+    h += row({ h: href('weapon', w.id), icon: wIcon(w), nm: esc(N(w.n)), sub: weaponRowInfo(w), style: `--d:${d}` });
     // a straight upgrade line stays at the same depth; only branches indent
     const kids = (w.c || []).filter(c => WEP[c]);
     for (const c of kids) walk(WEP[c], kids.length > 1 ? d + 1 : d);
@@ -442,7 +465,7 @@ function viewWeaponTree(kind) {
 function viewWeapon(id) {
   const w = WEP[id]; if (!w) return notFound();
   chrome({ title: N(w.n), active: 'weapons' });
-  let h = `<div class="titlebar">${svg(KIND_ICON[w.k], 'ic')}<div><div class="nm">${esc(N(w.n))}</div><div class="sub">${esc(kindName(w.k))}</div></div></div>`;
+  let h = `<div class="titlebar">${wIcon(w)}<div><div class="nm">${esc(N(w.n))}</div><div class="sub">${esc(kindName(w.k))}</div></div></div>`;
   const s = w.s;
   if (s) {
     h += `<div class="props">${prop(T.attack, s.atk)}${prop(T.affinity, (s.aff > 0 ? '+' : '') + s.aff + '%')}`
@@ -450,15 +473,23 @@ function viewWeapon(id) {
       + (s.st ? prop(T.status, `<img src="${DB.ailicon[AILK[s.st]]}" alt="">${esc(T.st[s.st])} ${s.sv}${s.shid ? `<small>&nbsp;${T.hidden}</small>` : ''}`) : '')
       + (!s.el && !s.st ? prop(T.element, T.none) : '')
       + (w.k === 'SwAxe' && s.ph ? prop(T.phial, esc(T.ph[s.ph])) : '')
-      + prop(T.sharpness, `${sharpBar(s.sh, s.sh1)} <small>${esc(T.sh[s.sh])}${s.sh1 > s.sh ? ` → ${esc(T.sh[s.sh1])} ${T.sharpUp}` : ''}</small>`)
+      + (w.d && w.d.sharp ? '' : prop(T.sharpness, `${sharpBar(s.sh, s.sh1)} <small>${esc(T.sh[s.sh])}${s.sh1 > s.sh ? ` → ${esc(T.sh[s.sh1])} ${T.sharpUp}` : ''}</small>`))
       + '</div>';
   }
+  const d = w.d;
+  if (d) {
+    h += '<div class="props">' + prop(T.rarity, d.rar ?? '–')
+      + (d.slots != null ? prop(T.slots, `<span class="slots">${slotsTxt(d.slots)}</span>`) : '')
+      + (d.wt != null ? (d.atk ? prop(T.attack, d.atk) : '') + prop(T.weight, d.wt) + (d.rel ? prop(T.reload, d.rel) : '') + (d.rng ? prop(T.range, d.rng.toFixed(1)) : '') : '')
+      + (d.price ? prop(T.buy, fmt(d.price) + 'z') : '') + '</div>';
+    if (d.sharp) h += secH(T.sharpness) + `<div class="sharpbox"><div>${sharpSeg(d.sharp)}</div><div>${sharpSeg(d.sharpUp)} <small>${T.sharpUp}</small></div></div>`;
+  }
   if (w.cap != null) h += `<div class="props">${prop(T.capacity, w.cap)}</div>`;
-  if (w.p && w.p.length) h += secH(T.upgradesFrom) + '<div class="list">' + w.p.map(p => WEP[p] ? row({ h: href('weapon', p), nm: esc(N(WEP[p].n)), sub: weaponRowInfo(WEP[p]) }) : '').join('') + '</div>';
+  if (w.p && w.p.length) h += secH(T.upgradesFrom) + '<div class="list">' + w.p.map(p => WEP[p] ? row({ h: href('weapon', p), icon: wIcon(WEP[p]), nm: esc(N(WEP[p].n)), sub: weaponRowInfo(WEP[p]) }) : '').join('') + '</div>';
   if (w.cr) h += secH(T.create) + '<div class="list">' + matRows(w.cr) + '</div>';
   if (w.up) h += secH(T.upgrade) + '<div class="list">' + matRows(w.up) + '</div>';
   if (w.lv) w.lv.forEach((cr, i) => { if (i > 0) h += secH(`${T.level} ${i + 1}`) + '<div class="list">' + matRows(cr) + '</div>'; });
-  if (w.c && w.c.length) h += secH(T.upgradesTo) + '<div class="list">' + w.c.map(c => WEP[c] ? row({ h: href('weapon', c), nm: esc(N(WEP[c].n)), sub: weaponRowInfo(WEP[c]) }) : '').join('') + '</div>';
+  if (w.c && w.c.length) h += secH(T.upgradesTo) + '<div class="list">' + w.c.map(c => WEP[c] ? row({ h: href('weapon', c), icon: wIcon(WEP[c]), nm: esc(N(WEP[c].n)), sub: weaponRowInfo(WEP[c]) }) : '').join('') + '</div>';
   render(h);
 }
 
@@ -479,8 +510,8 @@ function viewArmor(tab) {
       const ps = s.p.map(p => ARM[p]).filter(Boolean);
       const rar = Math.max(...ps.map(p => p.rar));
       const def = ps.reduce((a, p) => a + p.df, 0);
-      return `<div class="grp"><a class="li" data-exp>${svg('shield', 'ic')}<div class="tx"><div class="nm" style="color:${rar > 1 ? 'inherit' : 'inherit'}">${esc(N(s.n))}</div><div class="sub">${T.rarity} ${rar} · ${T.defense} ${def} · ${ps.length} ${T.pieces}</div></div>${svg('expand', 'exp')}</a><div class="kids">`
-        + ps.map(p => row({ h: href('armor-piece', p.id), nm: esc(N(p.n)), sub: esc(N(DB.terms[p.k])), val: `${p.df}<small class="slots">${slotsTxt(p.sl)}</small>` })).join('') + '</div></div>';
+      return `<div class="grp"><a class="li" data-exp>${eqIcon('Body', rar)}<div class="tx"><div class="nm" style="color:${rar > 1 ? 'inherit' : 'inherit'}">${esc(N(s.n))}</div><div class="sub">${T.rarity} ${rar} · ${T.defense} ${def} · ${ps.length} ${T.pieces}</div></div>${svg('expand', 'exp')}</a><div class="kids">`
+        + ps.map(p => row({ h: href('armor-piece', p.id), icon: eqIcon(p.k, p.rar), nm: esc(N(p.n)), sub: esc(N(DB.terms[p.k])), val: `${p.df}<small class="slots">${slotsTxt(p.sl)}</small>` })).join('') + '</div></div>';
     }).join('');
   }
   render(h);
@@ -493,26 +524,27 @@ function viewArmorPiece(id) {
   const a = ARM[id]; if (!a) return notFound();
   chrome({ title: N(a.n), active: 'armor' });
   const s = SER[ARMOR_SER[id]];
-  let h = `<div class="titlebar">${svg('shield', 'ic')}<div><div class="nm">${esc(N(a.n))}</div><div class="sub">${esc(N(DB.terms[a.k]))}${a.hr ? '<span class="badge hr">HR</span>' : '<span class="badge lr">LR</span>'}</div></div></div>`;
+  let h = `<div class="titlebar">${eqIcon(a.k, a.rar)}<div><div class="nm">${esc(N(a.n))}</div><div class="sub">${esc(N(DB.terms[a.k]))}${a.hr ? '<span class="badge hr">HR</span>' : '<span class="badge lr">LR</span>'}</div></div></div>`;
   h += `<div class="props">${prop(T.defense, a.df)}${prop(T.slots, `<span class="slots">${slotsTxt(a.sl)}</span>`)}${prop(T.rarity, a.rar)}`
     + prop(T.class, esc(clsName(a.cl === 'bg' ? '' : a.cl))) + prop(T.gender, a.sx === 'm' ? T.male : a.sx === 'f' ? T.female : T.both) + '</div>';
   if (a.sk && a.sk.length) h += secH(T.skills) + '<div class="list">' + skillList(a.sk) + '</div>';
   if (a.cr) h += secH(T.create) + '<div class="list">' + matRows(a.cr) + '</div>';
-  if (s) h += secH(`${T.set}: ${N(s.n)}`) + '<div class="list">' + s.p.filter(p => p !== id && ARM[p]).map(p => row({ h: href('armor-piece', p), nm: esc(N(ARM[p].n)), sub: esc(N(DB.terms[ARM[p].k])), val: ARM[p].df })).join('') + '</div>';
+  if (s) h += secH(`${T.set}: ${N(s.n)}`) + '<div class="list">' + s.p.filter(p => p !== id && ARM[p]).map(p => row({ h: href('armor-piece', p), icon: eqIcon(ARM[p].k, ARM[p].rar), nm: esc(N(ARM[p].n)), sub: esc(N(DB.terms[ARM[p].k])), val: ARM[p].df })).join('') + '</div>';
   render(h);
 }
 
 // ----- decorations
+const decoIcon = (d, cls = 'ic') => DB.items[d.it] ? itemIcon(d.it, cls) : svg('gem', cls);
 function viewDecos() {
   chrome({ title: T.decos, top: true, active: 'decos' });
   const ds = [...DB.decos].sort((a, b) => N(a.n).localeCompare(N(b.n), lang));
-  render('<div class="list">' + ds.map(d => row({ h: href('deco', d.id), icon: svg('gem', 'ic'), nm: esc(N(d.n)),
+  render('<div class="list">' + ds.map(d => row({ h: href('deco', d.id), icon: decoIcon(d), nm: esc(N(d.n)),
     sub: d.sk.map(([t, p]) => `${esc(DB.skills[lang][t])} ${p > 0 ? '+' : ''}${p}`).join(', '), val: `<span class="slots">${slotsTxt(d.sz)}</span>` })).join('') + '</div>');
 }
 function viewDeco(id) {
   const d = DEC[id]; if (!d) return notFound();
   chrome({ title: N(d.n), active: 'decos' });
-  let h = `<div class="titlebar">${svg('gem', 'ic')}<div><div class="nm">${esc(N(d.n))}</div></div></div>`;
+  let h = `<div class="titlebar">${decoIcon(d)}<div><div class="nm">${esc(N(d.n))}</div></div></div>`;
   h += `<div class="props">${prop(T.slots, `<span class="slots">${slotsTxt(d.sz)}</span>`)}</div>`;
   h += secH(T.skills) + '<div class="list">' + skillList(d.sk) + '</div>';
   if (d.cr) h += secH(T.create) + '<div class="list">' + matRows(d.cr) + '</div>';
@@ -537,10 +569,10 @@ function viewSkill(t) {
     render('<div class="list">' + acts.map(a => row({ nm: esc(DB.actn[lang][a[2]]), val: `<span class="pts ${a[1] < 0 ? 'neg' : 'pos'}">${a[1] > 0 ? '+' : ''}${a[1]}</span>` })).join('') + '</div>');
   } else if (tab === 'armor') {
     const ps = DB.armor.map(a => [a, (a.sk.find(s => s[0] === t) || [])[1]]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
-    render(ps.length ? '<div class="list">' + ps.map(([a, p]) => row({ h: href('armor-piece', a.id), nm: esc(N(a.n)), sub: esc(N(DB.terms[a.k])) + ' · ' + (a.hr ? 'HR' : 'LR'), val: `<span class="pts ${p < 0 ? 'neg' : 'pos'}">${p > 0 ? '+' : ''}${p}</span>` })).join('') + '</div>' : `<div class="empty">${T.noData}</div>`);
+    render(ps.length ? '<div class="list">' + ps.map(([a, p]) => row({ h: href('armor-piece', a.id), icon: eqIcon(a.k, a.rar), nm: esc(N(a.n)), sub: esc(N(DB.terms[a.k])) + ' · ' + (a.hr ? 'HR' : 'LR'), val: `<span class="pts ${p < 0 ? 'neg' : 'pos'}">${p > 0 ? '+' : ''}${p}</span>` })).join('') + '</div>' : `<div class="empty">${T.noData}</div>`);
   } else {
     const ds = DB.decos.map(d => [d, (d.sk.find(s => s[0] === t) || [])[1]]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
-    render(ds.length ? '<div class="list">' + ds.map(([d, p]) => row({ h: href('deco', d.id), icon: svg('gem', 'ic'), nm: esc(N(d.n)), sub: `<span class="slots">${slotsTxt(d.sz)}</span>`, val: `<span class="pts ${p < 0 ? 'neg' : 'pos'}">${p > 0 ? '+' : ''}${p}</span>` })).join('') + '</div>' : `<div class="empty">${T.noData}</div>`);
+    render(ds.length ? '<div class="list">' + ds.map(([d, p]) => row({ h: href('deco', d.id), icon: decoIcon(d), nm: esc(N(d.n)), sub: `<span class="slots">${slotsTxt(d.sz)}</span>`, val: `<span class="pts ${p < 0 ? 'neg' : 'pos'}">${p > 0 ? '+' : ''}${p}</span>` })).join('') + '</div>' : `<div class="empty">${T.noData}</div>`);
   }
 }
 
@@ -596,7 +628,7 @@ function viewItem(id) {
       h += secH(`${T.usedIn}: ${groups[g]}`, us.length) + '<div class="list">' + us.map(u => {
         const o = g === 'w' ? WEP[u.id] : g === 'a' ? ARM[u.id] : DEC[u.id];
         const sub = g === 'w' ? `${esc(kindName(o.k))} · ${u.how === 'create' ? T.create : T.upgrade}` : g === 'a' ? esc(N(DB.terms[o.k])) + ' · ' + (o.hr ? 'HR' : 'LR') : '';
-        return row({ h: href(g === 'w' ? 'weapon' : g === 'a' ? 'armor-piece' : 'deco', u.id), nm: esc(N(o.n)), sub, val: '×' + u.q });
+        return row({ h: href(g === 'w' ? 'weapon' : g === 'a' ? 'armor-piece' : 'deco', u.id), icon: g === 'w' ? wIcon(o) : g === 'a' ? eqIcon(o.k, o.rar) : decoIcon(o), nm: esc(N(o.n)), sub, val: '×' + u.q });
       }).join('') + '</div>';
     }
   }
@@ -662,13 +694,13 @@ function renderSearch(q) {
   const qs = (DB.quests || []).filter(q => hit(q.n)).slice(0, 40);
   if (qs.length) res.push(secH(T.quests) + qs.map(q => questRow(q)).join(''));
   const ws = DB.weapons.filter(w => hit(w.n)).slice(0, 40);
-  if (ws.length) res.push(secH(T.weapons) + ws.map(w => row({ h: href('weapon', w.id), nm: esc(N(w.n)), sub: esc(kindName(w.k)) })).join(''));
+  if (ws.length) res.push(secH(T.weapons) + ws.map(w => row({ h: href('weapon', w.id), icon: wIcon(w), nm: esc(N(w.n)), sub: esc(kindName(w.k)) })).join(''));
   const as = DB.armor.filter(a => hit(a.n)).slice(0, 40);
-  if (as.length) res.push(secH(T.armor) + as.map(a => row({ h: href('armor-piece', a.id), nm: esc(N(a.n)), sub: esc(N(DB.terms[a.k])) })).join(''));
+  if (as.length) res.push(secH(T.armor) + as.map(a => row({ h: href('armor-piece', a.id), icon: eqIcon(a.k, a.rar), nm: esc(N(a.n)), sub: esc(N(DB.terms[a.k])) })).join(''));
   const is = Object.entries(DB.items).filter(([, it]) => hit(it.n)).slice(0, 40);
   if (is.length) res.push(secH(T.items) + is.map(([id, it]) => itemRow(id, it)).join(''));
   const ds = DB.decos.filter(d => hit(d.n)).slice(0, 40);
-  if (ds.length) res.push(secH(T.decos) + ds.map(d => row({ h: href('deco', d.id), icon: svg('gem', 'ic'), nm: esc(N(d.n)) })).join(''));
+  if (ds.length) res.push(secH(T.decos) + ds.map(d => row({ h: href('deco', d.id), icon: decoIcon(d), nm: esc(N(d.n)) })).join(''));
   const sk = DB.skills[lang].map((n, i) => [i, n]).filter(([i]) => i > 0 && LANGS.some(l => (DB.skills[l][i] || '').toLowerCase().includes(q)));
   if (sk.length) res.push(secH(T.skills) + sk.map(([i, n]) => row({ h: href('skill', i), icon: svg('star', 'ic'), nm: esc(n) })).join(''));
   render(res.length ? '<div class="list">' + res.join('') + '</div>' : `<div class="empty">${T.noResults}</div>`);
