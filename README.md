@@ -7,8 +7,11 @@ blue toolbar with orange tab indicator, lavender section headers, 48/64 dp list 
 and damage tables. Colors, sizes and text styles come from the MHGU Database resources
 (`color.xml`, `dimens.xml`, `styles.xml`).
 
-Open `app/index.html` in a browser (works from `file://`, no server, no network). On a phone, serve
-the `app/` folder over http(s) once and "Add to home screen": the service worker keeps it offline.
+**Online:** https://sshikari-hue.github.io/MHTri-database/ (on a phone, "Add to home screen": the
+service worker keeps it working offline).
+
+Locally, open `app/index.html` in a browser (works from `file://`, no server, no network). The
+`app/` folder is published to GitHub Pages by `.github/workflows/pages.yml` on every push to `main`.
 
 ## Screens
 
