@@ -65,8 +65,10 @@ function readRso(file) {
 
 function discDir() {
   const i = process.argv.indexOf('--disc');
-  const d = i > 0 ? process.argv[i + 1] : process.env.MHTRI_DISC;
-  if (!d) throw new Error('pass --disc <extracted disc DATA dir> (the folder that contains files/)');
+  // --disc, else MHTRI_DISC, else ../../mhtri-work/disc/DATA next to the repository's parent folder
+  const local = path.resolve(__dirname, '../../../../mhtri-work/disc/DATA');
+  const d = i > 0 ? process.argv[i + 1] : process.env.MHTRI_DISC || (fs.existsSync(path.join(local, 'files')) ? local : null);
+  if (!d) throw new Error('pass --disc <extracted disc DATA dir> (the folder that contains files/), or set MHTRI_DISC');
   return d;
 }
 const writeJson = (name, obj) => {

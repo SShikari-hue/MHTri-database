@@ -47,7 +47,7 @@ The interface is in English. Game data (monster, item, weapon, armor, skill, que
 node tools/build.js [--mats <MHTri-matscalculator/docs>] [--weak <MHTri-weakness/docs/index.html>]
 ```
 
-Data read straight from the extracted PAL disc (`DolphinTool extract`) goes to `data/*.json` and is merged by the build:
+Data read straight from the extracted PAL disc (`DolphinTool extract`) goes to `data/*.json` and is merged by the build. The extractors look for the disc in `--disc`, then `MHTRI_DISC`, then `../../mhtri-work/disc/DATA` (a folder next to the one holding this repository). `node tools/extract-all.js` runs them all, then the build and the checks:
 
 ```
 node tools/disc/items.js   --disc <disc>/DATA   # 716 items: names/descriptions (data00_*.bin), rarity, prices, carry limit, icon (com_data.rso Item_data, icon_ita.brres, main.dol colors)
@@ -109,7 +109,7 @@ Next
 8. Technical
    - [ ] Load the data in parts instead of one 3.7 MB file
    - [ ] "New version available" notice from the service worker
-   - [ ] Keep the extracted disc in a stable folder (not a temp directory)
+   - [x] Keep the extracted disc in a stable folder (not a temp directory); `tools/extract-all.js` reruns everything
 ## License
 
 Code: MIT. Unofficial fan project, not affiliated with Capcom. Monster Hunter and the monster names,
