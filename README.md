@@ -117,7 +117,8 @@ Next
 6. Village
    - [x] Decor Center: the six furnishings of each genre and the 39 goods the offers are drawn from, with base points and range (from MHTri-furnishings)
    - [x] Fishing Fleet: the eleven voyages (fishing, treasure, hunting) with days, Resources, description and catch table, the Voyage Aids, and on each item the voyages that bring it (`tools/disc/fleet.js`; the decomp calls these tables `lb_farm_*`)
-   - [ ] Shops by progress, Argosy trades, farm: tables located (`lb_trade_*` gated by the unlock conditions, `lb_ship_goods_*`), not decoded yet
+   - [ ] Farm: main.dol `lb_ship_goods_tables` (4 lists of {item, price in Resources}: plants, mushrooms, honey, bugs, unlocked by field grade) and `lb_ship_bonus_tables` (fertilizers per field) found at NTSC address + 0x7C0; extractor and page still to write
+   - [ ] Shops by progress and Argosy trades: `lb_trade_*` tables gated by the unlock conditions, not decoded yet
 8. Technical
    - [x] Lighter data: the monster renders and icons are files in `app/img` (loaded when shown), `data.js` is down from 3.9 to 1.7 MB
    - [x] "New version available" notice: the build writes the service worker's file list and a cache name derived from the content, and the app offers to reload when it changes
