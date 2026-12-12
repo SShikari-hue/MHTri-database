@@ -218,3 +218,6 @@ table.dmg td .ic { width: 20px; height: 20px; vertical-align: middle; margin-rig
 
 /* armor set search results: one card per set */
 .ss-res { margin-bottom: 12px; border-top: 1px solid var(--divider); }
+
+/* snackbar action (new version) */
+#snack button { background: none; border: 0; color: var(--accent); font: inherit; font-weight: 700; text-transform: uppercase; margin-left: 12px; cursor: pointer; }

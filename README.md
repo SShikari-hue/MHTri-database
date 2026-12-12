@@ -114,8 +114,8 @@ Next
    - [x] Decor Center: the six furnishings of each genre and the 39 goods the offers are drawn from, with base points and range (from MHTri-furnishings)
    - [ ] Shops by progress, Argosy trades, farm and fishing fleet: the tables are located in the decompilation (`lb_trade_flag_rows` / `lb_trade_pair_rows` / `lb_trade_price_rows` gated by the unlock conditions, `lb_ship_goods_*`, `lb_farm_seed_rows` / `lb_farm_harvest_tables`), not decoded yet
 8. Technical
-   - [ ] Load the data in parts instead of one 3.7 MB file
-   - [ ] "New version available" notice from the service worker
+   - [x] Lighter data: the monster renders and icons are files in `app/img` (loaded when shown), `data.js` is down from 3.9 to 1.7 MB
+   - [x] "New version available" notice: the build writes the service worker's file list and a cache name derived from the content, and the app offers to reload when it changes
    - [x] Keep the extracted disc in a stable folder (not a temp directory); `tools/extract-all.js` reruns everything
 ## License
 

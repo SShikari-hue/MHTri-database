@@ -101,6 +101,7 @@ const T = {
   devDir: ['','Left','Right','Both'],
   devLv: ['slight','strong'],
   asb: 'Armor Set Builder',
+  newVersion: 'A new version of the database is available.', reload: 'Reload',
   decor: 'Decor Center', offers: 'Offers', decorNote: 'The furnishing each genre gives when its research reaches 100 points; the next one is drawn in advance (MHTri-furnishings shows it from your save and helps you get the ones you are missing).', offersNote: 'The goods a genre can ask for: each research offers six of them. Base points on the right; the offer adds or removes up to the range shown (it includes the +5 of the visit bonus), and some offers also give up to %b points to another genre.',
   talismans: 'Talismans', shards: 'Shards', outcomes: 'Different results', anySkill: 'Chance of this skill', notObtainable: 'no charm can give this talisman',
   charmNote: 'What each charm and shard can really turn into. The game rolls them from a random-number loop of 5400 values, so only about 30% of the combinations its tables allow can come out; the chance is the share of that loop (a press at a random moment). Tables and roll from MHTri-charms, which can also time the press for a wanted result.',
@@ -1290,4 +1291,20 @@ window.addEventListener('hashchange', route);
 route();
 
 // offline cache when served over http(s) (file:// already works offline)
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+// a new version is noticed when the service worker's cache name changes (the build derives it from the content):
+// the new worker takes over at once, and a snackbar offers to reload into it
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    reg.addEventListener('updatefound', () => {
+      const w = reg.installing;
+      if (w) w.addEventListener('statechange', () => { if (w.state === 'activated' && hadController) updateSnack(); });
+    });
+  }).catch(() => {});
+}
+const hadController = 'serviceWorker' in navigator && !!navigator.serviceWorker.controller;
+function updateSnack() {
+  const s = $('#snack');
+  s.innerHTML = `${esc(T.newVersion)} <button id="snack-reload">${esc(T.reload)}</button>`;
+  s.hidden = false; clearTimeout(snack.t);
+  $('#snack-reload').onclick = () => location.reload();
+}
