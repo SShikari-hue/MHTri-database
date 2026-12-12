@@ -1,0 +1,41 @@
+#!/usr/bin/env node
+// The Moga fishing fleet (village voyages) from the PAL main.dol -> data/fleet.json
+//
+// InusualZ/mhtri-decomp lobby/fn_801E7530.cpp names these tables lb_farm_* (a guess); their contents are the fleet's:
+//   - voyage rows (12 x 4 bytes: u8 level needed, u8 days, u16 cost in Resources), fishing 0-3, treasure 4-7,
+//     hunting 8-11 (row 11 is unused: no name);
+//   - right after, 12 pointers to the catch tables: {u16 item, u16 count, u8 % chance, pad} ... item 0.
+// A voyage brings back 4 draws from its table (lb_farm_harvest_rolls_get; a matching forecast can give 3-6), each
+// draw picking a row by its chance. Voyage Aids (lb_farm_harvest): Fish Finder (234), Treasure Tracker (235) and
+// Spare Spear (236) add draws from the fishing / treasure / hunting table of the same destination level, three times
+// as many when they match the voyage's kind.
+// Names and descriptions: data10 block 1 table 0, rows 348 + voyage and 361 + voyage.
+// Usage: node tools/disc/fleet.js --disc <extracted disc DATA dir>
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { textTable, discDir, writeJson } = require('./lib');
+
+const disc = discDir();
+const dol = fs.readFileSync(path.join(disc, 'sys/main.dol'));
+const secs = [];
+for (let i = 0; i < 18; i++) secs.push({ off: dol.readUInt32BE(i * 4), addr: dol.readUInt32BE(0x48 + i * 4), size: dol.readUInt32BE(0x90 + i * 4) });
+const a2f = a => { for (const s of secs) if (s.size && a >= s.addr && a < s.addr + s.size) return s.off + a - s.addr; return null; };
+
+const at = dol.indexOf(Buffer.from('0002001e010300500204009603060096', 'hex')); // the first four voyage rows
+if (at < 0) throw new Error('fleet voyage rows not found');
+const names = textTable(disc, 'data10', 1, 0);
+const voyages = [];
+for (let v = 0; v < 12; v++) {
+  const p = at + v * 4, name = names[348 + v];
+  if (!name || !name.en) continue;
+  let q = a2f(dol.readUInt32BE(at + 0x30 + v * 4));
+  const lot = [];
+  while (q != null && dol.readUInt16BE(q) && lot.length < 16) { lot.push([dol.readUInt16BE(q), dol.readUInt16BE(q + 2), dol[q + 4]]); q += 6; }
+  voyages.push({ id: v, kind: ['fish', 'treasure', 'hunt'][Math.floor(v / 4)], lv: dol[p], days: dol[p + 1], cost: dol.readUInt16BE(p + 2),
+    n: name, d: Object.fromEntries(Object.entries(names[361 + v]).map(([l, s]) => [l, s.replace(/-\n/g, '').replace(/\s*\n\s*/g, ' ')])), lot });
+}
+// Voyage Aids: the u16 item list just before the voyage rows (0-terminated)
+const aids = []; for (let o = at - 0x10; o < at && dol.readUInt16BE(o); o += 2) aids.push(dol.readUInt16BE(o));
+writeJson('fleet', { voyages, aids });
+console.log(voyages.map(v => `${v.n.en} (${v.lot.length})`).join(', '));

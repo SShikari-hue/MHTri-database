@@ -102,6 +102,7 @@ const T = {
   devLv: ['slight','strong'],
   asb: 'Armor Set Builder',
   newVersion: 'A new version of the database is available.', reload: 'Reload',
+  fleet: 'Fishing Fleet', fleetFish: 'Fishing', fleetTreasure: 'Treasure', fleetHunt: 'Hunting', days: 'days', resources: 'Resources', fleetNote: 'Each voyage brings back four draws from its table (a matching forecast can change that); the chance is per draw. Voyage Aids (%a): the first three add draws from the fishing, treasure or hunting table of the same level, three times as many on a voyage of their own kind.',
   decor: 'Decor Center', offers: 'Offers', decorNote: 'The furnishing each genre gives when its research reaches 100 points; the next one is drawn in advance (MHTri-furnishings shows it from your save and helps you get the ones you are missing).', offersNote: 'The goods a genre can ask for: each research offers six of them. Base points on the right; the offer adds or removes up to the range shown (it includes the +5 of the visit bonus), and some offers also give up to %b points to another genre.',
   talismans: 'Talismans', shards: 'Shards', outcomes: 'Different results', anySkill: 'Chance of this skill', notObtainable: 'no charm can give this talisman',
   charmNote: 'What each charm and shard can really turn into. The game rolls them from a random-number loop of 5400 values, so only about 30% of the combinations its tables allow can come out; the chance is the share of that loop (a press at a random moment). Tables and roll from MHTri-charms, which can also time the press for a wanted result.',
@@ -292,7 +293,7 @@ const ARMOR_SER = {}; for (const s of DB.series) for (const p of s.p) ARMOR_SER[
 
 // ---------------------------------------------------------------- chrome: toolbar, drawer, tabs
 const NAV = [
-  ['monsters', 'mon'], ['weapons', 'sword'], ['armor', 'shield'], ...(DB.quests ? [['quests', 'quest']] : []), ['items', 'bag'], ...(DB.combos ? [['combos', 'combo']] : []), ...(DB.gathering ? [['locations', 'map']] : []), ['decos', 'gem'], ['skills', 'star'], ['asb', 'build'], ['setsearch', 'search'], ...(DB.charms ? [['talismans', 'gem']] : []), ...(DB.decor ? [['decor', 'star']] : []), ['bowgun', 'gun'], ['wishlists', 'bookmark'],
+  ['monsters', 'mon'], ['weapons', 'sword'], ['armor', 'shield'], ...(DB.quests ? [['quests', 'quest']] : []), ['items', 'bag'], ...(DB.combos ? [['combos', 'combo']] : []), ...(DB.gathering ? [['locations', 'map']] : []), ['decos', 'gem'], ['skills', 'star'], ['asb', 'build'], ['setsearch', 'search'], ...(DB.charms ? [['talismans', 'gem']] : []), ...(DB.decor ? [['decor', 'star']] : []), ...(DB.fleet ? [['fleet', 'map']] : []), ['bowgun', 'gun'], ['wishlists', 'bookmark'],
   '-', ['settings', 'tune'], ['about', 'info'],
 ];
 function drawerIcon(k) {
@@ -705,6 +706,7 @@ function viewItem(id) {
     h += secH(T.gathering, it.gsrc.length) + '<div class="list">' + it.gsrc.sort((a, b) => b[3] - a[3]).map(([map, k, a, w, n]) =>
       row({ h: href('location', map, k), icon: svg('map', 'ic'), nm: `${esc(locName(map))} · ${areaName(a, map)}`, sub: `${esc(setName(setOf(map, k)))} · ${n} ${n > 1 ? T.points : T.point.toLowerCase()}`, val: w + '%' })).join('') + '</div>';
   }
+  if (it.fsrc && it.fsrc.length && DB.fleet) h += secH(T.fleet, it.fsrc.length) + '<div class="list">' + it.fsrc.slice().sort((a, b) => b[1] - a[1]).map(([v, ch]) => { const x = DB.fleet.voyages.find(y => y.id === v); return x ? row({ h: href('fleet', x.kind), icon: svg('map', 'ic'), nm: esc(N(x.n)), sub: `${x.days} ${T.days}`, val: ch + '%', cls: 'dense' }) : ''; }).join('') + '</div>';
   if (it.qsrc && it.qsrc.length) {
     const qs = it.qsrc.filter(([qid]) => QST[qid]).sort((a, b) => b[2] - a[2]);
     h += secH(T.questReward, qs.length) + '<div class="list">' + qs.slice(0, 60).map(([qid, r, ch]) => { const q = QST[qid];
@@ -1140,6 +1142,16 @@ function viewDecor(tab) {
   render(`<div class="note">${T.decorNote}</div><div class="list">` + D.furn[+tab].map(id => row({ h: href('item', id), icon: itemIcon(id), nm: iName(id), sub: '100 ' + T.points })).join('') + '</div>');
 }
 
+// ----- fishing fleet (village voyages)
+function viewFleet(tab) {
+  const F = DB.fleet; if (!F) return notFound();
+  const tabs = [['fish', T.fleetFish], ['treasure', T.fleetTreasure], ['hunt', T.fleetHunt]];
+  if (!tabs.some(t => t[0] === tab)) tab = 'fish';
+  chrome({ title: T.fleet, top: true, tabs, tab, base: '#/fleet', active: 'fleet' });
+  const aids = F.aids.filter(i => DB.items[i]).map(i => iName(i)).join(', ');
+  render(`<div class="note">${T.fleetNote.replace('%a', aids)}</div>` + F.voyages.filter(v => v.kind === tab).map(v =>
+    `<div id="voyage-${v.id}">` + secH(N(v.n), `${v.days} ${T.days} · ${fmt(v.cost)} ${T.resources}`) + `<div class="desc">${esc(N(v.d))}</div><div class="list">` + lotRows(v.lot) + '</div></div>').join(''));
+}
 // ----- wishlists (GHS feature): named lists of equipment with the total materials and owned counts
 const WL_KEY = 'mhtri-db-wishlists';
 const wlLoad = () => { try { return JSON.parse(localStorage.getItem(WL_KEY)) || []; } catch { return []; } };
@@ -1291,6 +1303,7 @@ function route() {
     case 'setsearch': viewSetSearch(a); break;
     case 'talismans': viewTalismans(a, b); break;
     case 'decor': viewDecor(a); break;
+    case 'fleet': viewFleet(a); break;
     case 'wishlists': viewWishlists(); break;
     case 'wishlist': viewWishlist(a, b); break;
     case 'search': viewSearch(); break;

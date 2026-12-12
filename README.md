@@ -31,6 +31,7 @@ Locally, open `app/index.html` in a browser (works from `file://`, no server, no
 | Armor Set Search | Pick up to five skills and get armor + decoration sets (Torso Up, weapon and talisman slots included), sorted by defense; open any of them in the Armor Set Builder |
 | Talismans | Mystery / Shining / Timeworn Charm: how many different talismans can come out, slot odds, best points per skill and, per skill, every talisman with its chance; Rustshard and Ancient Shard weapons with their chance |
 | Decor Center | The furnishings of each genre and the goods its research can ask for, with points |
+| Fishing Fleet | Fishing, treasure and hunting voyages: days, Resources, description and what each can bring back, with the chance per draw |
 | Wishlists | Named lists of weapons, armor and decorations (bookmark button on their page) with the total materials and an owned counter, saved in the browser |
 | Search | Every game name, in all five languages |
 | Settings | Game data language: Italiano, English, Français, Español, Deutsch |
@@ -63,6 +64,7 @@ node tools/disc/gathering.js --disc <disc>/DATA # gathering points per map, area
 node tools/disc/fishing.js --disc <disc>/DATA  # fishing spots, fish and special baits (main.dol eft050 roll tables)
 node tools/disc/mapnames.js --disc <disc>/DATA # full map names, checked against each language's game text
 node tools/disc/talismans.js --disc <disc>/DATA # talisman names (data00 block 3 table 5)
+node tools/disc/fleet.js --disc <disc>/DATA     # fishing fleet voyages, catch tables, Voyage Aids (main.dol)
 node tools/disc/combos.js  --disc <disc>/DATA   # combination list (main.dol lb_combo_recipe_tbl / index / yield odds / base rates)
 node tools/disc/quests.js  --disc <disc>/DATA   # 162 quests (05/quest00/01/03_*.bin), map and monster names, ecology, HP scale per level
 ```
@@ -114,7 +116,8 @@ Next
    - [x] Talismans: for each charm every talisman that can really come out (rolled over the 5400 values of the game's generator, as in MHTri-charms) with its chance, the best points per skill, the shard weapons; the Armor Set Builder warns when no charm can give the talisman entered
 6. Village
    - [x] Decor Center: the six furnishings of each genre and the 39 goods the offers are drawn from, with base points and range (from MHTri-furnishings)
-   - [ ] Shops by progress, Argosy trades, farm and fishing fleet: the tables are located in the decompilation (`lb_trade_flag_rows` / `lb_trade_pair_rows` / `lb_trade_price_rows` gated by the unlock conditions, `lb_ship_goods_*`, `lb_farm_seed_rows` / `lb_farm_harvest_tables`), not decoded yet
+   - [x] Fishing Fleet: the eleven voyages (fishing, treasure, hunting) with days, Resources, description and catch table, the Voyage Aids, and on each item the voyages that bring it (`tools/disc/fleet.js`; the decomp calls these tables `lb_farm_*`)
+   - [ ] Shops by progress, Argosy trades, farm: tables located (`lb_trade_*` gated by the unlock conditions, `lb_ship_goods_*`), not decoded yet
 8. Technical
    - [x] Lighter data: the monster renders and icons are files in `app/img` (loaded when shown), `data.js` is down from 3.9 to 1.7 MB
    - [x] "New version available" notice: the build writes the service worker's file list and a cache name derived from the content, and the app offers to reload when it changes
