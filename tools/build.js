@@ -233,6 +233,12 @@ if (X.fleet) {
   for (const v of X.fleet.voyages) for (const [it, , ch] of v.lot) { const I = DB.items[it]; if (I) (I.fsrc = I.fsrc || []).push([v.id, ch]); }
   delete X.fleet;
 }
+// farm (tools/disc/farm.js): its four sections with their goods and boost items, indexed as item sources
+if (X.farm) {
+  DB.farm = X.farm;
+  X.farm.sections.forEach((s, i) => { for (const [it, price] of s.goods) { const I = DB.items[it]; if (I) (I.farmsrc = I.farmsrc || []).push([i, price]); } });
+  delete X.farm;
+}
 // gathering points (tools/disc/gathering.js): per item, map, rank set and area, the best chance and the point count
 if (X.gathering) {
   for (const g of X.gathering) for (const s of g.sets) for (const { a, pts } of s.areas) for (const pt of pts.filter(p => !p.bait)) for (const [it, , w] of pt.lot) {

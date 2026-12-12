@@ -32,6 +32,7 @@ Locally, open `app/index.html` in a browser (works from `file://`, no server, no
 | Talismans | Mystery / Shining / Timeworn Charm: how many different talismans can come out, slot odds, best points per skill and, per skill, every talisman with its chance; Rustshard and Ancient Shard weapons with their chance |
 | Decor Center | The furnishings of each genre and the goods its research can ask for, with points |
 | Fishing Fleet | Fishing, treasure and hunting voyages: days, Resources, description and what each can bring back, with the chance per draw |
+| Farm | Fields, Shrooms, Honey, Insects: what each grows with its cost in Resources, and the items that boost it |
 | Wishlists | Named lists of weapons, armor and decorations (bookmark button on their page) with the total materials and an owned counter, saved in the browser |
 | Search | Every game name, in all five languages |
 | Settings | Game data language: Italiano, English, Français, Español, Deutsch |
@@ -65,6 +66,7 @@ node tools/disc/fishing.js --disc <disc>/DATA  # fishing spots, fish and special
 node tools/disc/mapnames.js --disc <disc>/DATA # full map names, checked against each language's game text
 node tools/disc/talismans.js --disc <disc>/DATA # talisman names (data00 block 3 table 5)
 node tools/disc/fleet.js --disc <disc>/DATA     # fishing fleet voyages, catch tables, Voyage Aids (main.dol)
+node tools/disc/farm.js --disc <disc>/DATA      # farm sections, goods and their Resources cost, boost items (main.dol)
 node tools/disc/combos.js  --disc <disc>/DATA   # combination list (main.dol lb_combo_recipe_tbl / index / yield odds / base rates)
 node tools/disc/quests.js  --disc <disc>/DATA   # 162 quests (05/quest00/01/03_*.bin), map and monster names, ecology, HP scale per level
 ```
@@ -117,7 +119,7 @@ Next
 6. Village
    - [x] Decor Center: the six furnishings of each genre and the 39 goods the offers are drawn from, with base points and range (from MHTri-furnishings)
    - [x] Fishing Fleet: the eleven voyages (fishing, treasure, hunting) with days, Resources, description and catch table, the Voyage Aids, and on each item the voyages that bring it (`tools/disc/fleet.js`; the decomp calls these tables `lb_farm_*`)
-   - [ ] Farm: main.dol `lb_ship_goods_tables` (4 lists of {item, price in Resources}: plants, mushrooms, honey, bugs, unlocked by field grade) and `lb_ship_bonus_tables` (fertilizers per field) found at NTSC address + 0x7C0; extractor and page still to write
+   - [x] Farm: the goods of Fields, Shrooms, Honey and Insects with their cost in Resources and the items that boost each section; on each item, the farm section that sells it (`tools/disc/farm.js`; the decomp calls these tables `lb_ship_*`)
    - [ ] Shops by progress and Argosy trades: `lb_trade_*` tables gated by the unlock conditions, not decoded yet
 8. Technical
    - [x] Lighter data: the monster renders and icons are files in `app/img` (loaded when shown), `data.js` is down from 3.9 to 1.7 MB
