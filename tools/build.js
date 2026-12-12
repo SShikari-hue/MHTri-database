@@ -178,11 +178,9 @@ if (X.rewards) {
 }
 // weapon details (tools/disc/weapons.js): rarity, price, slots, real sharpness bars, bowgun part stats
 if (X.weapons) {
-  // bowgun parts: MHTri-matscalculator files barrels as stocks and stocks as barrels (its two lists are the disc's
-  // data00 block 2 tables 1 and 2 with the kinds exchanged; the stats of barrel_data / stock_data agree with
-  // mh3-data only under the disc's own names), so the kinds are swapped back, then every part is checked by name
-  const SWAP = { Barrel: 'Stock', Stock: 'Barrel' };
-  for (const w of DB.weapons) if (SWAP[w.k]) { w.k = SWAP[w.k]; w.id = w.k + ':' + w.id.split(':')[1]; }
+  // bowgun parts: every part must carry the disc's name for its kind and number (data00 block 2 tables 0-2); this caught
+  // MHTri-matscalculator filing barrels as stocks and stocks as barrels (fixed there on 2026-12-12)
+
   for (const k of ['Frame', 'Barrel', 'Stock']) {
     for (const w of DB.weapons.filter(x => x.k === k)) {
       const d = X.weapons[k][w.id.split(':')[1]];
