@@ -102,7 +102,7 @@ const T = {
   devLv: ['slight','strong'],
   asb: 'Armor Set Builder',
   newVersion: 'A new version of the database is available.', reload: 'Reload',
-  farm: 'Farm', farmGoods: 'Goods', farmBoost: 'Boost items', farmNote: 'The goods of each farm section with their cost in Resources, once the section is open, and the items that boost it.',
+  vbuy: 'Village buyer', breakSrc: 'Part break', farm: 'Farm', farmGoods: 'Goods', farmBoost: 'Boost items', farmNote: 'The goods of each farm section with their cost in Resources, once the section is open, and the items that boost it.',
   fleet: 'Fishing Fleet', fleetFish: 'Fishing', fleetTreasure: 'Treasure', fleetHunt: 'Hunting', days: 'days', resources: 'Resources', fleetNote: 'Each voyage brings back four draws from its table (a matching forecast can change that); the chance is per draw. Voyage Aids (%a): the first three add draws from the fishing, treasure or hunting table of the same level, three times as many on a voyage of their own kind.',
   decor: 'Decor Center', offers: 'Offers', decorNote: 'The furnishing each genre gives when its research reaches 100 points; the next one is drawn in advance (MHTri-furnishings shows it from your save and helps you get the ones you are missing).', offersNote: 'The goods a genre can ask for: each research offers six of them. Base points on the right; the offer adds or removes up to the range shown (it includes the +5 of the visit bonus), and some offers also give up to %b points to another genre.',
   talismans: 'Talismans', shards: 'Shards', outcomes: 'Different results', anySkill: 'Chance of this skill', notObtainable: 'no charm can give this talisman',
@@ -686,11 +686,11 @@ function viewItem(id) {
   chrome({ title: N(it.n), active: 'items' });
   let h = `<div class="titlebar">${itemIcon(id)}<div><div class="nm">${esc(N(it.n))}</div><div class="sub">${esc(T['g_' + it.g] || '')}${it.r ? `<span class="badge ${it.r.toLowerCase()}">${it.r}</span>` : ''}</div></div></div>`;
   if (it.d && N(it.d)) h += `<div class="desc">${esc(N(it.d))}</div>`;
-  if (it.rar != null) h += `<div class="props">${prop(T.rarity, it.rar)}${prop(T.carry, it.max)}${prop(T.buy, it.buy ? fmt(it.buy) + 'z' : '–')}${prop(T.sell, fmt(it.sell) + 'z')}</div>`;
+  if (it.rar != null) h += `<div class="props">${prop(T.rarity, it.rar)}${prop(T.carry, it.max)}${prop(T.buy, it.buy ? fmt(it.buy) + 'z' : '–')}${prop(T.sell, fmt(it.sell) + 'z')}${it.vbuy ? prop(T.vbuy, fmt(it.vbuy) + 'z') : ''}</div>`;
   if (+id >= 53 && +id <= 82 && DB.shots && DB.shots[+id - 53]) h += secH(T.shot) + `<div class="desc">${esc(shotText(+id - 53))}</div><div class="note">${T.shotNote}</div>`;
   if (it.src && it.src.length) {
     // monster sources like the GHS item "Monster" tab: monster, rank, method, chance
-    const how = s => s === 'carve0' ? T.carveBody : s === 'carve1' ? T.carveTail : s.startsWith('carve') ? T.carveOther : T[{ shiny: 'shiny', capture: 'capture', break: 'breakOf', reward: 'questReward' }[s]];
+    const how = s => s === 'carve0' ? T.carveBody : s === 'carve1' ? T.carveTail : s.startsWith('carve') ? T.carveOther : T[{ shiny: 'shiny', capture: 'capture', break: 'breakSrc', reward: 'questReward' }[s]];
     const best = {};
     for (const [mid, rk, s, ch] of it.src) { const k = mid + rk + s; if (!best[k] || best[k][3] < ch) best[k] = [mid, rk, s, ch]; }
     const rows = Object.values(best).sort((a, b) => (a[1] > b[1]) - (a[1] < b[1]) || b[3] - a[3]);

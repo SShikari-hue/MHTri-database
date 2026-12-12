@@ -236,6 +236,7 @@ if (X.fleet) {
 // farm (tools/disc/farm.js): its four sections with their goods and boost items, indexed as item sources
 if (X.farm) {
   DB.farm = X.farm;
+  for (const [it, z] of X.farm.buy || []) if (DB.items[it]) DB.items[it].vbuy = z;
   X.farm.sections.forEach((s, i) => { for (const [it, price] of s.goods) { const I = DB.items[it]; if (I) (I.farmsrc = I.farmsrc || []).push([i, price]); } });
   delete X.farm;
 }

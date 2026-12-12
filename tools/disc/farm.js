@@ -34,5 +34,11 @@ for (let i = 0; i < 4; i++) {
   while (q != null && dol.readUInt16BE(q) && boost.length < 16) { boost.push(dol.readUInt16BE(q)); q += 2; }
   sections.push({ n: names[377 + i], goods, boost });
 }
-writeJson('farm', { sections });
+// village buyer (decomp lobby/fn_801E0ADC.cpp item_price_get / lb_goods_hold_give): items handed over in the village
+// trade menu pay this many zenny each; three groups of up to six rows {u16 item, u16 zenny, u16 0}, item 0 ends.
+const buyAt = dol.indexOf(Buffer.from('0097001e0000010c00320000', 'hex')); // Broken Shell 30z, Fossil Piece 50z
+if (buyAt < 0) throw new Error('village buyer prices not found');
+const buy = [];
+for (let p = buyAt; dol.readUInt16BE(p) && buy.length < 40; p += 6) buy.push([dol.readUInt16BE(p), dol.readUInt16BE(p + 2)]);
+writeJson('farm', { sections, buy });
 console.log(sections.map(s => `${s.n.en}: ${s.goods.length} goods, ${s.boost.length} boosts`).join(' | '));
