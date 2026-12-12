@@ -253,7 +253,8 @@ function paintIcons(root = document) {
   root.querySelectorAll('img[data-ic]').forEach(img => { const [a, b] = img.dataset.ic.split(':'); const u = iconURL(+a, b.startsWith('#') ? b : +b); if (u) { img.src = u; img.removeAttribute('data-ic'); } });
 }
 // equipment icons (cells of the same atlas) tinted with the MHGU Database rarity colors rare_1..rare_11
-const EQ_CELL = { GS: 82, LS: 83, SnS: 81, Hammer: 85, Lance: 84, SwAxe: 89, Frame: 97, Barrel: 98, Stock: 99, Helm: 90, Body: 91, Arm: 92, Waist: 93, Leg: 94, talisman: 80 };
+// the game's own table (decomp hud/layout.cpp equip_kind_icon_tex / weapon_type_icon_tex): atlas cell per equipment kind
+const EQ_CELL = { GS: 82, LS: 83, SnS: 81, Hammer: 85, Lance: 84, SwAxe: 89, Frame: 96, Barrel: 97, Stock: 98, Helm: 90, Body: 91, Arm: 92, Waist: 93, Leg: 94, talisman: 40, light: 88, medium: 87, heavy: 86 };
 const RARE = ['#757575', '#757575', '#B53BC6', '#FBD646', '#F287A2', '#57D284', '#90b0f8', '#FF3E56', '#9ACCFF', '#FF9A53', '#FF33FF', '#5834b8'];
 const eqIcon = (kind, rar, cls = 'ic') => {
   if (!DB.itemIcons || EQ_CELL[kind] == null) return svg(KIND_ICON[kind] || 'shield', cls);
@@ -1012,7 +1013,7 @@ function viewBowgunList() {
   const l = bgLoad();
   render(l.length ? '<div class="list">' + l.map(s => {
     const st = bgStats(s), f = WEP[s.Frame];
-    return row({ h: href('bowgun', s.id), icon: eqIcon('Frame', f && f.d ? f.d.rar : 1), nm: esc(s.name),
+    return row({ h: href('bowgun', s.id), icon: eqIcon(st ? st.cls : 'Frame', f && f.d ? f.d.rar : 1), nm: esc(s.name),
       sub: st ? `${T[st.cls]} · ${T.attack} ${st.atk}` : T.choose });
   }).join('') + '</div>' : `<div class="empty">${T.bgEmpty}</div>`);
 }
