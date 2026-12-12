@@ -141,7 +141,8 @@ const T = {
   wishHint: 'Add weapons, armor and decorations with the bookmark button on their page.',
   ownedNote: 'Tap + and − to track how many materials you already have.',
   weight: 'Weight',
-  ammo: 'Ammo',
+  ammo: 'Ammo', shot: 'Shot', heal: 'Heals', shotDmg: 'Damage per hit', shotSt: { poison: 'Poison', para: 'Paralysis', sleep: 'Sleep', tranq: 'Tranquilize' },
+  shotNote: 'Values of the shot\'s attack record on the disc (damage per hit before the attack and hitzone multipliers; element and status per hit). Hit counts of Pierce and Pellet S and the blasts of Crag and Clust S are set by the shot\'s code and are not shown. Pellet S carries a water value on the disc: unusual, worth checking in game.',
   ammoFrame: 'Rounds per load. A bowgun loads the sum of its frame, barrel and stock: the barrel and stock add rounds and can add ammo this frame lacks. Load Up skills add more.',
   ammoPart: 'Rounds this part adds per load to the frame\'s, including ammo the frame lacks.',
   reload: 'Reload',
@@ -684,6 +685,7 @@ function viewItem(id) {
   let h = `<div class="titlebar">${itemIcon(id)}<div><div class="nm">${esc(N(it.n))}</div><div class="sub">${esc(T['g_' + it.g] || '')}${it.r ? `<span class="badge ${it.r.toLowerCase()}">${it.r}</span>` : ''}</div></div></div>`;
   if (it.d && N(it.d)) h += `<div class="desc">${esc(N(it.d))}</div>`;
   if (it.rar != null) h += `<div class="props">${prop(T.rarity, it.rar)}${prop(T.carry, it.max)}${prop(T.buy, it.buy ? fmt(it.buy) + 'z' : '–')}${prop(T.sell, fmt(it.sell) + 'z')}</div>`;
+  if (+id >= 53 && +id <= 82 && DB.shots && DB.shots[+id - 53]) h += secH(T.shot) + `<div class="desc">${esc(shotText(+id - 53))}</div><div class="note">${T.shotNote}</div>`;
   if (it.src && it.src.length) {
     // monster sources like the GHS item "Monster" tab: monster, rank, method, chance
     const how = s => s === 'carve0' ? T.carveBody : s === 'carve1' ? T.carveTail : s.startsWith('carve') ? T.carveOther : T[{ shiny: 'shiny', capture: 'capture', break: 'breakOf', reward: 'questReward' }[s]];
@@ -724,7 +726,16 @@ function viewItem(id) {
   render(h);
 }
 
-// ----- quests
+// shot values (bowgun shell attack records, kinds 0-29): damage per hit, element / status and their value
+const SHOT_EL = { fire: 1, water: 2, thunder: 3, ice: 4, dragon: 5 };
+function shotText(kind) {
+  const o = DB.shots && DB.shots[kind]; if (!o) return '';
+  const bits = [];
+  if (o.heal != null) bits.push(`${T.heal} ${o.heal}`); else bits.push(`${T.shotDmg} ${o.dmg}`);
+  for (const k of Object.keys(SHOT_EL)) if (o[k] != null) bits.push(`${elName(SHOT_EL[k])} ${o[k]}`);
+  for (const k of ['poison', 'para', 'sleep', 'tranq']) if (o[k] != null) bits.push(`${T.shotSt[k]} ${o[k]}`);
+  return bits.join(' · ');
+}// ----- quests
 const QST = Object.fromEntries((DB.quests || []).map(q => [q.id, q]));
 const mapName = i => DB.maps ? N(DB.maps[i]) : '';
 const stars = n => '★'.repeat(n);
@@ -1046,7 +1057,7 @@ function viewBowgun(id) {
       + prop(T.range, st.rng.toFixed(2)) + prop(T.deviation, st.dev ? `${T.devDir[st.dev[0]]} (${T.devLv[st.dev[1] - 1]})` : T.none)
       + prop(T.slots, `<span class="slots">${slotsTxt(st.slots)}</span>`) + prop(T.buy, fmt(st.price) + 'z') + '</div>';
     const am = Object.entries(st.ammo).filter(([sh, n]) => n > 0 && DB.items[53 + +sh]).sort((a, b) => a[0] - b[0]);
-    h += secH(T.ammo, am.length) + '<div class="list">' + am.map(([sh, n]) => row({ h: href('item', 53 + +sh), icon: itemIcon(53 + +sh), nm: esc(N(DB.items[53 + +sh].n)), val: n !== st.base[sh] ? `<b class="up">${n}</b><small>${st.base[sh]} + ${n - st.base[sh]}</small>` : n, cls: 'dense' })).join('') + '</div>';
+    h += secH(T.ammo, am.length) + '<div class="list">' + am.map(([sh, n]) => row({ h: href('item', 53 + +sh), icon: itemIcon(53 + +sh), nm: esc(N(DB.items[53 + +sh].n)), sub: esc(shotText(+sh)), val: n !== st.base[sh] ? `<b class="up">${n}</b><small>${st.base[sh]} + ${n - st.base[sh]}</small>` : n, cls: 'dense' })).join('') + '</div>';
     h += `<div class="note">${T.bowgunNote}</div>`;
   } else h += `<div class="empty">${T.bgPickFrame}</div>`;
   render(h);

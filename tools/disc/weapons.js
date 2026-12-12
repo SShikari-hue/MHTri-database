@@ -85,6 +85,24 @@ for (const [k, exp] of [['Frame', 'frame_data'], ['Barrel', 'barrel_data'], ['St
     out[k][id] = o;
   }
 }
+// shots: quest_data.rso holds the bowgun shell's attack records (_HIT_DATA, 0x1A bytes, decomp stage/shell.h), indexed
+// by the shot kind (the shell stores the kind as its record index; the table is the base the shell code hands
+// shell_attack_set). Per record: +0x04 s16 the hit's value (damage; for Recovery S the health it gives back),
+// +0x0C u16 element/status bits (0x10 fire, 0x20 water, 0x40 thunder, 0x200 ice, 0x80 dragon, 0x02 poison,
+// 0x04 paralysis, 0x01 sleep, 0x08 tranquilize: the bits Pl/pl_hit.cpp reads), +0x0E u8 their value.
+// Kinds 0-29 only: from 30 on (Demon, Armor, Sub, Exhaust, Slicing, Wyvernfire) the shell code builds the hits itself.
+// Hit counts (Pierce, Pellet) and Crag/Clust explosions are also set by that code: not decoded.
+const qd = readRso(path.join(disc, 'files/01/quest_data.rso'));
+const shotAt = qd.b.indexOf(Buffer.from('0002006300060100000a0001', 'hex'));
+if (shotAt < 0) throw new Error('shot attack records not found');
+const FLAGS = [[0x10, 'fire'], [0x20, 'water'], [0x40, 'thunder'], [0x200, 'ice'], [0x80, 'dragon'], [0x02, 'poison'], [0x04, 'para'], [0x01, 'sleep'], [0x08, 'tranq']];
+out.shots = {};
+for (let k = 0; k < 30; k++) {
+  const p = shotAt + k * 0x1A, bits = qd.b.readUInt16BE(p + 0x0C), v = qd.b[p + 0x0E];
+  const o = qd.b[p + 6] === 0x1F ? { heal: qd.b.readInt16BE(p + 4) } : { dmg: qd.b.readInt16BE(p + 4) };
+  for (const [bit, name] of FLAGS) if (bits & bit) o[name] = v;
+  out.shots[k] = o;
+}
 // the game's reload (0-9) and recoil (0-6) ratings, data00 block 4 tables 56 and 57
 const t56 = textTable(disc, 'data00', 4, 56), t57 = textTable(disc, 'data00', 4, 57);
 out.gunText = { reload: t56.slice(0, 10), recoil: t57.slice(0, 7) };
