@@ -105,7 +105,8 @@ Next
    - [x] Key and urgent quests: badges in the lists; each urgent quest lists the key quests it needs ("any 2 of" where the game counts), the HR for the city ones and the village story scenes; each key quest links its urgent quest. From the progression code in the decompilation (the quest records hold no such flag)
 3. Ammo
    - [x] Shot values for kinds 0-29 (Normal to Paint S): damage per hit, element and status with their value, health for Recovery S, from the shell's attack records in `quest_data.rso` (`_HIT_DATA`, indexed by the shot kind; the bits read in `Pl/pl_hit.cpp`). Shown on each ammo item and in the Bowgun Builder. Pellet S carries a water value on the disc (5/4/4): to check in game
-   - [ ] Hit counts (Pierce, Pellet), Crag/Clust blasts and shots 30-41 (Demon, Armor, Sub, Exhaust, Slicing, Wyvernfire): built by the shell code, not decoded
+   - [x] Hits of the piercing shots (Pierce S 3/4/5, Water/Thunder/Freeze S 3, Dragon S 5) and pellets of Pellet S (3/4/5), from the shot parameter rows (0x28 bytes per shot kind, read by the shell at set-up)
+   - [ ] Crag/Clust blasts and shots 30-41 (Demon, Armor, Sub, Exhaust, Slicing, Wyvernfire): built by the shell code, not decoded
    - [ ] Damage estimate per shot in the Bowgun Builder against each monster's hitzones
 4. Armor set search
    - [x] Armor Set Search (`app/setsearch.js`): up to five skills, class, gender, High Rank on/off, weapon slots, talisman, "no negative skills"; armor and decoration combinations sorted by defense, Torso Up included, each one opens in the Armor Set Builder. Every result is re-checked with the Armor Set Builder's own point count

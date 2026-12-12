@@ -141,8 +141,8 @@ const T = {
   wishHint: 'Add weapons, armor and decorations with the bookmark button on their page.',
   ownedNote: 'Tap + and − to track how many materials you already have.',
   weight: 'Weight',
-  ammo: 'Ammo', shot: 'Shot', heal: 'Heals', shotDmg: 'Damage per hit', shotSt: { poison: 'Poison', para: 'Paralysis', sleep: 'Sleep', tranq: 'Tranquilize' },
-  shotNote: 'Values of the shot\'s attack record on the disc (damage per hit before the attack and hitzone multipliers; element and status per hit). Hit counts of Pierce and Pellet S and the blasts of Crag and Clust S are set by the shot\'s code and are not shown. Pellet S carries a water value on the disc: unusual, worth checking in game.',
+  ammo: 'Ammo', shot: 'Shot', heal: 'Heals', shotDmg: 'Damage per hit', hits: 'hits', pellets: 'pellets', shotSt: { poison: 'Poison', para: 'Paralysis', sleep: 'Sleep', tranq: 'Tranquilize' },
+  shotNote: 'Values of the shot\'s attack record on the disc (damage per hit before the attack and hitzone multipliers; element and status per hit). Hits of the piercing shots and pellets of Pellet S come from the shot\'s flight parameters; the blasts of Crag and Clust S are built by the shot\'s code and are not shown. Pellet S carries a water value on the disc: unusual, worth checking in game.',
   ammoFrame: 'Rounds per load. A bowgun loads the sum of its frame, barrel and stock: the barrel and stock add rounds and can add ammo this frame lacks. Load Up skills add more.',
   ammoPart: 'Rounds this part adds per load to the frame\'s, including ammo the frame lacks.',
   reload: 'Reload',
@@ -732,6 +732,8 @@ function shotText(kind) {
   const o = DB.shots && DB.shots[kind]; if (!o) return '';
   const bits = [];
   if (o.heal != null) bits.push(`${T.heal} ${o.heal}`); else bits.push(`${T.shotDmg} ${o.dmg}`);
+  if (o.hits) bits.push(`${o.hits} ${T.hits}`);
+  if (o.pellets) bits.push(`${o.pellets} ${T.pellets}`);
   for (const k of Object.keys(SHOT_EL)) if (o[k] != null) bits.push(`${elName(SHOT_EL[k])} ${o[k]}`);
   for (const k of ['poison', 'para', 'sleep', 'tranq']) if (o[k] != null) bits.push(`${T.shotSt[k]} ${o[k]}`);
   return bits.join(' · ');

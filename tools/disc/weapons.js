@@ -103,6 +103,17 @@ for (let k = 0; k < 30; k++) {
   for (const [bit, name] of FLAGS) if (bits & bit) o[name] = v;
   out.shots[k] = o;
 }
+// shot parameters: 0x28-byte rows by shot kind, right after the attack records' size table (the shell reads row
+// kind * 0x28 at set-up: speed, gravity...). The last two bytes are the flight type and its count: type 8 pierces that
+// many times (Pierce S 3/4/5, Water/Thunder/Freeze S 3, Dragon S 5), type 9 on Pellet S fires that many pellets
+// (3/4/5). Only those two are read; the other types are not decoded.
+const parAt = qd.b.indexOf(Buffer.from('0019000000000001433e0000c1200000', 'hex'));
+if (parAt < 0) throw new Error('shot parameter rows not found');
+for (let k = 0; k < 30; k++) {
+  const p = parAt + k * 0x28, type = qd.b[p + 0x26], n = qd.b[p + 0x27];
+  if (type === 8) out.shots[k].hits = n;
+  if (type === 9 && k >= 6 && k <= 8) out.shots[k].pellets = n;
+}
 // the game's reload (0-9) and recoil (0-6) ratings, data00 block 4 tables 56 and 57
 const t56 = textTable(disc, 'data00', 4, 56), t57 = textTable(disc, 'data00', 4, 57);
 out.gunText = { reload: t56.slice(0, 10), recoil: t57.slice(0, 7) };
