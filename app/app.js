@@ -1217,7 +1217,7 @@ function viewTalismans(tab, tree) {
   }
   const l = CH.charms[tab];
   const bySlots = [0, 1, 2, 3].map(s => l.filter(r => r[1] === s).reduce((a, r) => a + r[6], 0));
-  h += '<div class="props">' + prop(T.outcomes, fmt(l.length)) + bySlots.map((c, s) => c ? prop(`${T.slots} ${slotsTxt(s)}`, talPct(c)) : '').join('') + '</div>';
+  h += '<div class="props">' + prop(T.outcomes, fmt(l.length)) + bySlots.map((c, s) => c ? `<div class="prop"><div class="k">${esc(T.slots)} ${slotsTxt(s)}</div><div class="v">${talPct(c)}</div></div>` : '').join('') + '</div>';
   const best = {};
   for (const r of l) for (const [t, p] of [[r[2], r[3]], [r[4], r[5]]]) if (t && p > 0) best[t] = Math.max(best[t] || 0, p);
   const trees = Object.keys(best).map(Number).sort((a, b) => DB.skills[lang][a].localeCompare(DB.skills[lang][b], lang));
