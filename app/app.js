@@ -117,6 +117,7 @@ const T = {
   vbuy: 'Village buyer', breakSrc: 'Part break', farm: 'Farm', farmGoods: 'Goods', farmBoost: 'Boost items', farmNote: 'The goods of each farm section with their cost in Resources, once the section is open, and the items that boost it.',
   fleet: 'Fishing Fleet', fleetFish: 'Fishing', fleetTreasure: 'Treasure', fleetHunt: 'Hunting', days: 'days', resources: 'Resources', fleetNote: 'Each voyage brings back four draws from its table (a matching forecast can change that); the chance is per draw. Voyage Aids (%a): the first three add draws from the fishing, treasure or hunting table of the same level, three times as many on a voyage of their own kind.',
   decor: 'Decor Center', offers: 'Offers', decorNote: 'The furnishing each genre gives when its research reaches 100 points; the next one is drawn in advance (MHTri-furnishings shows it from your save and helps you get the ones you are missing).', offersNote: 'The goods a genre can ask for: each research offers six of them. Base points on the right; the offer adds or removes up to the range shown (it includes the +5 of the visit bonus), and some offers also give up to %b points to another genre.',
+  shardFrom: 'Polished from a shard', noRecipe: 'The game data has no forging or upgrade recipe for this piece.',
   talismans: 'Talismans', shards: 'Shards', outcomes: 'Different results', anySkill: 'Chance of this skill', notObtainable: 'no charm can give this talisman',
   charmNote: 'What each charm and shard can really turn into. The game rolls them from a random-number loop of 5400 values, so only about 30% of the combinations its tables allow can come out; the chance is the share of that loop (a press at a random moment). Tables and roll from MHTri-charms, which can also time the press for a wanted result.',
   setsearch: 'Armor Set Search', results: 'Results', setSearch: 'Armor Set Search', addSkill: 'Add skill', options: 'Options', includeHR: 'Include High Rank armor', noNeg: 'No negative skills', searching: 'Searching… sets found:', noSets: 'No set reaches these skills.', saveSet: 'Open in the Armor Set Builder', searchHint: 'Pick up to five skills, then tap the search button. Torso Up and the decorations of every slot (armor, weapon, talisman) are used.', stoppedEarly: 'The search stopped early (time or 200 sets): more sets may exist; adding a skill narrows it.',
@@ -613,7 +614,10 @@ function viewWeapon(id) {
   }
   if (w.cap != null) h += `<div class="props">${prop(T.capacity, w.cap)}</div>`;
   if (w.p && w.p.length) h += secH(T.upgradesFrom) + '<div class="list">' + w.p.map(p => WEP[p] ? row({ h: href('weapon', p), icon: wIcon(WEP[p]), nm: esc(N(WEP[p].n)), sub: weaponRowInfo(WEP[p]) }) : '').join('') + '</div>';
-  if (w.cr) h += secH(T.create) + '<div class="list">' + matRows(w.cr) + '</div>';
+  if (w.cr && Object.keys(w.cr).length) h += secH(T.create) + '<div class="list">' + matRows(w.cr) + '</div>';
+  const shard = CH ? Object.entries(CH.shards).flatMap(([it, l]) => l.filter(([k, n]) => `${k}:${n}` === w.id).map(x => [it, x[3]])) : [];
+  if (shard.length) h += secH(T.shardFrom) + '<div class="list">' + shard.map(([it, c]) => row({ h: href('item', it), icon: itemIcon(it), nm: iName(it), val: talPct(c), cls: 'dense' })).join('') + '</div>';
+  else if (!(w.cr && Object.keys(w.cr).length) && !(w.p && w.p.length) && !w.lv) h += `<div class="note">${T.noRecipe}</div>`;
   if (w.up) h += secH(T.upgrade) + '<div class="list">' + matRows(w.up) + '</div>';
   if (w.lv) w.lv.forEach((cr, i) => { if (i > 0) h += secH(`${T.level} ${i + 1}`) + '<div class="list">' + matRows(cr) + '</div>'; });
   h += awBlock(w.id);
