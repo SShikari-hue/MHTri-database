@@ -289,6 +289,22 @@ const itemIcon = (id, cls = 'ic') => {
   return u ? `<img class="${cls}" src="${u}" alt="">` : `<img class="${cls}" src="${BLANK}" data-ic="${it.ic}:${it.col}" alt="">`;
 };
 const KIND_ICON = { GS: 'sword', LS: 'sword', SnS: 'sword', Hammer: 'sword', Lance: 'sword', SwAxe: 'sword', Frame: 'gun', Barrel: 'gun', Stock: 'gun' };
+// game icons for things that have no item of their own: an item cell standing for them in the game (the Map, the
+// Book of Combos, a jewel for skills, an objet for furnishings...) or a village menu glyph (tools/disc/menuicons.js)
+const cellIcon = (ic, col, cls = 'ic') => { const u = iconURL(ic, col); return u ? `<img class="${cls}" src="${u}" alt="">` : `<img class="${cls}" src="${BLANK}" data-ic="${ic}:${col}" alt="">`; };
+const MI = DB.menuicons || {};
+const GI = {
+  map: c => itemIcon(42, c), combo: c => itemIcon(575, c), item: c => itemIcon(13, c), quest: c => itemIcon(109, c),
+  decor: c => itemIcon(513, c), deco: c => itemIcon(447, c), skill: c => cellIcon(40, 0, c),
+  weapon: c => eqIcon('GS', 0, c), armor: c => eqIcon('Body', 0, c), asb: c => eqIcon('Helm', 0, c), bowgun: c => eqIcon('Frame', 0, c),
+  talisman: c => itemIcon(440, c), award: c => DB.awards && DB.awards[22] ? awIcon(DB.awards[22], c) : svg('award', c),
+  fleet: c => MI.fleet ? `<img class="${c} glyph" src="${MI.fleet}" alt="">` : svg('map', c),
+  farm: c => MI.farm ? `<img class="${c} glyph" src="${MI.farm}" alt="">` : svg('bag', c),
+  hr: c => MI.star ? `<img class="${c}" src="${MI.star}" alt="">` : svg('star', c),
+};
+const gi = (k, cls = 'ic') => GI[k](cls);
+// a farm section shows its first good, as the farm menu lists them
+const farmIcon = s => s.goods && s.goods.length && DB.items[s.goods[0][0]] ? itemIcon(s.goods[0][0]) : gi('farm');
 const kindName = k => (DB.kinds[lang] || DB.kinds.it)[k];
 const elName = i => DB.el[lang][i - 1];
 const elIcon = i => `<img class="el-ic" src="${DB.elicon[2 + i]}" alt="">`; // elicon 3..7 = fire..dragon
@@ -311,11 +327,12 @@ const ARMOR_SER = {}; for (const s of DB.series) for (const p of s.p) ARMOR_SER[
 
 // ---------------------------------------------------------------- chrome: toolbar, drawer, tabs
 const NAV = [
-  ['monsters', 'mon'], ['weapons', 'sword'], ['armor', 'shield'], ...(DB.quests ? [['quests', 'quest']] : []), ['items', 'bag'], ...(DB.combos ? [['combos', 'combo']] : []), ...(DB.gathering ? [['locations', 'map']] : []), ['decos', 'gem'], ['skills', 'star'], ['asb', 'build'], ['setsearch', 'search'], ...(DB.charms ? [['talismans', 'gem']] : []), ...(DB.decor ? [['decor', 'star']] : []), ...(DB.fleet ? [['fleet', 'map']] : []), ...(DB.farm ? [['farm', 'bag']] : []), ...(DB.awards ? [['awards', 'award']] : []), ['bowgun', 'gun'], ['wishlists', 'bookmark'],
+  ['monsters', 'mon'], ['weapons', 'g:weapon'], ['armor', 'g:armor'], ...(DB.quests ? [['quests', 'g:quest']] : []), ['items', 'g:item'], ...(DB.combos ? [['combos', 'g:combo']] : []), ...(DB.gathering ? [['locations', 'g:map']] : []), ['decos', 'g:deco'], ['skills', 'g:skill'], ['asb', 'g:asb'], ['setsearch', 'search'], ...(DB.charms ? [['talismans', 'g:talisman']] : []), ...(DB.decor ? [['decor', 'g:decor']] : []), ...(DB.fleet ? [['fleet', 'g:fleet']] : []), ...(DB.farm ? [['farm', 'g:farm']] : []), ...(DB.awards ? [['awards', 'g:award']] : []), ['bowgun', 'g:bowgun'], ['wishlists', 'bookmark'],
   '-', ['settings', 'tune'], ['about', 'info'],
 ];
 function drawerIcon(k) {
   if (k === 'mon') return `<img src="${MON[1].icon}" alt="">`;
+  if (k.startsWith('g:')) return gi(k.slice(2), '');
   return svg(k);
 }
 function buildDrawer(active) {
@@ -693,7 +710,7 @@ const treeName = t => DB.skills[lang][t];
 function viewSkills() {
   chrome({ title: T.skills, top: true, active: 'skills' });
   const ids = DB.skills[lang].map((n, i) => i).filter(i => i > 0 && DB.acts.some(a => a[0] === i)).sort((a, b) => treeName(a).localeCompare(treeName(b), lang));
-  render('<div class="list">' + ids.map(t => row({ h: href('skill', t), icon: svg('star', 'ic'), nm: esc(treeName(t)),
+  render('<div class="list">' + ids.map(t => row({ h: href('skill', t), icon: gi('skill'), nm: esc(treeName(t)),
     sub: DB.acts.filter(a => a[0] === t && a[1] > 0).map(a => esc(DB.actn[lang][a[2]])).join(', ') })).join('') + '</div>');
 }
 function viewSkill(t) {
@@ -757,11 +774,11 @@ function viewItem(id) {
   if (it.gsrc && it.gsrc.length) {
     const setOf = (map, k) => (DB.gathering.find(x => x.map === map) || { sets: [] }).sets.find(x => x.k === k) || { k };
     h += secH(T.gathering, it.gsrc.length) + '<div class="list">' + it.gsrc.sort((a, b) => b[3] - a[3]).map(([map, k, a, w, n]) =>
-      row({ h: href('location', map, k), icon: svg('map', 'ic'), nm: `${esc(locName(map))} · ${areaName(a, map)}`, sub: `${esc(setName(setOf(map, k)))} · ${n} ${n > 1 ? T.points : T.point.toLowerCase()}`, val: w + '%' })).join('') + '</div>';
+      row({ h: href('location', map, k), icon: gi('map'), nm: `${esc(locName(map))} · ${areaName(a, map)}`, sub: `${esc(setName(setOf(map, k)))} · ${n} ${n > 1 ? T.points : T.point.toLowerCase()}`, val: w + '%' })).join('') + '</div>';
   }
   h += awBlock(+id);
-  if (it.farmsrc && it.farmsrc.length && DB.farm) h += secH(T.farm) + '<div class="list">' + it.farmsrc.map(([i, p]) => row({ h: href('farm', i), icon: svg('bag', 'ic'), nm: esc(N(DB.farm.sections[i].n)), val: `${fmt(p)}<small>${T.resources}</small>`, cls: 'dense' })).join('') + '</div>';
-  if (it.fsrc && it.fsrc.length && DB.fleet) h += secH(T.fleet, it.fsrc.length) + '<div class="list">' + it.fsrc.slice().sort((a, b) => b[1] - a[1]).map(([v, ch]) => { const x = DB.fleet.voyages.find(y => y.id === v); return x ? row({ h: href('fleet', x.kind), icon: svg('map', 'ic'), nm: esc(N(x.n)), sub: `${x.days} ${T.days}`, val: ch + '%', cls: 'dense' }) : ''; }).join('') + '</div>';
+  if (it.farmsrc && it.farmsrc.length && DB.farm) h += secH(T.farm) + '<div class="list">' + it.farmsrc.map(([i, p]) => row({ h: href('farm', i), icon: farmIcon(DB.farm.sections[i]), nm: esc(N(DB.farm.sections[i].n)), val: `${fmt(p)}<small>${T.resources}</small>`, cls: 'dense' })).join('') + '</div>';
+  if (it.fsrc && it.fsrc.length && DB.fleet) h += secH(T.fleet, it.fsrc.length) + '<div class="list">' + it.fsrc.slice().sort((a, b) => b[1] - a[1]).map(([v, ch]) => { const x = DB.fleet.voyages.find(y => y.id === v); return x ? row({ h: href('fleet', x.kind), icon: gi('fleet'), nm: esc(N(x.n)), sub: `${x.days} ${T.days}`, val: ch + '%', cls: 'dense' }) : ''; }).join('') + '</div>';
   if (it.qsrc && it.qsrc.length) {
     const qs = it.qsrc.filter(([qid]) => QST[qid]).sort((a, b) => b[2] - a[2]);
     h += secH(T.questReward, qs.length) + '<div class="list">' + qs.slice(0, 60).map(([qid, r, ch]) => { const q = QST[qid];
@@ -800,7 +817,15 @@ const mapName = i => DB.maps ? N(DB.maps[i]) : '';
 const stars = n => '★'.repeat(n);
 const qRank = q => q.reg === 'a' ? T.arena : q.rank === 1 ? T.hr : T.lr;
 const qRegion = q => q.reg === 'v' ? T.village : q.reg === 'c' ? T.city : T.arena;
-const questIcon = q => q.mons.length && MON[q.mons[0].em] ? monIcon(MON[q.mons[0].em]) : svg('quest', 'ic');
+// the first target: a large monster, else the quest's first goal (tools/disc/quests.js tgt: item to deliver or monster
+// to slay; Bnahabra 37-39 are colour variants of 36)
+const questIcon = q => {
+  if (q.mons.length && MON[q.mons[0].em]) return monIcon(MON[q.mons[0].em]);
+  const t = q.tgt || {}, em = t.em >= 37 && t.em <= 39 ? 36 : t.em;
+  if (em && MON[em]) return monIcon(MON[em]);
+  if (t.it && DB.items[t.it]) return itemIcon(t.it);
+  return gi('quest');
+};
 function hpRange(em, lv, roll) {
   const m = MON[em], sc = DB.hpScale && DB.hpScale[em];
   if (!m || !sc) return '';
@@ -834,7 +859,7 @@ function viewQuest(id) {
   if (q.urgent) {
     const u = q.urgent, req = (u.anyOf ? u.keys.filter(k => !u.anyOf.includes(k)) : u.keys);
     h += secH(T.unlockedBy) + '<div class="list">'
-      + (u.hr ? row({ icon: svg('star', 'ic'), nm: T.hrNeeded.replace('%d', u.hr), cls: 'dense' }) : '')
+      + (u.hr ? row({ icon: gi('hr'), nm: T.hrNeeded.replace('%d', u.hr), cls: 'dense' }) : '')
       + req.map(k => QST[k] ? questRow(QST[k]) : '').join('')
       + (u.anyOf ? `<div class="sec mini">${esc(T.anyOf.replace('%d', u.anyN).replace('%n', u.anyOf.length))}</div>` + u.anyOf.map(k => QST[k] ? questRow(QST[k]) : '').join('') : '')
       + '</div>' + (u.event ? `<div class="note">${T.storyEvent}</div>` : '');
@@ -876,7 +901,7 @@ function locName(map) {
 }
 function viewLocations() {
   chrome({ title: T.locations, top: true, active: 'locations' });
-  render('<div class="list">' + DB.gathering.map(g => row({ h: href('location', g.map), icon: svg('map', 'ic'), nm: esc(locName(g.map)),
+  render('<div class="list">' + DB.gathering.map(g => row({ h: href('location', g.map), icon: gi('map'), nm: esc(locName(g.map)),
     sub: g.sets.map(s => `${esc(setName(s))} ${ptCount(s)}`).join(' · ') + ` ${T.points}` })).join('') + '</div>');
 }
 function ptHead(pt) {
@@ -959,7 +984,7 @@ function viewAsb(id, tab) {
     const trees = Object.entries(pts).filter(([, p]) => p).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
     const active = trees.map(([t, p]) => [t, asbActive(+t, p)]).filter(x => x[1]);
     let h = `<div class="props">${prop(T.defense, df)}${prop(T.skills, active.length)}</div>`;
-    h += secH(T.activations) + '<div class="list">' + (active.length ? active.map(([t, a]) => row({ h: href('skill', t), icon: svg('star', 'ic'), nm: esc(DB.actn[lang][a[2]]), sub: esc(DB.skills[lang][t]), val: `<span class="pts ${a[1] < 0 ? 'neg' : 'pos'}">${a[1] > 0 ? '+' : ''}${a[1]}</span>`, cls: 'dense' })).join('') : `<div class="empty">${T.none}</div>`) + '</div>';
+    h += secH(T.activations) + '<div class="list">' + (active.length ? active.map(([t, a]) => row({ h: href('skill', t), icon: gi('skill'), nm: esc(DB.actn[lang][a[2]]), sub: esc(DB.skills[lang][t]), val: `<span class="pts ${a[1] < 0 ? 'neg' : 'pos'}">${a[1] > 0 ? '+' : ''}${a[1]}</span>`, cls: 'dense' })).join('') : `<div class="empty">${T.none}</div>`) + '</div>';
     h += secH(T.points.charAt(0).toUpperCase() + T.points.slice(1)) + '<div class="list">' + trees.map(([t, p]) => row({ h: href('skill', t), nm: esc(DB.skills[lang][t]), val: `<span class="pts ${p < 0 ? 'neg' : 'pos'}">${p > 0 ? '+' : ''}${p}</span>`, cls: 'dense' })).join('') + '</div>';
     h += `<div class="note">${T.torsoNote}</div>`;
     return render(h);
@@ -972,7 +997,7 @@ function viewAsb(id, tab) {
     return r;
   };
   // weapon slots
-  h += secH(T.weapon) + `<div class="li"><span class="ic">${svg('sword')}</span><div class="tx"><div class="nm">${T.slots}</div><div class="sub slots">${slotsTxt(s.wslots)}</div></div><div class="qty"><button data-ws="-1">−</button><b>${s.wslots}</b><button data-ws="1">+</button></div></div>` + decoRows('wpn');
+  h += secH(T.weapon) + `<div class="li">${gi('weapon')}<div class="tx"><div class="nm">${T.slots}</div><div class="sub slots">${slotsTxt(s.wslots)}</div></div><div class="qty"><button data-ws="-1">−</button><b>${s.wslots}</b><button data-ws="1">+</button></div></div>` + decoRows('wpn');
   h += secH(T.armor);
   for (const k of ['Helm', 'Body', 'Arm', 'Waist', 'Leg']) {
     const a = ARM[s.parts[k]];
@@ -1106,7 +1131,7 @@ function viewBowgun(id) {
   h += secH(T.skills) + '<div class="list">' + BG_SKILLS.map(acts => {
     const t = actTree(acts[0]); if (t == null) return '';
     const cur = s.sk[t] || 0;
-    return `<label class="li dense"><span class="ic">${svg('star')}</span><div class="tx"><div class="nm">${esc(DB.skills[lang][t])}</div></div>`
+    return `<label class="li dense">${gi('skill')}<div class="tx"><div class="nm">${esc(DB.skills[lang][t])}</div></div>`
       + `<select data-sk="${t}" class="bg-sel"><option value="0">—</option>${acts.map(a => `<option value="${a}" ${cur === a ? 'selected' : ''}>${esc(DB.actn[lang][a])}</option>`).join('')}</select></label>`;
   }).join('') + '</div>';
   const st = bgStats(s);
@@ -1169,7 +1194,7 @@ function viewTalismans(tab, tree) {
   const best = {};
   for (const r of l) for (const [t, p] of [[r[2], r[3]], [r[4], r[5]]]) if (t && p > 0) best[t] = Math.max(best[t] || 0, p);
   const trees = Object.keys(best).map(Number).sort((a, b) => DB.skills[lang][a].localeCompare(DB.skills[lang][b], lang));
-  h += secH(T.skills, trees.length) + '<div class="list">' + trees.map(t => row({ h: href('talismans', tab, t), icon: svg('star', 'ic'), nm: esc(DB.skills[lang][t]), val: '+' + best[t], cls: 'dense' })).join('') + '</div>';
+  h += secH(T.skills, trees.length) + '<div class="list">' + trees.map(t => row({ h: href('talismans', tab, t), icon: gi('skill'), nm: esc(DB.skills[lang][t]), val: '+' + best[t], cls: 'dense' })).join('') + '</div>';
   render(h);
 }
 function viewTalismanSkill(item, t) {
@@ -1274,9 +1299,9 @@ function viewAward(id) {
     h += list(T.weapons, w.map(e => row({ h: href('weapon', e), icon: wIcon(WEP[e]), nm: esc(N(WEP[e].n)), sub: esc(kindName(WEP[e].k)) })));
     h += list(T.armor, ar.map(e => row({ h: href('armor-piece', e), icon: eqIcon(ARM[e].k, ARM[e].rar), nm: esc(N(ARM[e].n)), sub: esc(N(DB.terms[ARM[e].k])) })));
   }
-  if (a.k === 'farm' && DB.farm) h += list(T.farm, DB.farm.sections.map((s, i) => row({ h: href('farm', i), icon: svg('bag', 'ic'), nm: esc(N(s.n)) })));
-  if (a.k === 'fleet' && DB.fleet) h += list(T.fleet, [row({ h: '#/fleet', icon: svg('map', 'ic'), nm: esc(T.fleet) })]);
-  if ((a.k === 'combos' || a.k === 'notes') && DB.combos) h += list(T.combos, [row({ h: '#/combos', icon: svg('combo', 'ic'), nm: esc(T.combos), sub: `${DB.combos.length}` })]);
+  if (a.k === 'farm' && DB.farm) h += list(T.farm, DB.farm.sections.map((s, i) => row({ h: href('farm', i), icon: farmIcon(s), nm: esc(N(s.n)) })));
+  if (a.k === 'fleet' && DB.fleet) h += list(T.fleet, [row({ h: '#/fleet', icon: gi('fleet'), nm: esc(T.fleet) })]);
+  if ((a.k === 'combos' || a.k === 'notes') && DB.combos) h += list(T.combos, [row({ h: '#/combos', icon: gi('combo'), nm: esc(T.combos), sub: `${DB.combos.length}` })]);
   h += `<div class="note">${T.awSource}</div>`;
   render(h);
 }
@@ -1370,7 +1395,7 @@ function renderSearch(q) {
   const aws = (DB.awards || []).filter(x => hit(x.n));
   if (aws.length) res.push(secH(T.awards) + aws.map(x => row({ h: href('award', x.id), icon: awIcon(x), nm: esc(N(x.n)), sub: esc(awCond(x)) })).join(''));
   const sk = DB.skills[lang].map((n, i) => [i, n]).filter(([i]) => i > 0 && LANGS.some(l => (DB.skills[l][i] || '').toLowerCase().includes(q)));
-  if (sk.length) res.push(secH(T.skills) + sk.map(([i, n]) => row({ h: href('skill', i), icon: svg('star', 'ic'), nm: esc(n) })).join(''));
+  if (sk.length) res.push(secH(T.skills) + sk.map(([i, n]) => row({ h: href('skill', i), icon: gi('skill'), nm: esc(n) })).join(''));
   render(res.length ? '<div class="list">' + res.join('') + '</div>' : `<div class="empty">${T.noResults}</div>`);
 }
 function viewSearch() {

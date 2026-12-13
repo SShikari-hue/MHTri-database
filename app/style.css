@@ -76,6 +76,8 @@ img { image-rendering: auto; }
 #drawer-items a .di { width: 32px; height: 32px; margin-right: 24px; display: grid; place-items: center; }
 #drawer-items a .di img { width: 32px; height: 32px; }
 #drawer-items a .di svg { width: 24px; height: 24px; fill: #5f6368; }
+#drawer-items a .di img.glyph { width: 26px; height: 26px; }
+img.glyph { filter: brightness(0); opacity: .6; }
 #drawer-items a.on .di svg { fill: var(--primary); }
 
 /* ---------- lists (style list / list_item / list_item_large) ---------- */
