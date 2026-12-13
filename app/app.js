@@ -485,8 +485,12 @@ function dmgBlock(m) {
   return h;
 }
 // GHS-style rank tab: one section per way of getting items, rows = item, ×count, chance
-function lotRows(lot) {
-  return lot.map(([id, n, ch]) => {
+// quest rewards (norm): the game draws a number below the sum of the row weights (quest_lot_pick in
+// quest/quest_entry.cpp), so a row's chance is its weight over that sum, not the weight, when a table does not add up to 100
+function lotRows(lot, norm = false) {
+  const sum = norm ? lot.reduce((a, r) => a + r[2], 0) : 100;
+  return lot.map(([id, n, w]) => {
+    const ch = sum && sum !== 100 ? Math.round(w / sum * 1000) / 10 : w;
     const it = DB.items[id];
     return row({ h: href('item', id), icon: itemIcon(id), nm: esc(it ? N(it.n) : '#' + id) + (n > 1 ? ` <small class="cnt">×${n}</small>` : ''), val: ch + '%', cls: 'dense' });
   }).join('');
@@ -839,10 +843,10 @@ function viewQuest(id) {
   if (N(q.desc)) h += `<div class="desc">${esc(N(q.desc))}</div>`;
   if (q.mons.length) h += secH(T.monsters) + '<div class="list">' + q.mons.map(m => MON[m.em] ? row({ h: href('monster', m.em), icon: monIcon(MON[m.em]), nm: esc(N(MON[m.em].n)) + (m.n > 1 ? ` <small class="cnt">×${m.n}</small>` : ''),
     sub: `${T.level} ${m.lv}${m.roll === 1 ? ' ±2' : m.roll === 2 ? ' ±1' : ''}`, val: hpRange(m.em, m.lv, m.roll) + `<small>${T.hp}</small>` }) : '').join('') + '</div>';
-  if (q.rows[0].length) h += secH(T.mainRewards) + '<div class="list">' + lotRows(q.rows[0]) + '</div>';
+  if (q.rows[0].length) h += secH(T.mainRewards) + '<div class="list">' + lotRows(q.rows[0], true) + '</div>';
   [['subA', 1, 0], ['subB', 2, 1]].forEach(([k, r, i]) => {
     if (!q[k]) return;
-    h += secH(`${T.subquest}: ${N(q[k])}`, q.subRw[i] ? fmt(q.subRw[i]) + 'z' : '') + (q.rows[r].length ? '<div class="list">' + lotRows(q.rows[r]) + '</div>' : '');
+    h += secH(`${T.subquest}: ${N(q[k])}`, q.subRw[i] ? fmt(q.subRw[i]) + 'z' : '') + (q.rows[r].length ? '<div class="list">' + lotRows(q.rows[r], true) + '</div>' : '');
   });
   render(h);
 }
