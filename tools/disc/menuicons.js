@@ -13,6 +13,9 @@
 //     status_element_icon {18,20,24,26,22,-1} by element type 1 fire, 2 water, 3 thunder, 4 dragon, 5 ice, then
 //     status_ailment_icon {8,6,9,-1} for poison, paralysis, sleep): icon01 20px cells drawn by draw_tex_icon_square.
 //     The two tables are found in main.dol by their shape (5 cells, -1, 0, 0, 3 cells, -1).
+//     Stun and exhaustion have no weapon status, so the sheet has no cell for them: they are the HUD's own cells,
+//     icon01 20px cell 7 (the dizzy stars, first of cockpit_skill_icon_cells, the player status row) and cell 42
+//     (the panting face).
 //   quest: icon01 20px status cell 40 (atlas_cell20_uv_get: 12 a row from v 20), the parchment with the red seal,
 //     the icon the user picked for quests
 //   skill: the mark of each active skill on status page 3 (lsp_status_p3_skill_x2_iconita, sprite 0x623 of
@@ -67,7 +70,7 @@ if (!st) throw new Error('status icon tables not found in main.dol');
 const out = {
   // app order: fire, water, thunder, ice, dragon (game types 1, 2, 3, 5, 4)
   el: [0, 1, 2, 4, 3].map(t => cell20(st.e[t])),
-  ail: { poison: cell20(st.a[0]), para: cell20(st.a[1]), sleep: cell20(st.a[2]) },
+  ail: { poison: cell20(st.a[0]), para: cell20(st.a[1]), sleep: cell20(st.a[2]), stun: cell20(7), exhaust: cell20(42) },
   quest: cell20(40),
   skill: sprite(0x623),
   slot: sprite(0x8B8), slotFull: sprite(0x8BC), slotNone: sprite(0x8C2),
