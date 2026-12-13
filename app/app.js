@@ -14,6 +14,9 @@ const T = {
   decos: 'Decorations',
   skills: 'Skills',
   settings: 'Settings',
+  install: 'App', installApp: 'Install the app', installSub: 'Home screen icon, full screen, works offline', installed: 'App installed',
+  installIOS: 'To use it as an app on iPhone or iPad: in Safari tap Share, then Add to Home Screen. It opens full screen and works offline.',
+  installOther: 'To use it as an app: in the browser menu choose Install app or Add to Home screen. It opens full screen and works offline.',
   about: 'About',
   other: 'Other',
   search: 'Search',
@@ -70,7 +73,7 @@ const T = {
   bothCls: 'Both',
   create: 'Create',
   upgrade: 'Upgrade',
-  upgradesFrom: 'Upgrades from',
+  upgradesFrom: 'Upgrades from', alsoFrom: 'Also upgrades from',
   upgradesTo: 'Upgrades into',
   capacity: 'Capacity',
   levels: 'Levels',
@@ -226,6 +229,8 @@ const P = { // Material Design icon paths (Apache 2.0) + MDI sword
   bookmark: 'M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z',
   bookmarkAdd: 'M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm-2 8h-2v2h-2v-2H9V9h2V7h2v2h2v2z',
   add: 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
+  download: 'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',
+  award: 'M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.4l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z M7 17.5V23l5-2.5 5 2.5v-5.5l-5 2.6z',
   del: 'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
   quest: 'M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z',
 };
@@ -307,13 +312,24 @@ function buildDrawer(active) {
   $('#drawer-items').innerHTML = NAV.map(x => x === '-' ? '<li class="sep"></li>' :
     `<li><a href="#/${x[0]}" class="${x[0] === active ? 'on' : ''}"><span class="di">${drawerIcon(x[1])}</span>${T[x[0]]}</a></li>`).join('');
 }
-function openDrawer(open) {
-  $('#drawer').classList.toggle('open', open);
+function openDrawer(open, fromBack) {
+  const was = $('#drawer').classList.contains('open');
+  if (open && !was) overlayPush('drawer');
+  if (!open && was && !fromBack) overlayPop();
+  $('#drawer').classList.toggle('open', open); $('#drawer').style.transform = ''; $('#scrim').style.opacity = '';
   $('#drawer').setAttribute('aria-hidden', String(!open));
   $('#scrim').hidden = !open;
 }
 $('#scrim').onclick = () => openDrawer(false);
-$('#drawer-items').addEventListener('click', e => { if (e.target.closest('a')) openDrawer(false); });
+// a drawer link replaces the drawer's history entry, so Back from the new page returns to the page under the drawer
+$('#drawer-items').addEventListener('click', e => {
+  const a = e.target.closest('a'); if (!a) return;
+  e.preventDefault();
+  $('#drawer').classList.remove('open'); $('#drawer').setAttribute('aria-hidden', 'true'); $('#scrim').hidden = true;
+  const to = a.getAttribute('href');
+  if (history.state && history.state.ov) { if (to === location.hash) history.back(); else { history.replaceState(null, '', to); onNav(); } }
+  else location.hash = to;
+});
 $('#search-btn').innerHTML = svg('search');
 $('#search-close').innerHTML = svg('back');
 let isTop = true;
@@ -338,7 +354,7 @@ function chrome({ title, top = false, tabs = null, tab = null, base = '', active
   if (tabs) {
     tb.hidden = false;
     tb.innerHTML = tabs.map(([k, label]) => `<button data-k="${k}" class="${k === tab ? 'on' : ''}">${esc(label)}</button>`).join('');
-    tb.onclick = e => { const b = e.target.closest('button'); if (b) location.replace(base + '/' + b.dataset.k); };
+    tb.onclick = e => { const b = e.target.closest('button'); if (b) { navKind = 'tab'; location.replace(base + '/' + b.dataset.k); } };
     const on = tb.querySelector('.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
   } else tb.hidden = true;
   $('#toolbar').classList.toggle('has-tabs', !!tabs);
@@ -523,20 +539,35 @@ function weaponRowInfo(w) {
   return '';
 }
 const wIcon = w => eqIcon(w.k, w.d && w.d.rar);
+// Tree rows with guide lines. A single upgrade stays in its parent's column (drawn as a straight line)
+// only when nothing else follows at that depth; branches indent. A weapon with two parents is drawn under
+// the first and shown again, dimmed, as a link under the second, so every row hangs from its real parent.
+const TREE_STEP = 20, treeX = c => 30 + c * TREE_STEP;
+const tg = (cls, c, w) => `<i class="tg ${cls}" style="left:${treeX(c)}px${w ? `;width:${w}px` : ''}"></i>`;
 function viewWeaponTree(kind) {
   if (!W_KINDS.includes(kind)) return notFound();
   chrome({ title: kindName(kind), active: 'weapons' });
   const list = DB.weapons.filter(w => w.k === kind);
   const seen = new Set(); let h = '';
-  const walk = (w, d) => {
-    if (seen.has(w.id)) return; seen.add(w.id);
-    h += row({ h: href('weapon', w.id), icon: wIcon(w), nm: esc(N(w.n)), sub: weaponRowInfo(w), style: `--d:${d}` });
-    // a straight upgrade line stays at the same depth; only branches indent
+  const guides = (open, inc, d, kids) => [...open].map(c => tg('v', c)).join('')
+    + (inc ? tg(inc.last ? 't' : 'v', inc.col) + (inc.col < d ? tg('e', inc.col, treeX(d) - 14 - treeX(inc.col)) : '') : '')
+    + (kids ? tg('b', d) : '');
+  const walk = (w, d, open, inc) => {
+    seen.add(w.id);
     const kids = (w.c || []).filter(c => WEP[c]);
-    for (const c of kids) walk(WEP[c], kids.length > 1 ? d + 1 : d);
+    h += row({ h: href('weapon', w.id), icon: guides(open, inc, d, kids.length) + wIcon(w), nm: esc(N(w.n)), sub: weaponRowInfo(w), style: `--d:${d}` });
+    const straight = kids.length === 1 && !seen.has(kids[0]) && (!inc || inc.last);
+    kids.forEach((c, i) => {
+      const last = i === kids.length - 1, kd = straight ? d : d + 1, sub = last ? open : new Set([...open, d]);
+      if (seen.has(c)) {
+        const k = WEP[c], others = k.p.filter(p => p !== w.id && WEP[p]).map(p => esc(N(WEP[p].n))).join(', ');
+        h += row({ h: href('weapon', c), icon: guides(open, { col: d, last }, kd, 0) + wIcon(k), nm: esc(N(k.n)), cls: 'ref',
+          sub: `${T.alsoFrom} ${others}`, style: `--d:${kd}` });
+      } else walk(WEP[c], kd, sub, { col: d, last });
+    });
   };
-  for (const w of list.filter(w => !w.p || !w.p.length)) walk(w, 0);
-  for (const w of list) walk(w, 0); // anything not reachable from a root
+  for (const w of list.filter(w => !w.p || !w.p.length)) walk(w, 0, new Set(), null);
+  for (const w of list) if (!seen.has(w.id)) walk(w, 0, new Set(), null); // anything not reachable from a root
   render(`<div class="list tree">${h}</div>`);
 }
 function viewWeapon(id) {
@@ -883,7 +914,7 @@ function asbNew() {
     const l = asbLoad();
     const s = { id: Date.now(), name: $('#asb-name').value.trim() || T.set, cls: document.querySelector('input[name=asb-cls]:checked').value,
       parts: {}, wslots: 0, decos: {}, tal: { sk: [[0, 0], [0, 0]], slots: 0 } };
-    l.push(s); asbSave(l); location.hash = href('asb', s.id);
+    l.push(s); asbSave(l); return href('asb', s.id);
   }]]);
 }
 function viewAsbList() {
@@ -899,7 +930,7 @@ function viewAsb(id, tab) {
   const tabs = [['equip', T.equipment], ['summary', T.summary]];
   if (!tabs.some(x => x[0] === tab)) tab = 'equip';
   chrome({ title: s.name, tabs, tab, base: href('asb', id), active: 'asb',
-    action: { icon: 'del', label: T.del, run: () => dialog(T.del + '?', esc(s.name), [[T.cancel, () => {}], ['OK', () => { asbSave(asbLoad().filter(x => x.id !== s.id)); location.replace('#/asb'); }]]) } });
+    action: { icon: 'del', label: T.del, run: () => dialog(T.del + '?', esc(s.name), [[T.cancel, () => {}], ['OK', () => { asbSave(asbLoad().filter(x => x.id !== s.id)); return { replace: '#/asb' }; }]]) } });
   if (tab === 'summary') {
     const pts = asbPoints(s);
     const df = ['Helm', 'Body', 'Arm', 'Waist', 'Leg'].reduce((a, k) => a + (ARM[s.parts[k]] ? ARM[s.parts[k]].df : 0), 0);
@@ -1022,7 +1053,7 @@ function bgStats(s) {
 function bgNew() {
   dialog(T.newBowgun, `<input id="bg-name" value="${esc(T.bowgun)} ${bgLoad().length + 1}">`, [[T.cancel, () => {}], ['OK', () => {
     const l = bgLoad(), s = { id: Date.now(), name: $('#bg-name').value.trim() || T.bowgun, lv: 1 };
-    l.push(s); bgSave(l); location.hash = href('bowgun', s.id);
+    l.push(s); bgSave(l); return href('bowgun', s.id);
   }]]);
 }
 function viewBowgunList() {
@@ -1037,7 +1068,7 @@ function viewBowgunList() {
 function viewBowgun(id) {
   const s = bgGet(id); if (!s) return notFound();
   chrome({ title: s.name, active: 'bowgun',
-    action: { icon: 'del', label: T.del, run: () => dialog(T.del + '?', esc(s.name), [[T.cancel, () => {}], ['OK', () => { bgSave(bgLoad().filter(x => x.id !== s.id)); location.replace('#/bowgun'); }]]) } });
+    action: { icon: 'del', label: T.del, run: () => dialog(T.del + '?', esc(s.name), [[T.cancel, () => {}], ['OK', () => { bgSave(bgLoad().filter(x => x.id !== s.id)); return { replace: '#/bowgun' }; }]]) } });
   let h = '<div class="list asb">';
   for (const p of BG_PARTS) {
     const w = WEP[s[p]];
@@ -1177,8 +1208,10 @@ function dialog(title, body, actions) {
   d.querySelector('.dlg-t').textContent = title;
   d.querySelector('.dlg-b').innerHTML = body;
   const a = d.querySelector('.dlg-a'); a.innerHTML = '';
-  for (const [label, fn] of actions) { const b = document.createElement('button'); b.textContent = label; b.onclick = () => { if (fn() !== false) d.hidden = true; }; a.append(b); }
-  d.hidden = false; d.onclick = e => { if (e.target === d) d.hidden = true; };
+  for (const [label, fn] of actions) { const b = document.createElement('button'); b.textContent = label; b.onclick = () => { const r = fn(); if (r !== false) closeDialog(r); }; a.append(b); }
+  d.onclick = e => { if (e.target === d) closeDialog(); };
+  if (d.hidden) overlayPush('dlg');
+  d.hidden = false;
   paintIcons(d);
   const inp = d.querySelector('input'); if (inp) inp.focus();
   return d;
@@ -1210,7 +1243,7 @@ function viewWishlist(id, tab) {
   const tabs = [['items', T.wlItems], ['mats', T.materials]];
   if (!tabs.some(x => x[0] === tab)) tab = 'items';
   chrome({ title: w.name, tabs, tab, base: href('wishlist', id), active: 'wishlists',
-    action: { icon: 'del', label: T.del, run: () => dialog(T.del + '?', esc(w.name), [[T.cancel, () => {}], ['OK', () => { wlSave(wlLoad().filter(x => x.id !== w.id)); location.replace('#/wishlists'); }]]) } });
+    action: { icon: 'del', label: T.del, run: () => dialog(T.del + '?', esc(w.name), [[T.cancel, () => {}], ['OK', () => { wlSave(wlLoad().filter(x => x.id !== w.id)); return { replace: '#/wishlists' }; }]]) } });
   const save = () => { const all = wlLoad(); all[all.findIndex(x => x.id === w.id)] = w; wlSave(all); };
   if (tab === 'items') {
     if (!w.entries.length) return render(`<div class="empty">${T.wishHint}</div>`);
@@ -1265,7 +1298,8 @@ function viewSearch() {
 // ----- settings & about
 function viewSettings() {
   chrome({ title: T.settings, top: true, active: 'settings' });
-  render(secH(T.language) + '<div class="list">' + LANGS.map(l => `<a class="li" data-lang="${l}"><span class="radio${l === lang ? ' on' : ''}"></span><div class="tx"><div class="nm">${DB.langs[l]}</div></div></a>`).join('') + `</div><div class="note">${T.languageNote}</div>`);
+  render(secH(T.language) + '<div class="list">' + LANGS.map(l => `<a class="li" data-lang="${l}"><span class="radio${l === lang ? ' on' : ''}"></span><div class="tx"><div class="nm">${DB.langs[l]}</div></div></a>`).join('') + `</div><div class="note">${T.languageNote}</div>` + installBlock());
+  bindInstall();
   V.querySelectorAll('[data-lang]').forEach(a => a.onclick = () => { setLang(a.dataset.lang); });
 }
 function viewAbout() {
@@ -1279,6 +1313,130 @@ function setLang(l) {
     route();
 }
 function notFound() { chrome({ title: T.app }); render(`<div class="empty">${T.noData}</div>`); }
+
+// ---------------------------------------------------------------- installed app (native feel)
+// Opened from the home screen the app has no browser UI, so it does what an Android app does: Back closes the
+// drawer and dialogs first, pages slide in and out, the drawer follows the finger, tabs follow a swipe, a touch
+// ripples, and the app reopens on the page it was left on.
+const LAST_KEY = 'mhtri-db-last';
+const STANDALONE = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+const IOS = /iP(hone|ad|od)/.test(navigator.platform) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+document.documentElement.classList.toggle('standalone', STANDALONE);
+let navKind = null, navN = +sessionStorage.getItem('mhtri-db-n') || 0, navTop = navN;
+
+// drawer and dialog as history entries (same URL, a state flag): Back pops them before leaving the page
+function overlayPush(kind) { history.pushState({ ov: kind, n: navN }, ''); }
+function overlayPop() { if (history.state && history.state.ov) history.back(); }
+let afterDialog = null;
+function closeDialog(r) {
+  const d = $('#dialog'); if (d.hidden) return;
+  d.hidden = true;
+  const go = () => { if (typeof r === 'string') location.hash = r; else if (r && r.replace) { navKind = 'back'; location.replace(r.replace); } };
+  if (history.state && history.state.ov === 'dlg') { afterDialog = go; history.back(); } else go();
+}
+window.addEventListener('popstate', e => {
+  const st = e.state;
+  if (!$('#dialog').hidden && !(st && st.ov === 'dlg')) $('#dialog').hidden = true;
+  if ($('#drawer').classList.contains('open') && !(st && st.ov === 'drawer')) openDrawer(false, true);
+  if (afterDialog) { const f = afterDialog; afterDialog = null; setTimeout(f); return; }
+  // landed on a leftover overlay entry (its overlay was closed by navigating away): skip it
+  if (st && st.ov && $('#dialog').hidden && !$('#drawer').classList.contains('open')) history.back();
+});
+
+// navigation: direction from a counter kept in history.state, used for the slide direction
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function onNav() {
+  const st = history.state;
+  let dir = navKind; navKind = null;
+  if (st && st.n != null) { if (!dir) dir = st.n < navN ? 'back' : 'fwd'; navN = st.n; }
+  else { navN = navTop = Math.max(navTop, navN) + 1; history.replaceState({ n: navN }, ''); dir = dir || 'fwd'; }
+  try { sessionStorage.setItem('mhtri-db-n', navTop); } catch { /* ignore */ }
+  if (!document.startViewTransition || reduceMotion.matches || !lastHash) return route();
+  const h = document.documentElement;
+  h.classList.toggle('vt-back', dir === 'back'); h.classList.toggle('vt-tab', dir === 'tab');
+  document.startViewTransition(() => route());
+}
+function startApp() {
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  // the home-screen icon opens the start page: go back to where the app was left instead
+  if (STANDALONE && !location.hash) { const last = localStorage.getItem(LAST_KEY); if (last && last !== '#/monsters') history.replaceState(null, '', last); }
+  if (!history.state || history.state.n == null) history.replaceState({ n: navN = navTop = navTop + 1 }, '');
+  else navN = history.state.n;
+  route();
+}
+
+// touch ripple on list rows, drawer items, tabs, toolbar buttons, grid cells and the FAB
+const RIPPLE = '.li, #drawer-items a, #tabs button, .tb-btn, .grid a, #fab, .dlg-a button, .chip, .btn';
+document.addEventListener('pointerdown', e => {
+  if (e.button) return;
+  const el = e.target.closest(RIPPLE); if (!el || el.matches('label.li')) return;
+  const r = el.getBoundingClientRect(), size = Math.max(r.width, r.height) * (el.classList.contains('tb-btn') ? 1 : 2.2);
+  const s = document.createElement('span'); s.className = 'rip';
+  const round = el.classList.contains('tb-btn') || el.id === 'fab';
+  s.style.cssText = `width:${size}px;height:${size}px;left:${round ? (r.width - size) / 2 : e.clientX - r.left - size / 2}px;top:${round ? (r.height - size) / 2 : e.clientY - r.top - size / 2}px`;
+  el.classList.add('rip-host'); el.append(s);
+  setTimeout(() => s.remove(), 500);
+}, { passive: true });
+
+// gestures: drag the drawer from the left edge (top-level pages) and back closed; on iOS, where an installed
+// app has no Back, a swipe from the left edge of an inner page goes back; a horizontal swipe changes tab
+const DRAWER = $('#drawer');
+let tx = null;
+const scrollsX = el => { for (; el && el !== V; el = el.parentElement) if (el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).overflowX !== 'visible') return true; return false; };
+document.addEventListener('touchstart', e => {
+  if (e.touches.length !== 1 || !$('#dialog').hidden) { tx = null; return; }
+  const t = e.touches[0], open = DRAWER.classList.contains('open');
+  tx = { x: t.clientX, y: t.clientY, t: Date.now(), mode: null, open,
+    edge: t.clientX < 24 && !open, inDrawer: open, tabs: !$('#tabs').hidden && V.contains(e.target) && !scrollsX(e.target) };
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!tx) return;
+  const t = e.touches[0], dx = t.clientX - tx.x, dy = t.clientY - tx.y;
+  if (!tx.mode) {
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+    if (Math.abs(dy) > Math.abs(dx)) { tx = null; return; }
+    tx.mode = tx.inDrawer ? 'close' : tx.edge && isTop ? 'open' : tx.edge && IOS && STANDALONE ? 'back' : tx.tabs ? 'tab' : null;
+    if (!tx.mode) { tx = null; return; }
+    if (tx.mode !== 'tab' && tx.mode !== 'back') { DRAWER.classList.add('drag'); $('#scrim').hidden = false; }
+  }
+  const w = DRAWER.offsetWidth;
+  if (tx.mode === 'open' || tx.mode === 'close') {
+    const x = tx.mode === 'open' ? Math.min(0, dx - w) : Math.min(0, dx);
+    DRAWER.style.transform = `translateX(${x}px)`; $('#scrim').style.opacity = String(1 + x / w);
+  } else if (tx.mode === 'back') V.style.transform = `translateX(${Math.max(0, dx)}px)`;
+  tx.dx = dx;
+}, { passive: true });
+document.addEventListener('touchend', () => {
+  if (!tx || !tx.mode) { tx = null; return; }
+  const { mode, dx = 0 } = tx, fast = Math.abs(dx) / (Date.now() - tx.t) > 0.5, w = DRAWER.offsetWidth;
+  DRAWER.classList.remove('drag'); tx = null;
+  if (mode === 'open' || mode === 'close') {
+    const wantOpen = mode === 'open' ? (dx > w / 2 || (fast && dx > 0)) : !(dx < -w / 3 || (fast && dx < 0));
+    DRAWER.style.transform = ''; $('#scrim').style.opacity = '';
+    if (wantOpen) openDrawer(true); else { if (mode === 'open') $('#scrim').hidden = true; else openDrawer(false); }
+  } else if (mode === 'back') {
+    V.style.transform = '';
+    if (dx > 80 || (fast && dx > 30)) history.back();
+  } else if (mode === 'tab' && (Math.abs(dx) > 90 || (fast && Math.abs(dx) > 40))) {
+    const bs = [...$('#tabs').querySelectorAll('button')], i = bs.findIndex(b => b.classList.contains('on')), j = i + (dx < 0 ? 1 : -1);
+    if (i >= 0 && bs[j]) bs[j].click();
+  }
+});
+
+// install: Chrome/Edge/Samsung offer a prompt the Settings page can show; iOS needs Share > Add to Home Screen
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (location.hash === '#/settings') route(); });
+window.addEventListener('appinstalled', () => { installEvt = null; snack(T.installed); });
+function installBlock() {
+  if (STANDALONE) return '';
+  if (installEvt) return secH(T.install) + `<div class="list"><a class="li" id="install-btn">${svg('download', 'ic')}<div class="tx"><div class="nm">${T.installApp}</div><div class="sub">${T.installSub}</div></div></a></div>`;
+  if (IOS) return secH(T.install) + `<div class="note">${T.installIOS}</div>`;
+  return secH(T.install) + `<div class="note">${T.installOther}</div>`;
+}
+function bindInstall() {
+  const b = $('#install-btn'); if (!b || !installEvt) return;
+  b.onclick = async () => { installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; route(); };
+}
 
 // ---------------------------------------------------------------- router
 const scrollPos = {};
@@ -1327,9 +1485,10 @@ function route() {
   }
   window.scrollTo(0, scrollPos[hash] || 0);
   lastHash = hash;
+  try { localStorage.setItem(LAST_KEY, hash); } catch { /* private mode */ }
 }
-window.addEventListener('hashchange', route);
-route();
+window.addEventListener('hashchange', onNav);
+startApp();
 
 // offline cache when served over http(s) (file:// already works offline)
 // a new version is noticed when the service worker's cache name changes (the build derives it from the content):
