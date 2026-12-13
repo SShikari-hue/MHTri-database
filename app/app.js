@@ -1614,7 +1614,9 @@ startApp();
 // a new version is noticed when the service worker's cache name changes (the build derives it from the content):
 // the new worker takes over at once, and a snackbar offers to reload into it
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('sw.js').then(reg => {
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    // an installed app may stay open for days: look for a new version whenever it comes back to the foreground
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
     reg.addEventListener('updatefound', () => {
       const w = reg.installing;
       if (w) w.addEventListener('statechange', () => { if (w.state === 'activated' && hadController) updateSnack(); });
