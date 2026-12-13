@@ -1368,6 +1368,8 @@ function renderSearch(q) {
   if (is.length) res.push(secH(T.items) + is.map(([id, it]) => itemRow(id, it)).join(''));
   const ds = DB.decos.filter(d => hit(d.n)).slice(0, 40);
   if (ds.length) res.push(secH(T.decos) + ds.map(d => row({ h: href('deco', d.id), icon: decoIcon(d), nm: esc(N(d.n)) })).join(''));
+  const aws = (DB.awards || []).filter(x => hit(x.n));
+  if (aws.length) res.push(secH(T.awards) + aws.map(x => row({ h: href('award', x.id), icon: awIcon(x), nm: esc(N(x.n)), sub: esc(awCond(x)) })).join(''));
   const sk = DB.skills[lang].map((n, i) => [i, n]).filter(([i]) => i > 0 && LANGS.some(l => (DB.skills[l][i] || '').toLowerCase().includes(q)));
   if (sk.length) res.push(secH(T.skills) + sk.map(([i, n]) => row({ h: href('skill', i), icon: svg('star', 'ic'), nm: esc(n) })).join(''));
   render(res.length ? '<div class="list">' + res.join('') + '</div>' : `<div class="empty">${T.noResults}</div>`);
