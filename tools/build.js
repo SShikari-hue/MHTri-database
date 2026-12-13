@@ -285,6 +285,12 @@ if (X.mapnames) {
   for (const g of X.gathering || []) { if (g.n) g.n = full(g.n); for (const s of g.sets) if (s.n) s.n = full(s.n); }
   delete X.mapnames;
 }
+// element and status icons of the equipment status sheet (tools/disc/menuicons.js) replace the HUD variants
+if (X.menuicons && X.menuicons.el) {
+  X.menuicons.el.forEach((u, i) => { DB.elicon[3 + i] = u; });
+  Object.assign(DB.ailicon, X.menuicons.ail);
+  delete X.menuicons.el; delete X.menuicons.ail;
+}
 Object.assign(DB, X);
 
 // images: the large embedded ones (monster renders and icons) become files in app/img, named by content, so data.js

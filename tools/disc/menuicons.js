@@ -9,6 +9,10 @@
 //     star   v_iro00   1,28  26x25 the red star of the village rank / request screens
 //   slots: the decoration slot marks of the equipment screens (lsp_ideco_slot1_base / lsp_equip_ideco_tama, menu02):
 //     sprite 0x8B8 empty slot, 0x8BC slot holding a jewel, 0x8C2 no slot
+//   el / ail: the equipment status sheet's element and status icons (decomp menu/menu_infomation.cpp
+//     status_element_icon {18,20,24,26,22,-1} by element type 1 fire, 2 water, 3 thunder, 4 dragon, 5 ice, then
+//     status_ailment_icon {8,6,9,-1} for poison, paralysis, sleep): icon01 20px cells drawn by draw_tex_icon_square.
+//     The two tables are found in main.dol by their shape (5 cells, -1, 0, 0, 3 cells, -1).
 //   quest: icon01 20px status cell 40 (atlas_cell20_uv_get: 12 a row from v 20), the parchment with the red seal,
 //     the icon the user picked for quests
 //   skill: the mark of each active skill on status page 3 (lsp_status_p3_skill_x2_iconita, sprite 0x623 of
@@ -48,7 +52,22 @@ const cell20 = (c, name = 'icon01') => {
   for (let y = 0; y < 20; y++) t.px.copy(px, y * 80, ((v0 + y) * t.w + u0) * 4, ((v0 + y) * t.w + u0 + 20) * 4);
   return 'data:image/png;base64,' + png(20, 20, px).toString('base64');
 };
+const fsx = require('fs');
+const dol = fsx.readFileSync(path.join(disc, 'sys/main.dol'));
+let st = null;
+for (let o = 0; o + 12 <= dol.length; o++) {
+  const w = dol.subarray(o, o + 12);
+  if (w[5] !== 0xFF || w[6] || w[7] || w[11] !== 0xFF) continue;
+  const e = [...w.subarray(0, 5)], a = [...w.subarray(8, 11)];
+  if (e.every(v => v >= 12 && v < 36) && new Set(e).size === 5 && a.every(v => v < 12) && new Set(a).size === 3) {
+    if (st) throw new Error('status icon tables not unique'); st = { e, a };
+  }
+}
+if (!st) throw new Error('status icon tables not found in main.dol');
 const out = {
+  // app order: fire, water, thunder, ice, dragon (game types 1, 2, 3, 5, 4)
+  el: [0, 1, 2, 4, 3].map(t => cell20(st.e[t])),
+  ail: { poison: cell20(st.a[0]), para: cell20(st.a[1]), sleep: cell20(st.a[2]) },
   quest: cell20(40),
   skill: sprite(0x623),
   slot: sprite(0x8B8), slotFull: sprite(0x8BC), slotNone: sprite(0x8C2),
