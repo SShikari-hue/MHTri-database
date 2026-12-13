@@ -44,7 +44,7 @@ const TXT = constLiteral(matsIdx, 'TXT');
 const weakHtml = read(WEAK);
 const weakJs = [...weakHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => s.includes('const DATA'));
 const W = {};
-for (const n of ['DATA', 'I18N', 'OFFICIAL', 'ZONES', 'BREAKS', 'RANKHP', 'ALT', 'WEAPONS', 'ELICON', 'AILICON', 'TRAPICON'])
+for (const n of ['DATA', 'I18N', 'OFFICIAL', 'ZONES', 'BREAKS', 'RANKHP', 'ALT', 'WEAPONS', 'ELICON', 'AILICON'])
   W[n] = constLiteral(weakJs, n);
 
 // ---------- monsters ----------
@@ -117,7 +117,7 @@ const DB = {
   v: new Date().toISOString().slice(0, 10),
   langs: { it: 'Italiano', en: 'English', fr: 'Français', es: 'Español', de: 'Deutsch' },
   el: W.OFFICIAL.el, ailn: W.OFFICIAL.ail,
-  elicon: W.ELICON, ailicon: W.AILICON, trapicon: W.TRAPICON,
+  elicon: W.ELICON, ailicon: W.AILICON,
   kinds, terms: M.terms,
   monsters, items, weapons,
   armor: M.armor, series: M.series, decos: M.decos,
@@ -288,8 +288,9 @@ if (X.mapnames) {
 // element and status icons of the equipment status sheet (tools/disc/menuicons.js) replace the HUD variants
 if (X.menuicons && X.menuicons.el) {
   X.menuicons.el.forEach((u, i) => { DB.elicon[3 + i] = u; });
+  X.menuicons.hit.forEach((u, i) => { DB.elicon[i] = u; });
   Object.assign(DB.ailicon, X.menuicons.ail);
-  delete X.menuicons.el; delete X.menuicons.ail;
+  delete X.menuicons.el; delete X.menuicons.ail; delete X.menuicons.hit;
 }
 Object.assign(DB, X);
 

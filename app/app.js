@@ -482,7 +482,7 @@ function trapBlock(m) {
     const at = (b, n) => Math.max(S.floor, b - S.step * (n - 1));
     let n = 1; while (n < 6 && r.some(b => at(b, n) > S.floor)) n++;
     for (let i = 1; i <= n; i++) {
-      h += `<tr><td>${i === 1 ? `<img class="ic" src="${DB.trapicon[k]}" alt="">${esc(G[k])}` : `<span style="padding-left:26px"></span>`} <small>${T.attempt} ${i}${i === n ? '+' : ''}</small></td>${r.map(b => `<td>${sec(at(b, i))}</td>`).join('')}</tr>`;
+      h += `<tr><td>${i === 1 ? `${itemIcon(k === 'pit' ? 3 : 4)}${esc(G[k])}` : `<span style="padding-left:26px"></span>`} <small>${T.attempt} ${i}${i === n ? '+' : ''}</small></td>${r.map(b => `<td>${sec(at(b, i))}</td>`).join('')}</tr>`;
     }
   }
   return secH(T.traps) + h + '</tbody></table></div>';

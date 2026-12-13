@@ -16,6 +16,8 @@
 //     Stun and exhaustion have no weapon status, so the sheet has no cell for them: they are the HUD's own cells,
 //     icon01 20px cell 7 (the dizzy stars, first of cockpit_skill_icon_cells, the player status row) and cell 42
 //     (the panting face).
+//   hit: the damage kinds of the monster hitzone tables, icon01's top row of weapon-kind cells (atlas_icon_uv_get:
+//     20px, v 0): cut = column 1 (long sword), impact = column 4 (hammer), shot = column 7 (bowgun)
 //   quest: icon01 20px status cell 40 (atlas_cell20_uv_get: 12 a row from v 20), the parchment with the red seal,
 //     the icon the user picked for quests
 //   skill: the mark of each active skill on status page 3 (lsp_status_p3_skill_x2_iconita, sprite 0x623 of
@@ -67,7 +69,11 @@ for (let o = 0; o + 12 <= dol.length; o++) {
   }
 }
 if (!st) throw new Error('status icon tables not found in main.dol');
+const row0 = c => { const t = decode(icon.b, texInfo(icon.b, icon.tex.icon01), pltColors(icon.b, icon.plt.icon01)), px = Buffer.alloc(1600);
+  for (let y = 0; y < 20; y++) t.px.copy(px, y * 80, (y * t.w + c * 20) * 4, (y * t.w + c * 20 + 20) * 4);
+  return 'data:image/png;base64,' + png(20, 20, px).toString('base64'); };
 const out = {
+  hit: [row0(1), row0(4), row0(7)],
   // app order: fire, water, thunder, ice, dragon (game types 1, 2, 3, 5, 4)
   el: [0, 1, 2, 4, 3].map(t => cell20(st.e[t])),
   ail: { poison: cell20(st.a[0]), para: cell20(st.a[1]), sleep: cell20(st.a[2]), stun: cell20(7), exhaust: cell20(42) },
