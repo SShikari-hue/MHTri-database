@@ -7,6 +7,8 @@
 //     fleet  v_c8_00 873,199 62x56  the boat of the Fishing Fleet (Argosy captain's dock) menu
 //     farm   v_c8_00 939,200 65x54  the tree of the Moga Farm menu
 //     star   v_iro00   1,28  26x25 the red star of the village rank / request screens
+//   slots: the decoration slot marks of the equipment screens (lsp_ideco_slot1_base / lsp_equip_ideco_tama, menu02):
+//     sprite 0x8B8 empty slot, 0x8BC slot holding a jewel, 0x8C2 no slot
 //   quest: icon01 20px status cell 40 (atlas_cell20_uv_get: 12 a row from v 20), the parchment with the red seal,
 //     the icon the user picked for quests
 //   skill: the mark of each active skill on status page 3 (lsp_status_p3_skill_x2_iconita, sprite 0x623 of
@@ -49,6 +51,7 @@ const cell20 = (c, name = 'icon01') => {
 const out = {
   quest: cell20(40),
   skill: sprite(0x623),
+  slot: sprite(0x8B8), slotFull: sprite(0x8BC), slotNone: sprite(0x8C2),
   fleet: crop('v_c8_00', 873, 199, 62, 56),
   farm: crop('v_c8_00', 939, 200, 65, 54),
   star: crop('v_iro00', 1, 28, 26, 25),

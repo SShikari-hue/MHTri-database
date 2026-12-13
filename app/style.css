@@ -162,6 +162,9 @@ table.dmg td .ic { width: 20px; height: 20px; vertical-align: middle; margin-rig
 .sharpbox small { color: var(--text2); margin-left: 8px; }
 .grid a img.gi { width: 48px; height: 48px; }
 .slots { letter-spacing: 1px; color: var(--text2); font-size: 14px; }
+.slotimgs { display: inline-flex; align-items: center; gap: 1px; vertical-align: middle; }
+.slotimgs img.slot { height: 16px; width: 16px; }
+.slotimgs img.slot.none { width: auto; margin: 0 4px; }
 .el-ic { width: 18px; height: 18px; vertical-align: -3px; margin-right: 2px; }
 .atk { font-size: 14px; color: var(--prop); }
 .tree .li { padding-left: calc(16px + var(--d, 0) * 20px); }

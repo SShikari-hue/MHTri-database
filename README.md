@@ -70,7 +70,7 @@ node tools/disc/talismans.js --disc <disc>/DATA # talisman names (data00 block 3
 node tools/disc/fleet.js --disc <disc>/DATA     # fishing fleet voyages, catch tables, Voyage Aids (main.dol)
 node tools/disc/farm.js --disc <disc>/DATA      # farm sections, goods and their Resources cost, boost items (main.dol)
 node tools/disc/awards.js  --disc <disc>/DATA   # Guild Card awards: names, descriptions, icons (icon01 atlas), the quest / item / monster / equipment lists their checks use (main.dol)
-node tools/disc/menuicons.js --disc <disc>/DATA   # game marks: active-skill diamond (layout sprite 0x623), quest parchment (icon01), Fleet boat, Farm tree, red star
+node tools/disc/menuicons.js --disc <disc>/DATA   # game marks: decoration slots (empty / jewel / none), active-skill diamond (layout sprite 0x623), quest parchment (icon01), Fleet boat, Farm tree, red star
 node tools/disc/combos.js  --disc <disc>/DATA   # combination list (main.dol lb_combo_recipe_tbl / index / yield odds / base rates)
 node tools/disc/quests.js  --disc <disc>/DATA   # 162 quests (05/quest00/01/03_*.bin), map and monster names, ecology, HP scale per level
 ```

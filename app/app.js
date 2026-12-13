@@ -398,7 +398,13 @@ const secH = (t, r = '', icon = '') => `<div class="sec">${icon}${esc(t)}${r ? `
 const prop = (k, v) => `<div class="prop"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`;
 const monIcon = m => `<img class="ic" src="${m.icon}" alt="">`;
 const rarCol = r => `var(--r${Math.min(11, Math.max(1, r || 1))})`;
-const slotsTxt = n => n ? '◯'.repeat(n) + '—'.repeat(3 - n) : '———';
+// decoration slots drawn with the equipment screen's own marks (tools/disc/menuicons.js): `used` slots hold a jewel,
+// then the empty ones, then one "no slot" mark per missing slot up to 3 (`none` false leaves those out)
+const slotImg = k => `<img class="slot${k === 'slotNone' ? ' none' : ''}" src="${(DB.menuicons || {})[k]}" alt="">`;
+const slotsTxt = (n, used = 0, none = true) => {
+  if (!(DB.menuicons || {}).slot) return n ? '◯'.repeat(n) + (none ? '—'.repeat(3 - n) : '') : none ? '———' : '';
+  return `<span class="slotimgs" title="${n}">` + slotImg('slotFull').repeat(Math.min(used, n)) + slotImg('slot').repeat(Math.max(0, n - used)) + (none ? slotImg('slotNone').repeat(3 - n) : '') + '</span>';
+};
 function matRows(cr) {
   if (!cr) return '';
   return Object.entries(cr).map(([id, q]) => {
@@ -994,15 +1000,15 @@ function viewAsb(id, tab) {
   const decoRows = k => {
     const free = asbSlots(s, k) - asbUsed(s, k);
     let r = (s.decos[k] || []).map((d, i) => DEC[d] ? `<div class="li dense sub-li">${decoIcon(DEC[d])}<div class="tx"><div class="nm">${esc(N(DEC[d].n))}</div><div class="sub">${DEC[d].sk.map(([t, p]) => `${esc(DB.skills[lang][t])} ${p > 0 ? '+' : ''}${p}`).join(', ')}</div></div><button class="xbtn" data-rm="${k}:${i}">${svg('close')}</button></div>` : '').join('');
-    if (free > 0) r += `<a class="li dense sub-li add" href="${href('asb-deco', s.id, k)}">${svg('add', 'ic')}<div class="tx"><div class="nm">${T.addDeco}</div><div class="sub">${T.freeSlots}: ${slotsTxt(free).replace(/—/g, '')}</div></div></a>`;
+    if (free > 0) r += `<a class="li dense sub-li add" href="${href('asb-deco', s.id, k)}">${svg('add', 'ic')}<div class="tx"><div class="nm">${T.addDeco}</div><div class="sub">${T.freeSlots}: ${slotsTxt(free, 0, false)}</div></div></a>`;
     return r;
   };
   // weapon slots
-  h += secH(T.weapon) + `<div class="li">${gi('weapon')}<div class="tx"><div class="nm">${T.slots}</div><div class="sub slots">${slotsTxt(s.wslots)}</div></div><div class="qty"><button data-ws="-1">−</button><b>${s.wslots}</b><button data-ws="1">+</button></div></div>` + decoRows('wpn');
+  h += secH(T.weapon) + `<div class="li">${gi('weapon')}<div class="tx"><div class="nm">${T.slots}</div><div class="sub slots">${slotsTxt(s.wslots, asbUsed(s, 'wpn'))}</div></div><div class="qty"><button data-ws="-1">−</button><b>${s.wslots}</b><button data-ws="1">+</button></div></div>` + decoRows('wpn');
   h += secH(T.armor);
   for (const k of ['Helm', 'Body', 'Arm', 'Waist', 'Leg']) {
     const a = ARM[s.parts[k]];
-    h += a ? `<div class="li"><a href="${href('asb-pick', s.id, k)}" style="display:contents">${eqIcon(a.k, a.rar)}<div class="tx"><div class="nm">${esc(N(a.n))}</div><div class="sub">${T.defense} ${a.df} · <span class="slots">${slotsTxt(a.sl)}</span> · ${a.sk.map(([t, p]) => `${esc(DB.skills[lang][t])} ${p > 0 ? '+' : ''}${p}`).join(', ')}</div></div></a><button class="xbtn" data-rp="${k}">${svg('close')}</button></div>`
+    h += a ? `<div class="li"><a href="${href('asb-pick', s.id, k)}" style="display:contents">${eqIcon(a.k, a.rar)}<div class="tx"><div class="nm">${esc(N(a.n))}</div><div class="sub">${T.defense} ${a.df} · <span class="slots">${slotsTxt(a.sl, asbUsed(s, k))}</span> · ${a.sk.map(([t, p]) => `${esc(DB.skills[lang][t])} ${p > 0 ? '+' : ''}${p}`).join(', ')}</div></div></a><button class="xbtn" data-rp="${k}">${svg('close')}</button></div>`
       : `<a class="li" href="${href('asb-pick', s.id, k)}">${eqIcon(k, 1)}<div class="tx"><div class="nm" style="color:var(--text2)">${esc(N(DB.terms[k]))}</div><div class="sub">${T.choose}</div></div></a>`;
     if (a) h += decoRows(k);
   }
