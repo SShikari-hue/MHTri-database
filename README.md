@@ -70,7 +70,7 @@ node tools/disc/talismans.js --disc <disc>/DATA # talisman names (data00 block 3
 node tools/disc/fleet.js --disc <disc>/DATA     # fishing fleet voyages, catch tables, Voyage Aids (main.dol)
 node tools/disc/farm.js --disc <disc>/DATA      # farm sections, goods and their Resources cost, boost items (main.dol)
 node tools/disc/awards.js  --disc <disc>/DATA   # Guild Card awards: names, descriptions, icons (icon01 atlas), the quest / item / monster / equipment lists their checks use (main.dol)
-node tools/disc/menuicons.js --disc <disc>/DATA   # village menu glyphs (Fishing Fleet boat, Farm tree, red star) from 04/village_ita.brres
+node tools/disc/menuicons.js --disc <disc>/DATA   # game marks: active-skill diamond (layout sprite 0x623), quest parchment (icon01), Fleet boat, Farm tree, red star
 node tools/disc/combos.js  --disc <disc>/DATA   # combination list (main.dol lb_combo_recipe_tbl / index / yield odds / base rates)
 node tools/disc/quests.js  --disc <disc>/DATA   # 162 quests (05/quest00/01/03_*.bin), map and monster names, ecology, HP scale per level
 ```
@@ -105,7 +105,7 @@ Done
 - [x] Native feel when installed: PNG / maskable / Apple icons, safe areas, Back closes overlays, page transitions, drawer and tab swipes, touch ripple, resume on the last page (`tools/icons/render.ps1` draws the icons)
 - [x] Weapon tree drawn with guide lines; a weapon with two parents (the (M)/(V) upgrades) appears under both
 - [x] Awards: the 24 Guild Card awards with their conditions from `lb_award_check_all` the lists from the PAL `main.dol` and the icons of the Guild Card award grid (`tools/disc/awards.js`)
-- [x] Game icons everywhere: quests without a large monster show their goal target (item to deliver or small monster), sections and links use game art (Map, Book of Combos, jewel, village menu glyphs) instead of generic symbols
+- [x] Game icons everywhere: quests without a large monster show their goal target (item to deliver or small monster), sections and links use game art (Map, Book of Combos, the status screen's active-skill diamond, the quest parchment, village menu glyphs) instead of generic symbols
 
 - [x] Full map names, taken from the game's own quest titles and dialogue and checked per language (`tools/disc/mapnames.js`); Underwater Ruin, and the Land Arena in Italian, French and Spanish, never appear in full and keep the short names
 

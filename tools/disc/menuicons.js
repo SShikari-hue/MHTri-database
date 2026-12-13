@@ -7,10 +7,16 @@
 //     fleet  v_c8_00 873,199 62x56  the boat of the Fishing Fleet (Argosy captain's dock) menu
 //     farm   v_c8_00 939,200 65x54  the tree of the Moga Farm menu
 //     star   v_iro00   1,28  26x25 the red star of the village rank / request screens
+//   quest: icon01 20px status cell 40 (atlas_cell20_uv_get: 12 a row from v 20), the parchment with the red seal,
+//     the icon the user picked for quests
+//   skill: the mark of each active skill on status page 3 (lsp_status_p3_skill_x2_iconita, sprite 0x623 of
+//     com_data.rso lsp_data: 0x24-byte _SPR_DATA_ records, +0x12 texture slot, +0x14/+0x18 uv, +0x1C RGBA tint).
+//     Texture slots follow main.dol's name list: 0 icon, 1 icon01, 2 icon_m, 3-6 waku00-03, 7-9 menu00-02; the
+//     award icons' sprite 0xB5C (slot 1, v 160) and this one (slot 7, a diamond in menu00) check the order.
 // Usage: node tools/disc/menuicons.js --disc <extracted disc DATA dir>
 'use strict';
 const path = require('path');
-const { discDir, writeJson } = require('./lib');
+const { discDir, writeJson, readRso } = require('./lib');
 const { readBrres, texInfo, pltColors, decode, png } = require('./brres');
 
 const disc = discDir();
@@ -22,7 +28,27 @@ const crop = (n, x0, y0, w, h) => {
   for (let y = 0; y < h; y++) t.px.copy(px, ((oy + y) * s + ox) * 4, ((y0 + y) * t.w + x0) * 4, ((y0 + y) * t.w + x0 + w) * 4);
   return 'data:image/png;base64,' + png(s, s, px).toString('base64');
 };
+// a layout sprite: its texture cell tinted with its colour, as the game draws it
+const SLOT = ['icon', 'icon01', 'icon_m', 'waku00', 'waku01', 'waku02', 'waku03', 'menu00', 'menu01', 'menu02'];
+const menu = readBrres(path.join(disc, 'files/04/menu_ita.brres')), icon = readBrres(path.join(disc, 'files/04/icon_ita.brres'));
+const rso = readRso(path.join(disc, 'files/01/com_data.rso'));
+const sprite = id => {
+  const b = rso.b, o = rso.exports.lsp_data + id * 0x24, name = SLOT[b[o + 0x12]];
+  const src = [menu, icon, br].find(x => x.tex[name]);
+  const t = decode(src.b, texInfo(src.b, src.tex[name]), pltColors(src.b, src.plt[name]));
+  const u0 = b.readInt16BE(o + 0x14), v0 = b.readInt16BE(o + 0x16), w = b.readInt16BE(o + 0x18) - u0, h = b.readInt16BE(o + 0x1A) - v0, c = [b[o + 0x1C], b[o + 0x1D], b[o + 0x1E]];
+  const px = Buffer.alloc(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const si = ((v0 + y) * t.w + u0 + x) * 4, di = (y * w + x) * 4; for (let k = 0; k < 3; k++) px[di + k] = t.px[si + k] * c[k] / 255; px[di + 3] = t.px[si + 3]; }
+  return 'data:image/png;base64,' + png(w, h, px).toString('base64');
+};
+const cell20 = (c, name = 'icon01') => {
+  const t = decode(icon.b, texInfo(icon.b, icon.tex[name]), pltColors(icon.b, icon.plt[name])), u0 = (c % 12) * 20, v0 = (Math.floor(c / 12) + 1) * 20, px = Buffer.alloc(20 * 20 * 4);
+  for (let y = 0; y < 20; y++) t.px.copy(px, y * 80, ((v0 + y) * t.w + u0) * 4, ((v0 + y) * t.w + u0 + 20) * 4);
+  return 'data:image/png;base64,' + png(20, 20, px).toString('base64');
+};
 const out = {
+  quest: cell20(40),
+  skill: sprite(0x623),
   fleet: crop('v_c8_00', 873, 199, 62, 56),
   farm: crop('v_c8_00', 939, 200, 65, 54),
   star: crop('v_iro00', 1, 28, 26, 25),
