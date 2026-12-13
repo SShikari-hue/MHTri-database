@@ -290,13 +290,13 @@ const itemIcon = (id, cls = 'ic') => {
 };
 const KIND_ICON = { GS: 'sword', LS: 'sword', SnS: 'sword', Hammer: 'sword', Lance: 'sword', SwAxe: 'sword', Frame: 'gun', Barrel: 'gun', Stock: 'gun' };
 // game icons for things that have no item of their own: an item cell standing for them in the game (the Map, the
-// Book of Combos, an objet for furnishings, the jewel cell in red, a ruby, for skills), the game's own marks (the quest parchment)
+// Book of Combos, an objet for furnishings, the Rathalos Ruby for skills), the game's own marks (the quest parchment)
 // or a village menu glyph (tools/disc/menuicons.js)
 const cellIcon = (ic, col, cls = 'ic') => { const u = iconURL(ic, col); return u ? `<img class="${cls}" src="${u}" alt="">` : `<img class="${cls}" src="${BLANK}" data-ic="${ic}:${col}" alt="">`; };
 const MI = DB.menuicons || {};
 const GI = {
   map: c => itemIcon(42, c), combo: c => itemIcon(575, c), item: c => itemIcon(13, c), quest: c => MI.quest ? `<img class="${c} px" src="${MI.quest}" alt="">` : itemIcon(109, c),
-  decor: c => itemIcon(513, c), deco: c => itemIcon(447, c), skill: c => cellIcon(40, 1, c),
+  decor: c => itemIcon(513, c), deco: c => itemIcon(447, c), skill: c => itemIcon(174, c),
   weapon: c => eqIcon('GS', 0, c), armor: c => eqIcon('Body', 0, c), asb: c => eqIcon('Helm', 0, c), bowgun: c => eqIcon('Frame', 0, c),
   talisman: c => itemIcon(440, c), award: c => DB.awards && DB.awards[22] ? awIcon(DB.awards[22], c) : svg('award', c),
   fleet: c => MI.fleet ? `<img class="${c} glyph" src="${MI.fleet}" alt="">` : svg('map', c),

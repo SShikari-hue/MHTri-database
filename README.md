@@ -105,7 +105,7 @@ Done
 - [x] Native feel when installed: PNG / maskable / Apple icons, safe areas, Back closes overlays, page transitions, drawer and tab swipes, touch ripple, resume on the last page (`tools/icons/render.ps1` draws the icons)
 - [x] Weapon tree drawn with guide lines; a weapon with two parents (the (M)/(V) upgrades) appears under both
 - [x] Awards: the 24 Guild Card awards with their conditions from `lb_award_check_all` the lists from the PAL `main.dol` and the icons of the Guild Card award grid (`tools/disc/awards.js`)
-- [x] Game icons everywhere: quests without a large monster show their goal target (item to deliver or small monster), sections and links use game art (Map, Book of Combos, a red jewel (a ruby) for the Skills section, the quest parchment, village menu glyphs) instead of generic symbols
+- [x] Game icons everywhere: quests without a large monster show their goal target (item to deliver or small monster), sections and links use game art (Map, Book of Combos, the Rathalos Ruby for the Skills section, the quest parchment, village menu glyphs) instead of generic symbols
 
 - [x] Full map names, taken from the game's own quest titles and dialogue and checked per language (`tools/disc/mapnames.js`); Underwater Ruin, and the Land Arena in Italian, French and Spanish, never appear in full and keep the short names
 
