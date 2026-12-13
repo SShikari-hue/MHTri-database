@@ -290,13 +290,13 @@ const itemIcon = (id, cls = 'ic') => {
 };
 const KIND_ICON = { GS: 'sword', LS: 'sword', SnS: 'sword', Hammer: 'sword', Lance: 'sword', SwAxe: 'sword', Frame: 'gun', Barrel: 'gun', Stock: 'gun' };
 // game icons for things that have no item of their own: an item cell standing for them in the game (the Map, the
-// Book of Combos, an objet for furnishings, the jewel cell in white for skills), the game's own marks (the quest parchment)
+// Book of Combos, an objet for furnishings, the jewel cell in red, a ruby, for skills), the game's own marks (the quest parchment)
 // or a village menu glyph (tools/disc/menuicons.js)
 const cellIcon = (ic, col, cls = 'ic') => { const u = iconURL(ic, col); return u ? `<img class="${cls}" src="${u}" alt="">` : `<img class="${cls}" src="${BLANK}" data-ic="${ic}:${col}" alt="">`; };
 const MI = DB.menuicons || {};
 const GI = {
   map: c => itemIcon(42, c), combo: c => itemIcon(575, c), item: c => itemIcon(13, c), quest: c => MI.quest ? `<img class="${c} px" src="${MI.quest}" alt="">` : itemIcon(109, c),
-  decor: c => itemIcon(513, c), deco: c => itemIcon(447, c), skill: c => cellIcon(40, 0, c),
+  decor: c => itemIcon(513, c), deco: c => itemIcon(447, c), skill: c => cellIcon(40, 1, c),
   weapon: c => eqIcon('GS', 0, c), armor: c => eqIcon('Body', 0, c), asb: c => eqIcon('Helm', 0, c), bowgun: c => eqIcon('Frame', 0, c),
   talisman: c => itemIcon(440, c), award: c => DB.awards && DB.awards[22] ? awIcon(DB.awards[22], c) : svg('award', c),
   fleet: c => MI.fleet ? `<img class="${c} glyph" src="${MI.fleet}" alt="">` : svg('map', c),
@@ -717,7 +717,7 @@ const treeName = t => DB.skills[lang][t];
 function viewSkills() {
   chrome({ title: T.skills, top: true, active: 'skills' });
   const ids = DB.skills[lang].map((n, i) => i).filter(i => i > 0 && DB.acts.some(a => a[0] === i)).sort((a, b) => treeName(a).localeCompare(treeName(b), lang));
-  render('<div class="list">' + ids.map(t => row({ h: href('skill', t), icon: gi('skill'), nm: esc(treeName(t)),
+  render('<div class="list">' + ids.map(t => row({ h: href('skill', t), nm: esc(treeName(t)),
     sub: DB.acts.filter(a => a[0] === t && a[1] > 0).map(a => esc(DB.actn[lang][a[2]])).join(', ') })).join('') + '</div>');
 }
 function viewSkill(t) {
@@ -991,7 +991,7 @@ function viewAsb(id, tab) {
     const trees = Object.entries(pts).filter(([, p]) => p).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
     const active = trees.map(([t, p]) => [t, asbActive(+t, p)]).filter(x => x[1]);
     let h = `<div class="props">${prop(T.defense, df)}${prop(T.skills, active.length)}</div>`;
-    h += secH(T.activations) + '<div class="list">' + (active.length ? active.map(([t, a]) => row({ h: href('skill', t), icon: gi('skill'), nm: esc(DB.actn[lang][a[2]]), sub: esc(DB.skills[lang][t]), val: `<span class="pts ${a[1] < 0 ? 'neg' : 'pos'}">${a[1] > 0 ? '+' : ''}${a[1]}</span>`, cls: 'dense' })).join('') : `<div class="empty">${T.none}</div>`) + '</div>';
+    h += secH(T.activations) + '<div class="list">' + (active.length ? active.map(([t, a]) => row({ h: href('skill', t), nm: esc(DB.actn[lang][a[2]]), sub: esc(DB.skills[lang][t]), val: `<span class="pts ${a[1] < 0 ? 'neg' : 'pos'}">${a[1] > 0 ? '+' : ''}${a[1]}</span>`, cls: 'dense' })).join('') : `<div class="empty">${T.none}</div>`) + '</div>';
     h += secH(T.points.charAt(0).toUpperCase() + T.points.slice(1)) + '<div class="list">' + trees.map(([t, p]) => row({ h: href('skill', t), nm: esc(DB.skills[lang][t]), val: `<span class="pts ${p < 0 ? 'neg' : 'pos'}">${p > 0 ? '+' : ''}${p}</span>`, cls: 'dense' })).join('') + '</div>';
     h += `<div class="note">${T.torsoNote}</div>`;
     return render(h);
@@ -1138,7 +1138,7 @@ function viewBowgun(id) {
   h += secH(T.skills) + '<div class="list">' + BG_SKILLS.map(acts => {
     const t = actTree(acts[0]); if (t == null) return '';
     const cur = s.sk[t] || 0;
-    return `<label class="li dense">${gi('skill')}<div class="tx"><div class="nm">${esc(DB.skills[lang][t])}</div></div>`
+    return `<label class="li dense"><div class="tx"><div class="nm">${esc(DB.skills[lang][t])}</div></div>`
       + `<select data-sk="${t}" class="bg-sel"><option value="0">—</option>${acts.map(a => `<option value="${a}" ${cur === a ? 'selected' : ''}>${esc(DB.actn[lang][a])}</option>`).join('')}</select></label>`;
   }).join('') + '</div>';
   const st = bgStats(s);
@@ -1201,7 +1201,7 @@ function viewTalismans(tab, tree) {
   const best = {};
   for (const r of l) for (const [t, p] of [[r[2], r[3]], [r[4], r[5]]]) if (t && p > 0) best[t] = Math.max(best[t] || 0, p);
   const trees = Object.keys(best).map(Number).sort((a, b) => DB.skills[lang][a].localeCompare(DB.skills[lang][b], lang));
-  h += secH(T.skills, trees.length) + '<div class="list">' + trees.map(t => row({ h: href('talismans', tab, t), icon: gi('skill'), nm: esc(DB.skills[lang][t]), val: '+' + best[t], cls: 'dense' })).join('') + '</div>';
+  h += secH(T.skills, trees.length) + '<div class="list">' + trees.map(t => row({ h: href('talismans', tab, t), nm: esc(DB.skills[lang][t]), val: '+' + best[t], cls: 'dense' })).join('') + '</div>';
   render(h);
 }
 function viewTalismanSkill(item, t) {
@@ -1402,7 +1402,7 @@ function renderSearch(q) {
   const aws = (DB.awards || []).filter(x => hit(x.n));
   if (aws.length) res.push(secH(T.awards) + aws.map(x => row({ h: href('award', x.id), icon: awIcon(x), nm: esc(N(x.n)), sub: esc(awCond(x)) })).join(''));
   const sk = DB.skills[lang].map((n, i) => [i, n]).filter(([i]) => i > 0 && LANGS.some(l => (DB.skills[l][i] || '').toLowerCase().includes(q)));
-  if (sk.length) res.push(secH(T.skills) + sk.map(([i, n]) => row({ h: href('skill', i), icon: gi('skill'), nm: esc(n) })).join(''));
+  if (sk.length) res.push(secH(T.skills) + sk.map(([i, n]) => row({ h: href('skill', i), nm: esc(n) })).join(''));
   render(res.length ? '<div class="list">' + res.join('') + '</div>' : `<div class="empty">${T.noResults}</div>`);
 }
 function viewSearch() {
