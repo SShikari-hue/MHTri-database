@@ -13,7 +13,7 @@
 //   Point kinds: 0 by hand, 1 underwater, 3 mining (pickaxe), 4 bugs (bug net); 5-8, 10, 16-18 are not gathering
 //   points (fishing spots, beds, boxes...). The c files hold only those, so they are skipped.
 // Lots, quest_data.rso: st_item_tbl_00[map] (fixed points) and st_rnd_item_tbl_00[map] (random points) point to
-//   the stNNN_item_tbl / stNNN_rnd_item_tbl pointer arrays; each lot is {u16 weight %, u16 item} ... {0xFFFF}.
+//   the stNNN_item_tbl / stNNN_rnd_item_tbl pointer arrays; each lot is {u16 weight, u16 item} ... {0xFFFF} (weights mostly add up to 100).
 // Usage: node tools/disc/gathering.js --disc <extracted disc DATA dir>
 'use strict';
 const fs = require('fs');
@@ -33,6 +33,10 @@ const lotAt = p => {
     const w = b.readUInt16BE(p), it = b.readUInt16BE(p + 2);
     if (it && w) out.push([it, 1, w]);
   }
+  // a gather picks below the sum of the weights (em_weight_table_pick, enemy/em_model.cpp): the chance is weight / sum,
+  // which is not the weight in the few tables that do not add up to 100
+  const sum = out.reduce((x, e) => x + e[2], 0);
+  if (sum && sum !== 100) for (const e of out) e[2] = Math.round(e[2] / sum * 1000) / 10;
   return out;
 };
 const lotTable = (arr, map) => { // lot index -> lot
