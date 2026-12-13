@@ -721,7 +721,7 @@ function viewSkill(t) {
   const tab = tabs.some(x => x[0] === route.tab) ? route.tab : 'act';
   if (tab === 'act') {
     const acts = DB.acts.filter(a => a[0] === t).sort((a, b) => b[1] - a[1]);
-    render('<div class="list">' + acts.map(a => row({ nm: esc(DB.actn[lang][a[2]]), val: `<span class="pts ${a[1] < 0 ? 'neg' : 'pos'}">${a[1] > 0 ? '+' : ''}${a[1]}</span>` })).join('') + '</div>');
+    render(acts.length ? '<div class="list">' + acts.map(a => row({ nm: esc(DB.actn[lang][a[2]]), val: `<span class="pts ${a[1] < 0 ? 'neg' : 'pos'}">${a[1] > 0 ? '+' : ''}${a[1]}</span>` })).join('') + '</div>' : `<div class="empty">${t === 1 ? T.torsoNote : T.noData}</div>`);
   } else if (tab === 'armor') {
     const ps = DB.armor.map(a => [a, (a.sk.find(s => s[0] === t) || [])[1]]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
     render(ps.length ? '<div class="list">' + ps.map(([a, p]) => row({ h: href('armor-piece', a.id), icon: eqIcon(a.k, a.rar), nm: esc(N(a.n)), sub: esc(N(DB.terms[a.k])) + ' · ' + (a.hr ? 'HR' : 'LR'), val: `<span class="pts ${p < 0 ? 'neg' : 'pos'}">${p > 0 ? '+' : ''}${p}</span>` })).join('') + '</div>' : `<div class="empty">${T.noData}</div>`);
