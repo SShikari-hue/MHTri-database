@@ -102,6 +102,12 @@ img.px, .li img.ic.px[src^="data:image/png"], .titlebar img.ic.px { image-render
 .li .chev { width: 18px; height: 18px; fill: var(--text-na); margin-left: 4px; flex: none; }
 .sec { display: flex; align-items: center; min-height: var(--list-item); padding: 0 var(--pad-l); background: var(--light-accent);
   font-size: 14px; font-weight: 500; color: var(--text); }                                    /* section_header */
+.sec:not(.mini) { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+.sec:not(.mini)::after { content: ''; width: 7px; height: 7px; margin: 0 4px 0 12px; border: solid var(--text2); border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg); transition: transform .15s; flex: none; }
+.sec:not(.mini):not(:has(.r))::after { margin-left: auto; }
+.sec.closed::after { transform: rotate(-45deg); }
+.sec-hide { display: none !important; }
 .sec .ic { width: 24px; height: 24px; margin-right: 12px; }
 .sec .r { margin-left: auto; font-weight: 400; color: var(--text2); font-size: 13px; }
 .sec.mini { min-height: 32px; background: none; color: var(--accent); font-weight: 700; }   /* section_header_mini */

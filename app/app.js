@@ -434,7 +434,27 @@ function weaponSpecial(s, short = false) {
 
 // ---------------------------------------------------------------- views
 const V = $('#view');
-function render(html) { V.innerHTML = html; paintIcons(V); }
+function render(html) { V.innerHTML = html; paintIcons(V); secRestore(); }
+
+// collapsible section headers: a tap on a header hides what follows it up to the next header; the closed headers are
+// remembered per kind of page (closing "Create" on one weapon closes it on every weapon)
+const SEC_KEY = 'mhtri-db-closed';
+const secClosed = (() => { try { return new Set(JSON.parse(localStorage.getItem(SEC_KEY)) || []); } catch { return new Set(); } })();
+const secId = h => (location.hash.split('/')[1] || '') + '|' + [...h.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+const isSec = el => el.classList.contains('sec') && !el.classList.contains('mini');
+function secSet(h, closed) {
+  h.classList.toggle('closed', closed);
+  for (let n = h.nextElementSibling; n && !isSec(n); n = n.nextElementSibling) n.classList.toggle('sec-hide', closed);
+}
+function secRestore() { if (secClosed.size) V.querySelectorAll('.sec:not(.mini)').forEach(h => { if (secClosed.has(secId(h))) secSet(h, true); }); }
+V.addEventListener('click', e => {
+  const h = e.target.closest('.sec');
+  if (!h || !isSec(h) || e.target.closest('a, button, input, select, label')) return;
+  const closed = !h.classList.contains('closed'), id = secId(h);
+  secSet(h, closed);
+  if (closed) secClosed.add(id); else secClosed.delete(id);
+  localStorage.setItem(SEC_KEY, JSON.stringify([...secClosed]));
+});
 
 // ----- monsters
 function viewMonsters(tab) {

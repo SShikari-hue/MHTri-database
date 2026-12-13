@@ -106,6 +106,7 @@ Done
 - [x] Weapon tree drawn with guide lines; a weapon with two parents (the (M)/(V) upgrades) appears under both
 - [x] Awards: the 24 Guild Card awards with their conditions from `lb_award_check_all` the lists from the PAL `main.dol` and the icons of the Guild Card award grid (`tools/disc/awards.js`)
 - [x] Game icons everywhere: quests without a large monster show their goal target (item to deliver or small monster), sections and links use game art (Map, Book of Combos, the Rathalos Ruby gem in white for the Skills section, the quest parchment, village menu glyphs) instead of generic symbols
+- [x] Collapsible section headers: a tap folds a section; the folded ones are remembered per kind of page
 
 - [x] Full map names, taken from the game's own quest titles and dialogue and checked per language (`tools/disc/mapnames.js`); Underwater Ruin, and the Land Arena in Italian, French and Spanish, never appear in full and keep the short names
 
