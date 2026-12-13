@@ -240,6 +240,12 @@ if (X.farm) {
   X.farm.sections.forEach((s, i) => { for (const [it, price] of s.goods) { const I = DB.items[it]; if (I) (I.farmsrc = I.farmsrc || []).push([i, price]); } });
   delete X.farm;
 }
+// Guild Card awards (tools/disc/awards.js); items that count toward one link back to it
+if (X.awards) {
+  DB.awards = X.awards;
+  for (const a of X.awards) for (const it of a.items || []) if (DB.items[it]) (DB.items[it].award = DB.items[it].award || []).push(a.id);
+  delete X.awards;
+}
 // gathering points (tools/disc/gathering.js): per item, map, rank set and area, the best chance and the point count
 if (X.gathering) {
   for (const g of X.gathering) for (const s of g.sets) for (const { a, pts } of s.areas) for (const pt of pts.filter(p => !p.bait)) for (const [it, , w] of pt.lot) {

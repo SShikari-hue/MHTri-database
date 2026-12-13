@@ -105,6 +105,15 @@ const T = {
   devLv: ['slight','strong'],
   asb: 'Armor Set Builder',
   newVersion: 'A new version of the database is available.', reload: 'Reload',
+  awards: 'Awards', awardsNote: 'The 24 Guild Card awards with the condition the game checks for each (from its code). Tick the ones you have: they are saved in this browser.',
+  awCondition: 'How to earn it', awEarned: 'Earned', awGot: 'Marked as earned', awNotGot: 'Marked as not earned',
+  awQuest1: 'Clear this quest', awQuests: 'Clear all these %n quests', awArena: 'Clear every Arena quest',
+  awCombos: 'Combine %n different recipes', awFarm: 'Raise all four Farm sections to level 3', awItems: 'Have %k of these %n items in the item box at once',
+  awFleet: 'Raise the Fishing Fleet to its top grade for fishing, treasure and hunting voyages', awChacha: 'Collect every mask and dance of Cha-Cha',
+  awChachaLv: 'Raise Cha-Cha to level %n', awCrown: 'A large crown (silver or gold) for every monster below', awArenaRank: 'Earn Rank A in the Arena',
+  awCapture: 'Capture every monster below', awNotes: 'Combine %n different recipes and fill the Hunter\'s Notes of all %m monsters',
+  awEquip: 'Own %k of these %n pieces of equipment', awGold: 'The gold large crown for every monster below', awMini: 'The gold miniature crown for every monster below',
+  awSource: 'Conditions from lb_award_check_all in the decompilation (InusualZ/mhtri-decomp), lists from the PAL main.dol; the Arena Trophy is given by the arena grading.',
   vbuy: 'Village buyer', breakSrc: 'Part break', farm: 'Farm', farmGoods: 'Goods', farmBoost: 'Boost items', farmNote: 'The goods of each farm section with their cost in Resources, once the section is open, and the items that boost it.',
   fleet: 'Fishing Fleet', fleetFish: 'Fishing', fleetTreasure: 'Treasure', fleetHunt: 'Hunting', days: 'days', resources: 'Resources', fleetNote: 'Each voyage brings back four draws from its table (a matching forecast can change that); the chance is per draw. Voyage Aids (%a): the first three add draws from the fishing, treasure or hunting table of the same level, three times as many on a voyage of their own kind.',
   decor: 'Decor Center', offers: 'Offers', decorNote: 'The furnishing each genre gives when its research reaches 100 points; the next one is drawn in advance (MHTri-furnishings shows it from your save and helps you get the ones you are missing).', offersNote: 'The goods a genre can ask for: each research offers six of them. Base points on the right; the offer adds or removes up to the range shown (it includes the +5 of the visit bonus), and some offers also give up to %b points to another genre.',
@@ -230,6 +239,8 @@ const P = { // Material Design icon paths (Apache 2.0) + MDI sword
   bookmarkAdd: 'M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm-2 8h-2v2h-2v-2H9V9h2V7h2v2h2v2z',
   add: 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
   download: 'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',
+  check: 'M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z',
+  uncheck: 'M19 5v14H5V5h14m0-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z',
   award: 'M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.4l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z M7 17.5V23l5-2.5 5 2.5v-5.5l-5 2.6z',
   del: 'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
   quest: 'M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z',
@@ -299,7 +310,7 @@ const ARMOR_SER = {}; for (const s of DB.series) for (const p of s.p) ARMOR_SER[
 
 // ---------------------------------------------------------------- chrome: toolbar, drawer, tabs
 const NAV = [
-  ['monsters', 'mon'], ['weapons', 'sword'], ['armor', 'shield'], ...(DB.quests ? [['quests', 'quest']] : []), ['items', 'bag'], ...(DB.combos ? [['combos', 'combo']] : []), ...(DB.gathering ? [['locations', 'map']] : []), ['decos', 'gem'], ['skills', 'star'], ['asb', 'build'], ['setsearch', 'search'], ...(DB.charms ? [['talismans', 'gem']] : []), ...(DB.decor ? [['decor', 'star']] : []), ...(DB.fleet ? [['fleet', 'map']] : []), ...(DB.farm ? [['farm', 'bag']] : []), ['bowgun', 'gun'], ['wishlists', 'bookmark'],
+  ['monsters', 'mon'], ['weapons', 'sword'], ['armor', 'shield'], ...(DB.quests ? [['quests', 'quest']] : []), ['items', 'bag'], ...(DB.combos ? [['combos', 'combo']] : []), ...(DB.gathering ? [['locations', 'map']] : []), ['decos', 'gem'], ['skills', 'star'], ['asb', 'build'], ['setsearch', 'search'], ...(DB.charms ? [['talismans', 'gem']] : []), ...(DB.decor ? [['decor', 'star']] : []), ...(DB.fleet ? [['fleet', 'map']] : []), ...(DB.farm ? [['farm', 'bag']] : []), ...(DB.awards ? [['awards', 'award']] : []), ['bowgun', 'gun'], ['wishlists', 'bookmark'],
   '-', ['settings', 'tune'], ['about', 'info'],
 ];
 function drawerIcon(k) {
@@ -605,6 +616,7 @@ function viewWeapon(id) {
   if (w.cr) h += secH(T.create) + '<div class="list">' + matRows(w.cr) + '</div>';
   if (w.up) h += secH(T.upgrade) + '<div class="list">' + matRows(w.up) + '</div>';
   if (w.lv) w.lv.forEach((cr, i) => { if (i > 0) h += secH(`${T.level} ${i + 1}`) + '<div class="list">' + matRows(cr) + '</div>'; });
+  h += awBlock(w.id);
   if (w.c && w.c.length) h += secH(T.upgradesTo) + '<div class="list">' + w.c.map(c => WEP[c] ? row({ h: href('weapon', c), icon: wIcon(WEP[c]), nm: esc(N(WEP[c].n)), sub: weaponRowInfo(WEP[c]) }) : '').join('') + '</div>';
   render(h);
 }
@@ -646,6 +658,7 @@ function viewArmorPiece(id) {
   if (a.sk && a.sk.length) h += secH(T.skills) + '<div class="list">' + skillList(a.sk) + '</div>';
   if (a.cr) h += secH(T.create) + '<div class="list">' + matRows(a.cr) + '</div>';
   if (s) h += secH(`${T.set}: ${N(s.n)}`) + '<div class="list">' + s.p.filter(p => p !== id && ARM[p]).map(p => row({ h: href('armor-piece', p), icon: eqIcon(ARM[p].k, ARM[p].rar), nm: esc(N(ARM[p].n)), sub: esc(N(DB.terms[ARM[p].k])), val: ARM[p].df })).join('') + '</div>';
+  h += awBlock(a.id);
   render(h);
 }
 
@@ -738,6 +751,7 @@ function viewItem(id) {
     h += secH(T.gathering, it.gsrc.length) + '<div class="list">' + it.gsrc.sort((a, b) => b[3] - a[3]).map(([map, k, a, w, n]) =>
       row({ h: href('location', map, k), icon: svg('map', 'ic'), nm: `${esc(locName(map))} · ${areaName(a, map)}`, sub: `${esc(setName(setOf(map, k)))} · ${n} ${n > 1 ? T.points : T.point.toLowerCase()}`, val: w + '%' })).join('') + '</div>';
   }
+  h += awBlock(+id);
   if (it.farmsrc && it.farmsrc.length && DB.farm) h += secH(T.farm) + '<div class="list">' + it.farmsrc.map(([i, p]) => row({ h: href('farm', i), icon: svg('bag', 'ic'), nm: esc(N(DB.farm.sections[i].n)), val: `${fmt(p)}<small>${T.resources}</small>`, cls: 'dense' })).join('') + '</div>';
   if (it.fsrc && it.fsrc.length && DB.fleet) h += secH(T.fleet, it.fsrc.length) + '<div class="list">' + it.fsrc.slice().sort((a, b) => b[1] - a[1]).map(([v, ch]) => { const x = DB.fleet.voyages.find(y => y.id === v); return x ? row({ h: href('fleet', x.kind), icon: svg('map', 'ic'), nm: esc(N(x.n)), sub: `${x.days} ${T.days}`, val: ch + '%', cls: 'dense' }) : ''; }).join('') + '</div>';
   if (it.qsrc && it.qsrc.length) {
@@ -1196,6 +1210,69 @@ function viewFarm(tab) {
     + s.goods.map(([id, p]) => row({ h: href('item', id), icon: itemIcon(id), nm: iName(id), val: `${fmt(p)}<small>${T.resources}</small>`, cls: 'dense' })).join('') + '</div>'
     + (s.boost.length ? secH(T.farmBoost, s.boost.length) + '<div class="list">' + s.boost.map(id => row({ h: href('item', id), icon: itemIcon(id), nm: iName(id), cls: 'dense' })).join('') + '</div>' : ''));
 }
+// ----- Guild Card awards (tools/disc/awards.js): the condition the game checks for each, with what it counts;
+// the earned ones can be ticked (saved in the browser)
+const AW_KEY = 'mhtri-db-awards';
+const awLoad = () => { try { return new Set(JSON.parse(localStorage.getItem(AW_KEY)) || []); } catch { return new Set(); } };
+const awSave = s => localStorage.setItem(AW_KEY, JSON.stringify([...s]));
+const AW_COL = ['#c98b3a', '#c98b3a', '#d9b43c', '#3f8fd0', '#3456a8', '#8a6bbd', '#58a65c', '#c07a3a', '#3a8fa0', '#d0603c', '#a0703c', '#9aa3ad',
+  '#b0703c', '#9aa3ad', '#e0b52c', '#e0b52c', '#46a0b0', '#c0303c', '#6b8f3a', '#7a5a3a', '#8a8a8a', '#a06a9a', '#e0b52c', '#d9a03c'];
+const awIcon = (a, cls = 'ic') => `<svg viewBox="0 0 24 24" class="${cls} aw-ic" aria-hidden="true" style="fill:${AW_COL[a.id] || '#999'}"><path d="${P.award}"/></svg>`;
+function awCond(a) {
+  const n = (a.quests || a.items || a.mons || a.equip || []).length;
+  switch (a.k) {
+    case 'quests': return n === 1 ? T.awQuest1 : T.awQuests.replace('%n', n);
+    case 'arena': return T.awArena;
+    case 'combos': return T.awCombos.replace('%n', a.need);
+    case 'farm': return T.awFarm;
+    case 'items': return T.awItems.replace('%k', a.need).replace('%n', n);
+    case 'fleet': return T.awFleet;
+    case 'chacha': return T.awChacha;
+    case 'chachaLv': return T.awChachaLv.replace('%n', a.need);
+    case 'crown': return T.awCrown;
+    case 'arenaRank': return T.awArenaRank;
+    case 'capture': return T.awCapture;
+    case 'notes': return T.awNotes.replace('%n', a.need).replace('%m', a.notes);
+    case 'equip': return T.awEquip.replace('%k', a.need).replace('%n', n);
+    case 'gold': return T.awGold;
+    case 'mini': return T.awMini;
+  }
+  return '';
+}
+// awards that count an item or a piece of equipment, for the 'Awards' section of its page
+const AW_OF = {}; for (const a of DB.awards || []) for (const x of [...(a.items || []), ...(a.equip || [])]) (AW_OF[x] = AW_OF[x] || []).push(a.id);
+const awBlock = key => (AW_OF[key] || []).length ? secH(T.awards) + '<div class="list">' + AW_OF[key].map(i => { const a = DB.awards[i]; return row({ h: href('award', i), icon: awIcon(a), nm: esc(N(a.n)), sub: esc(awCond(a)) }); }).join('') + '</div>' : '';
+function viewAwards() {
+  const A = DB.awards; if (!A) return notFound();
+  chrome({ title: T.awards, top: true, active: 'awards' });
+  const got = awLoad();
+  render(`<div class="note">${T.awardsNote}</div>` + secH(T.awards, `${got.size} / ${A.length}`) + '<div class="list">'
+    + A.map(a => `<div class="li aw-row${got.has(a.id) ? ' got' : ''}"><a class="aw-main" href="${href('award', a.id)}">${awIcon(a)}<div class="tx"><div class="nm">${esc(N(a.n))}</div><div class="sub">${esc(awCond(a))}</div></div></a>`
+      + `<button class="aw-chk" data-aw="${a.id}" aria-label="${T.awEarned}"><span class="box"></span></button></div>`).join('') + '</div>');
+  V.querySelectorAll('[data-aw]').forEach(b => b.onclick = () => { const s = awLoad(), id = +b.dataset.aw; s.has(id) ? s.delete(id) : s.add(id); awSave(s); b.closest('.aw-row').classList.toggle('got', s.has(id)); V.querySelector('.sec .r').textContent = `${s.size} / ${A.length}`; });
+}
+function viewAward(id) {
+  const a = (DB.awards || [])[+id]; if (!a) return notFound();
+  const got = awLoad().has(a.id);
+  chrome({ title: N(a.n), active: 'awards', action: { icon: got ? 'check' : 'uncheck', label: T.awEarned, run: () => { const s = awLoad(); s.has(a.id) ? s.delete(a.id) : s.add(a.id); awSave(s); snack(s.has(a.id) ? T.awGot : T.awNotGot); route(); } } });
+  let h = `<div class="titlebar">${awIcon(a)}<div><div class="nm">${esc(N(a.n))}</div><div class="sub">${esc(T.awards)}${got ? ' · ' + T.awEarned : ''}</div></div></div>`
+    + `<div class="desc">${esc(N(a.d))}</div>` + secH(T.awCondition) + `<div class="desc">${esc(awCond(a))}</div>`;
+  const list = (title, rows) => rows.length ? secH(title, rows.length) + '<div class="list">' + rows.join('') + '</div>' : '';
+  if (a.quests) h += list(T.quests, a.quests.filter(q => QST[q]).map(q => questRow(QST[q])));
+  if (a.k === 'arena') h += list(T.quests, (DB.quests || []).filter(q => q.reg === 'a').map(q => questRow(q)));
+  if (a.mons) h += list(T.monsters, a.mons.filter(m => MON[m]).map(m => row({ h: href('monster', m), icon: monIcon(MON[m]), nm: esc(N(MON[m].n)) })));
+  if (a.items) h += list(T.items, a.items.filter(i => DB.items[i]).map(i => itemRow(i, DB.items[i])));
+  if (a.equip) {
+    const w = a.equip.filter(e => WEP[e]), ar = a.equip.filter(e => ARM[e]);
+    h += list(T.weapons, w.map(e => row({ h: href('weapon', e), icon: wIcon(WEP[e]), nm: esc(N(WEP[e].n)), sub: esc(kindName(WEP[e].k)) })));
+    h += list(T.armor, ar.map(e => row({ h: href('armor-piece', e), icon: eqIcon(ARM[e].k, ARM[e].rar), nm: esc(N(ARM[e].n)), sub: esc(N(DB.terms[ARM[e].k])) })));
+  }
+  if (a.k === 'farm' && DB.farm) h += list(T.farm, DB.farm.sections.map((s, i) => row({ h: href('farm', i), icon: svg('bag', 'ic'), nm: esc(N(s.n)) })));
+  if (a.k === 'fleet' && DB.fleet) h += list(T.fleet, [row({ h: '#/fleet', icon: svg('map', 'ic'), nm: esc(T.fleet) })]);
+  if ((a.k === 'combos' || a.k === 'notes') && DB.combos) h += list(T.combos, [row({ h: '#/combos', icon: svg('combo', 'ic'), nm: esc(T.combos), sub: `${DB.combos.length}` })]);
+  h += `<div class="note">${T.awSource}</div>`;
+  render(h);
+}
 // ----- wishlists (GHS feature): named lists of equipment with the total materials and owned counts
 const WL_KEY = 'mhtri-db-wishlists';
 const wlLoad = () => { try { return JSON.parse(localStorage.getItem(WL_KEY)) || []; } catch { return []; } };
@@ -1476,6 +1553,8 @@ function route() {
     case 'decor': viewDecor(a); break;
     case 'fleet': viewFleet(a); break;
     case 'farm': viewFarm(a); break;
+    case 'awards': viewAwards(); break;
+    case 'award': viewAward(a); break;
     case 'wishlists': viewWishlists(); break;
     case 'wishlist': viewWishlist(a, b); break;
     case 'search': viewSearch(); break;

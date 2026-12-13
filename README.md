@@ -7,8 +7,9 @@ blue toolbar with orange tab indicator, lavender section headers, 48/64 dp list 
 and damage tables. Colors, sizes and text styles come from the MHGU Database resources
 (`color.xml`, `dimens.xml`, `styles.xml`).
 
-**Online:** https://sshikari-hue.github.io/MHTri-database/ (on a phone, "Add to home screen": the
-service worker keeps it working offline).
+**Online:** https://sshikari-hue.github.io/MHTri-database/ (on a phone, "Add to home screen" or "Install app"; on iPhone, Safari > Share > Add to Home Screen).
+Installed, it behaves like a native app: full screen with its own icon and splash, works offline, Back closes the
+drawer and dialogs first, pages slide, the drawer and the tabs follow swipes, and it reopens on the last page.
 
 Locally, open `app/index.html` in a browser (works from `file://`, no server, no network). The
 `app/` folder is published to GitHub Pages by `.github/workflows/pages.yml` on every push to `main`.
@@ -33,6 +34,7 @@ Locally, open `app/index.html` in a browser (works from `file://`, no server, no
 | Decor Center | The furnishings of each genre and the goods its research can ask for, with points |
 | Fishing Fleet | Fishing, treasure and hunting voyages: days, Resources, description and what each can bring back, with the chance per draw |
 | Farm | Fields, Shrooms, Honey, Insects: what each grows with its cost in Resources, and the items that boost it |
+| Awards | The 24 Guild Card awards: description, the condition the game checks (from its code) and what it counts: quests, monsters, items, equipment; tick the ones earned (saved in the browser). Item, weapon and armor pages list the awards they count for |
 | Wishlists | Named lists of weapons, armor and decorations (bookmark button on their page) with the total materials and an owned counter, saved in the browser |
 | Search | Every game name, in all five languages |
 | Settings | Game data language: Italiano, English, Français, Español, Deutsch |
@@ -67,6 +69,7 @@ node tools/disc/mapnames.js --disc <disc>/DATA # full map names, checked against
 node tools/disc/talismans.js --disc <disc>/DATA # talisman names (data00 block 3 table 5)
 node tools/disc/fleet.js --disc <disc>/DATA     # fishing fleet voyages, catch tables, Voyage Aids (main.dol)
 node tools/disc/farm.js --disc <disc>/DATA      # farm sections, goods and their Resources cost, boost items (main.dol)
+node tools/disc/awards.js  --disc <disc>/DATA   # Guild Card awards: names, descriptions, the quest / item / monster / equipment lists their checks use (main.dol)
 node tools/disc/combos.js  --disc <disc>/DATA   # combination list (main.dol lb_combo_recipe_tbl / index / yield odds / base rates)
 node tools/disc/quests.js  --disc <disc>/DATA   # 162 quests (05/quest00/01/03_*.bin), map and monster names, ecology, HP scale per level
 ```
@@ -98,13 +101,16 @@ Done
 - [x] Wishlists and Armor Set Builder (saved in the browser); Torso Up repeats the chest's skill and decoration points (confirmed in game)
 - [x] Search, English interface, game data in five languages
 - [x] PWA manifest and service worker
+- [x] Native feel when installed: PNG / maskable / Apple icons, safe areas, Back closes overlays, page transitions, drawer and tab swipes, touch ripple, resume on the last page (`tools/icons/render.ps1` draws the icons)
+- [x] Weapon tree drawn with guide lines; a weapon with two parents (the (M)/(V) upgrades) appears under both
+- [x] Awards: the 24 Guild Card awards with their conditions from `lb_award_check_all` and the lists from the PAL `main.dol` (`tools/disc/awards.js`)
 
 - [x] Full map names, taken from the game's own quest titles and dialogue and checked per language (`tools/disc/mapnames.js`); Underwater Ruin, and the Land Arena in Italian, French and Spanish, never appear in full and keep the short names
 
 Next
 1. Checks
    - [x] `tools/check.js`: 4,233 values compared with mh3-data (bowgun parts, rounds per load, melee weapons) and the MHTri-weakness attack values checked against the disc raw values; the 24 known differences are listed with the reason the disc value is kept. It found and fixed: barrels and stocks swapped in the matscalculator lists, 7 parts missing, frames reaching level 7 (or 4), not 5
-   - [ ] In-game checks for the values that come from code only: bowgun slots (sum capped at 3), "All Up" ammo skills and level 1 shots, the underwater point in Land Arena (9) High Rank, Uragaan's tail break, frame levels up to 7
+   - [ ] In-game checks for the values that come from code only: bowgun slots (sum capped at 3), "All Up" ammo skills and level 1 shots, the underwater point in Land Arena (9) High Rank, Uragaan's tail break, frame levels up to 7, award details whose save fields are named by guess (combinations counted for the Scroll of the Sage and the Tome of Legend, Fishing Fleet grade 3)
 2. Quests
    - [x] Key and urgent quests: badges in the lists; each urgent quest lists the key quests it needs ("any 2 of" where the game counts), the HR for the city ones and the village story scenes; each key quest links its urgent quest. From the progression code in the decompilation (the quest records hold no such flag)
 3. Ammo
