@@ -34,7 +34,7 @@ Locally, open `app/index.html` in a browser (works from `file://`, no server, no
 | Decor Center | The furnishings of each genre and the goods its research can ask for, with points |
 | Fishing Fleet | Fishing, treasure and hunting voyages: days, Resources, description and what each can bring back, with the chance per draw |
 | Farm | Fields, Shrooms, Honey, Insects: what each grows with its cost in Resources, and the items that boost it |
-| Awards | The 24 Guild Card awards: description, the condition the game checks (from its code) and what it counts: quests, monsters, items, equipment; tick the ones earned (saved in the browser). Item, weapon and armor pages list the awards they count for |
+| Awards | The 24 Guild Card awards with their in-game icons: description, the condition the game checks (from its code) and what it counts: quests, monsters, items, equipment; tick the ones earned (saved in the browser). Item, weapon and armor pages list the awards they count for |
 | Wishlists | Named lists of weapons, armor and decorations (bookmark button on their page) with the total materials and an owned counter, saved in the browser |
 | Search | Every game name, in all five languages |
 | Settings | Game data language: Italiano, English, Français, Español, Deutsch |
@@ -69,7 +69,7 @@ node tools/disc/mapnames.js --disc <disc>/DATA # full map names, checked against
 node tools/disc/talismans.js --disc <disc>/DATA # talisman names (data00 block 3 table 5)
 node tools/disc/fleet.js --disc <disc>/DATA     # fishing fleet voyages, catch tables, Voyage Aids (main.dol)
 node tools/disc/farm.js --disc <disc>/DATA      # farm sections, goods and their Resources cost, boost items (main.dol)
-node tools/disc/awards.js  --disc <disc>/DATA   # Guild Card awards: names, descriptions, the quest / item / monster / equipment lists their checks use (main.dol)
+node tools/disc/awards.js  --disc <disc>/DATA   # Guild Card awards: names, descriptions, icons (icon01 atlas), the quest / item / monster / equipment lists their checks use (main.dol)
 node tools/disc/combos.js  --disc <disc>/DATA   # combination list (main.dol lb_combo_recipe_tbl / index / yield odds / base rates)
 node tools/disc/quests.js  --disc <disc>/DATA   # 162 quests (05/quest00/01/03_*.bin), map and monster names, ecology, HP scale per level
 ```
@@ -103,7 +103,7 @@ Done
 - [x] PWA manifest and service worker
 - [x] Native feel when installed: PNG / maskable / Apple icons, safe areas, Back closes overlays, page transitions, drawer and tab swipes, touch ripple, resume on the last page (`tools/icons/render.ps1` draws the icons)
 - [x] Weapon tree drawn with guide lines; a weapon with two parents (the (M)/(V) upgrades) appears under both
-- [x] Awards: the 24 Guild Card awards with their conditions from `lb_award_check_all` and the lists from the PAL `main.dol` (`tools/disc/awards.js`)
+- [x] Awards: the 24 Guild Card awards with their conditions from `lb_award_check_all` the lists from the PAL `main.dol` and the icons of the Guild Card award grid (`tools/disc/awards.js`)
 
 - [x] Full map names, taken from the game's own quest titles and dialogue and checked per language (`tools/disc/mapnames.js`); Underwater Ruin, and the Land Arena in Italian, French and Spanish, never appear in full and keep the short names
 

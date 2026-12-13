@@ -19,6 +19,9 @@
 //               23 gold miniature crown
 //   20          lb_award_equip_kinds_ck: 13 pieces owned from lb_award_equip_kind_lists (16 kinds, null for none)
 //   15          not checked there (Arena Trophy: given by the arena grading)
+// Icons: menu/menu_placeinfo.cpp placeinfo_page12_draw draws award i with draw_award_icon_idx(placeinfo_award_icons[i] - 1)
+//   (hud/layout.cpp), i.e. atlas_cell28_uv_get: 28x28 cells, 8 per row, from v 160 of texture "icon01" (256x272 CI8)
+//   in 04/icon_ita.brres. placeinfo_award_icons (US 0x80604768) is the only unsorted 24-byte permutation of 1..24 in main.dol.
 // PAL tables (no symbols: found from the code of lb_award_flag_runs_ck & co., which loads them with lis/addi; the PAL
 // .data sits 0x7C0 after the US one here): the code is located by the instruction pattern below.
 // Equipment kinds of the award lists: 1 Body, 2 Arm, 3 Waist, 4 Leg, 5 Helm, 7 GS, 8 SnS, 9 Hammer, 10 Lance,
@@ -29,6 +32,7 @@
 const fs = require('fs');
 const path = require('path');
 const { textTable, discDir, writeJson } = require('./lib');
+const { readBrres, texInfo, pltColors, decode, png } = require('./brres');
 
 const disc = discDir();
 const dol = fs.readFileSync(path.join(disc, 'sys/main.dol'));
@@ -111,9 +115,25 @@ for (let k = 0; k < 16; k++) {
 const names = textTable(disc, 'data00', 4, 391), descs = textTable(disc, 'data00', 4, 392);
 const clean = o => Object.fromEntries(Object.entries(o).map(([l, s]) => [l, s.replace(/-\n/g, '').replace(/\s*\n\s*/g, ' ').trim()]));
 const RUN_TBL = { 0: 0, 1: 1, 3: 3, 4: 4, 12: 5, 13: 6, 14: 7, 16: 8, 17: 9 };
+// award icons: 24 cells of the colour atlas, each as its own PNG data URI
+let iconTbl = null;
+for (let o = 0; o + 24 <= dol.length; o++) {
+  if (dol[o] < 1 || dol[o] > 24) continue;
+  const w = dol.subarray(o, o + 24);
+  if (new Set(w).size === 24 && w.every(v => v >= 1 && v <= 24) && !w.every((v, k) => v === k + 1)) { if (iconTbl) throw new Error('award icon table not unique'); iconTbl = [...w]; }
+}
+if (!iconTbl) throw new Error('award icon table not found in main.dol');
+const br = readBrres(path.join(disc, 'files/04/icon_ita.brres'));
+const atl = decode(br.b, texInfo(br.b, br.tex.icon01), pltColors(br.b, br.plt.icon01));
+const ICON_V = 160, CELL = 28;
+const iconPng = c => {
+  const px = Buffer.alloc(CELL * CELL * 4), x0 = (c % 8) * CELL, y0 = ICON_V + Math.floor(c / 8) * CELL;
+  for (let y = 0; y < CELL; y++) atl.px.copy(px, y * CELL * 4, ((y0 + y) * atl.w + x0) * 4, ((y0 + y) * atl.w + x0 + CELL) * 4);
+  return 'data:image/png;base64,' + png(CELL, CELL, px).toString('base64');
+};
 const awards = [];
 for (let i = 0; i < 24; i++) {
-  const a = { id: i, n: names[i], d: clean(descs[i]) };
+  const a = { id: i, n: names[i], d: clean(descs[i]), img: iconPng(iconTbl[i] - 1) };
   if (RUN_TBL[i] != null) Object.assign(a, { k: 'quests', quests: runs(RUN_TBL[i]) });
   else if (i === 2) a.k = 'arena';
   else if (i === 5) Object.assign(a, { k: 'combos', need: 75 });

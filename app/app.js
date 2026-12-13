@@ -1223,9 +1223,8 @@ function viewFarm(tab) {
 const AW_KEY = 'mhtri-db-awards';
 const awLoad = () => { try { return new Set(JSON.parse(localStorage.getItem(AW_KEY)) || []); } catch { return new Set(); } };
 const awSave = s => localStorage.setItem(AW_KEY, JSON.stringify([...s]));
-const AW_COL = ['#c98b3a', '#c98b3a', '#d9b43c', '#3f8fd0', '#3456a8', '#8a6bbd', '#58a65c', '#c07a3a', '#3a8fa0', '#d0603c', '#a0703c', '#9aa3ad',
-  '#b0703c', '#9aa3ad', '#e0b52c', '#e0b52c', '#46a0b0', '#c0303c', '#6b8f3a', '#7a5a3a', '#8a8a8a', '#a06a9a', '#e0b52c', '#d9a03c'];
-const awIcon = (a, cls = 'ic') => `<svg viewBox="0 0 24 24" class="${cls} aw-ic" aria-hidden="true" style="fill:${AW_COL[a.id] || '#999'}"><path d="${P.award}"/></svg>`;
+// the award's own icon from the Guild Card award grid (tools/disc/awards.js)
+const awIcon = (a, cls = 'ic') => a.img ? `<img class="${cls} aw-ic" src="${a.img}" alt="">` : `<svg viewBox="0 0 24 24" class="${cls} aw-ic" aria-hidden="true"><path d="${P.award}"/></svg>`;
 function awCond(a) {
   const n = (a.quests || a.items || a.mons || a.equip || []).length;
   switch (a.k) {
