@@ -362,15 +362,22 @@ $('#drawer-items').addEventListener('click', e => {
 });
 $('#search-btn').innerHTML = svg('search');
 $('#search-close').innerHTML = svg('back');
-let isTop = true;
-$('#nav-btn').onclick = () => isTop ? openDrawer(true) : history.back();
+let isTop = true, curActive = '', startN = 0;
+// Back with no page of this session behind it (the installed app reopens on the last page it showed, alone in its
+// history) would do nothing, and an inner page has no menu button: go up to the page's section instead
+function goBack() {
+  const canBack = navN > startN || (!STANDALONE && history.length > 1);
+  if (canBack) return history.back();
+  navKind = 'back'; location.replace('#/' + (curActive || 'monsters'));
+}
+$('#nav-btn').onclick = () => isTop ? openDrawer(true) : goBack();
 $('#search-btn').onclick = () => { location.hash = '#/search'; };
-$('#search-close').onclick = () => history.back();
+$('#search-close').onclick = () => goBack();
 let searchTimer;
 $('#search-input').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => renderSearch($('#search-input').value), 120); });
 
 function chrome({ title, top = false, tabs = null, tab = null, base = '', active = '', action = null, fab = null }) {
-  isTop = top;
+  isTop = top; curActive = active;
   const ab = $('#act-btn');
   ab.hidden = !action;
   if (action) { ab.innerHTML = svg(action.icon); ab.setAttribute('aria-label', action.label || ''); ab.onclick = action.run; }
@@ -1500,6 +1507,7 @@ function startApp() {
   if (STANDALONE && !location.hash) { const last = localStorage.getItem(LAST_KEY); if (last && last !== '#/monsters') history.replaceState(null, '', last); }
   if (!history.state || history.state.n == null) history.replaceState({ n: navN = navTop = navTop + 1 }, '');
   else navN = history.state.n;
+  startN = navN;
   route();
 }
 
@@ -1554,7 +1562,7 @@ document.addEventListener('touchend', () => {
     if (wantOpen) openDrawer(true); else { if (mode === 'open') $('#scrim').hidden = true; else openDrawer(false); }
   } else if (mode === 'back') {
     V.style.transform = '';
-    if (dx > 80 || (fast && dx > 30)) history.back();
+    if (dx > 80 || (fast && dx > 30)) goBack();
   } else if (mode === 'tab' && (Math.abs(dx) > 90 || (fast && Math.abs(dx) > 40))) {
     const bs = [...$('#tabs').querySelectorAll('button')], i = bs.findIndex(b => b.classList.contains('on')), j = i + (dx < 0 ? 1 : -1);
     if (i >= 0 && bs[j]) bs[j].click();
