@@ -114,8 +114,93 @@ for (let k = 0; k < 30; k++) {
   if (type === 8) out.shots[k].hits = n;
   if (type === 9 && k >= 6 && k <= 8) out.shots[k].pellets = n;
 }
+// ---- shots 30-41 and the parts the shell code builds (quest_data.rso, shell006 = bowgun shot, shell001 = bombs) ----
+// The code below was read from the PPC disassembly of quest_data.rso (no decompilation of the RSO exists); addresses are
+// RSO file offsets of the PAL disc. Internal relocations of every kind (ADDR32 for the jump tables, HA/LO pairs for
+// the lis/addi of a table address) give where a table is.
+const R = (() => { // internal relocations: offset of the patched field -> target file offset
+  const u = o => qd.b.readUInt32BE(o), secs = [];
+  for (let i = 0; i < u(8); i++) secs.push(u(u(0x0C) + i * 8) & ~1);
+  const m = new Map();
+  for (let o = u(0x30); o < u(0x30) + u(0x34); o += 12) { const sec = u(o + 4) >>> 8; if (secs[sec] != null) m.set(u(o), secs[sec] + u(o + 8)); }
+  return m;
+})();
+const ins = o => qd.b.readUInt32BE(o);
+const liR5 = w => (w >>> 16) === 0x38A0 ? (w << 16 >> 16) : null; // li r5, imm
+// shell006_set_ovl (PLW*, ammo kind, rapid scale): ammo kind -> shell kind through a 42-entry jump table; Sub S picks
+// one of two shells by the player's _PLW +0x09 (3 = underwater: pl_hit.cpp spawns hit effects at the water surface)
+const setOvl = qd.exports['shell006_set_ovl__FP4_PLWlf'];
+let jt = -1;
+for (let o = 0; o < qd.b.length - 42 * 4 && jt < 0; o += 4) {
+  let ok = true;
+  for (let k = 0; k < 42 && ok; k++) { const t = R.get(o + k * 4); ok = t != null && t > setOvl && t < setOvl + 0x300; }
+  if (ok) jt = o;
+}
+if (jt < 0) throw new Error('shell006 ammo jump table not found');
+const SHELL = [];
+for (let k = 0; k < 42; k++) {
+  const t = R.get(jt + k * 4), v = liR5(ins(t));
+  if (v != null) { SHELL.push(v); continue; }
+  const a = [];   // lbz r0,9(r28); cmplwi r0,3; bne +; li r5,A (underwater); b; li r5,B (on land)
+  for (let o = t; o < t + 0x20 && a.length < 2; o += 4) { const x = liR5(ins(o)); if (x != null) a.push(x); }
+  SHELL.push({ water: a[0], land: a[1] });
+}
+// shell006 flags per shell kind (u32 by kind, ORed into the hit flags by the attack set-up): bit 0 = the damage goes
+// through the monster part's Shot hitzone (hit_damage_em: rates->shell); without it the damage is fixed
+const flagsAt = 0x571D8;
+const hzShot = sh => (qd.b.readUInt32BE(flagsAt + sh * 4) & 1) === 1;
+const rec = (base, k) => { const p = base + k * 0x1A, bits = qd.b.readUInt16BE(p + 0x0C), v = qd.b[p + 0x0E], o = { dmg: qd.b.readInt16BE(p + 4) };
+  for (const [bit, name] of FLAGS) if (bits & bit) o[name] = v;
+  if (qd.b.readInt8(p + 0x12) > 0) o.ko = qd.b.readInt8(p + 0x12); // the hit's strength: stun / exhaust build-up
+  return o; };
+const S6 = qd.exports.shell006_atk_tbl, S1 = qd.exports.shell001_atk_tbl;
+if (S6 !== shotAt) throw new Error('shell006_atk_tbl moved');
+const par = sh => ({ type: qd.b[parAt + sh * 0x28 + 0x26], n: qd.b[parAt + sh * 0x28 + 0x27] });
+const f32s = (o, n) => Array.from({ length: n }, (_, i) => Math.round(qd.b.readFloatBE(o + i * 4) * 1000) / 1000);
+// distance bands (shot life function at RSO 0x2559C): Pellet S picks its table by the pellet count (3/4/5), Sub S by
+// the shot row's count byte (0-3); the shot's player work +0x03 = band (1-based, 0 = none) indexes it, for damage and element
+const PELLET_BAND = { 3: f32s(0x57500, 4), 4: f32s(0x57510, 4), 5: f32s(0x57520, 5) };
+const SUB_BAND = [f32s(0x57534, 3), f32s(0x57540, 5), f32s(0x57558, 2), f32s(0x57560, 3)];
+const trim0 = a => { a = a.slice(); while (a.length && !a[a.length - 1]) a.pop(); return a; };
+for (const n of [3, 4, 5]) PELLET_BAND[n] = trim0(PELLET_BAND[n]);
+for (let k = 0; k < 42; k++) {
+  const sh = SHELL[k];
+  if (typeof sh === 'object') { // Sub S
+    const one = x => { const o = rec(S6, x); o.band = trim0(SUB_BAND[par(x).n]); return o; };
+    out.shots[k] = { sub: { land: one(sh.land), water: one(sh.water) } };
+    continue;
+  }
+  if (k >= 30 && out.shots[k] == null) out.shots[k] = rec(S6, sh);
+  if (k === 37) { delete out.shots[k]; continue; } // no item for kind 37 (it falls to shell 0)
+  const o = out.shots[k];
+  o.sh = sh;
+  if (!hzShot(sh)) o.fixed = 1;
+  const pr = par(sh);
+  if (k >= 6 && k <= 8) o.band = PELLET_BAND[pr.n];
+  // shell kinds 36-39 (Demon / Armor S): attack kinds 0x1B-0x1E, buffs for the hunters they hit, no damage
+  const kind = qd.b[S6 + sh * 0x1A + 6];
+  if (kind >= 0x1B && kind <= 0x1E) { out.shots[k] = { buff: 1, sh }; continue; }
+  // Crag S (row type 3-5): after the fuse the shell calls shell001_set_pl_ovl with bomb kind 10/11/12 (type + 7):
+  // shell001_atk_tbl gives the blast's fixed damage, fire and stun; Felyne Bombardier (flag 2) multiplies damage and fire by 1.5
+  if (pr.type >= 3 && pr.type <= 5) { o.blast = rec(S1, pr.type + 7); o.fuse = pr.n; }
+  // Clust S (row type 7): on impact it spawns the shell006 kinds of table 0x57380 (u16 kind, u16 count by row count byte);
+  // each bomblet (row type 2) explodes as shell001 bomb kind 9
+  if (pr.type === 7) {
+    const t = 0x57380 + pr.n * 4, bk = qd.b.readUInt16BE(t), cnt = qd.b.readUInt16BE(t + 2);
+    if (par(bk).type !== 2) throw new Error('clust bomblet row changed');
+    o.bomblets = cnt; o.blast = rec(S1, 9);
+  }
+  // Slicing S (row type 0x0B): after its fuse (count byte, frames) it spawns shell kind 45 (the cut)
+  if (pr.type === 0x0B) { o.slice = rec(S6, 45); o.fuse = pr.n; if (!hzShot(45)) o.slice.fixed = 1; }
+}
+
 // the game's reload (0-9) and recoil (0-6) ratings, data00 block 4 tables 56 and 57
 const t56 = textTable(disc, 'data00', 4, 56), t57 = textTable(disc, 'data00', 4, 57);
 out.gunText = { reload: t56.slice(0, 10), recoil: t57.slice(0, 7) };
+// Felyne (kitchen) skills the shot code reads (Pl_cat_skill_ck in the shot set-up at RSO 0x253BC), names from
+// data00 block 4 table 4: Temper (shot flag 0x8000: every shot but Wyvernfire x1.05), Sharpshooter (0x1000: Normal S x1.1),
+// Specialist (0x800: status shots x1.125), Bombardier (0x2000: Crag S blast x1.5), Slugger (0x10000: Exhaust S x1.1)
+const cat = textTable(disc, 'data00', 4, 4);
+out.felyne = { temper: cat[0x1E], sharp: cat[0x0F], spec: cat[0x06], bomb: cat[0x2B], slug: cat[0x28] };
 writeJson('weapons', out);
 console.log(Object.fromEntries(Object.entries(out).map(([k, v]) => [k, Object.keys(v).length])));

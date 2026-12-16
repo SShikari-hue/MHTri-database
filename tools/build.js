@@ -202,6 +202,7 @@ if (X.weapons) {
   }
   DB.gunText = X.weapons.gunText;
   DB.shots = X.weapons.shots;
+  DB.felyne = X.weapons.felyne;
   delete X.weapons;
 }
 // quests (tools/disc/quests.js) + monster ecology text

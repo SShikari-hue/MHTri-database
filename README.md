@@ -28,7 +28,7 @@ Locally, open `app/index.html` in a browser (works from `file://`, no server, no
 | Decorations | Slots, skills and recipe |
 | Skills | Skill trees: activations, armor pieces and decorations with points |
 | Armor Set Builder | Sets of five armor pieces, weapon slots and a talisman with decorations; summary with defense, skill points and active skills (Torso Up included), saved in the browser |
-| Bowgun Builder | Saved bowguns: pick frame, barrel and stock and the frame level; combined attack, affinity, weight (light / medium / heavy), reload and recoil in the game's words, range, deviation, slots, price and rounds per load of every ammo, with the formulas from the decompilation. Skills (Attack, Expert, Reload Speed, Recoil, Steadiness, ammo Up skills, Load Up) change the totals as in the game |
+| Bowgun Builder | Saved bowguns: pick frame, barrel and stock and the frame level; combined attack, affinity, weight (light / medium / heavy), reload and recoil in the game's words, range, deviation, slots, price and rounds per load of every ammo, with the formulas from the decompilation. Skills (Attack, Expert, Reload Speed, Recoil, Steadiness, ammo Up skills, Load Up, shot and element skills, Felyne skills) change the totals as in the game. Damage estimate of each loaded ammo against the parts of a monster |
 | Armor Set Search | Pick up to five skills and get armor + decoration sets (Torso Up, weapon and talisman slots included), sorted by defense; open any of them in the Armor Set Builder |
 | Talismans | Mystery / Shining / Timeworn Charm: how many different talismans can come out, slot odds, best points per skill and, per skill, every talisman with its chance; Rustshard and Ancient Shard weapons with their chance |
 | Decor Center | The furnishings of each genre and the goods its research can ask for, with points |
@@ -61,7 +61,7 @@ Data read straight from the extracted PAL disc (`DolphinTool extract`) goes to `
 ```
 node tools/disc/items.js   --disc <disc>/DATA   # 716 items: names/descriptions (data00_*.bin), rarity, prices, carry limit, icon (com_data.rso Item_data, icon_ita.brres, main.dol colors)
 node tools/disc/rewards.js --disc <disc>/DATA   # per monster and rank: carves, shiny drops, capture, breaks (em_data.rso), quest rewards (quest_data.rso)
-node tools/disc/weapons.js --disc <disc>/DATA   # weapon rarity, price, slots, sharpness bars (com_data.rso + main.dol pl_sharpness_tbl), bowgun parts
+node tools/disc/weapons.js --disc <disc>/DATA   # weapon rarity, price, slots, sharpness bars (com_data.rso + main.dol pl_sharpness_tbl), bowgun parts, shots 0-41 with blasts, bomblets and bands (quest_data.rso)
 node tools/disc/smallmon.js --disc <disc>/DATA  # small monsters: names, ecology, icon_m icons
 node tools/disc/gathering.js --disc <disc>/DATA # gathering points per map, area and rank (06/m*_f_pop.dat, m*_r_pop.dat + quest_data.rso item tables)
 node tools/disc/fishing.js --disc <disc>/DATA  # fishing spots, fish and special baits (main.dol eft050 roll tables)
@@ -119,8 +119,8 @@ Next
 3. Ammo
    - [x] Shot values for kinds 0-29 (Normal to Paint S): damage per hit, element and status with their value, health for Recovery S, from the shell's attack records in `quest_data.rso` (`_HIT_DATA`, indexed by the shot kind; the bits read in `Pl/pl_hit.cpp`). Shown on each ammo item and in the Bowgun Builder. Pellet S carries a water value on the disc (5/4/4): to check in game
    - [x] Hits of the piercing shots (Pierce S 3/4/5, Water/Thunder/Freeze S 3, Dragon S 5) and pellets of Pellet S (3/4/5), from the shot parameter rows (0x28 bytes per shot kind, read by the shell at set-up)
-   - [ ] Crag/Clust blasts and shots 30-41 (Demon, Armor, Sub, Exhaust, Slicing, Wyvernfire): built by the shell code, not decoded
-   - [ ] Damage estimate per shot in the Bowgun Builder against each monster's hitzones
+   - [x] Shots 30-41 and the parts the shot's code builds, read from the PPC disassembly of `quest_data.rso` (`tools/disc/weapons.js`): `shell006_set_ovl` maps the ammo to a shell kind (Demon / Armor S → buff shells, Sub S → one shell on land and another underwater, Exhaust, Slicing, Wyvernfire 1-3); Crag S calls the bomb shell (`shell001`) after a 50-frame fuse with bomb kind 10-12 (fixed 20/30/40 damage, fire 30/45/60, stun 6/8/10); Clust S splits into 3/4/5 bomblets that each blow up as bomb kind 9 (fixed 25, fire 2); Slicing S cuts 50 frames after the hit (value 8); Pellet and Sub S distance bands; which shells go through the Shot hitzone and which deal fixed damage (Exhaust, Wyvernfire, the blasts)
+   - [x] Damage estimate in the Bowgun Builder: pick a monster and a loaded ammo, damage per hit and per shot on every part, with the affinity, the ammo skills (Normal / Pierce / Pellet S Up, Element Atk, Status Atk) and the Felyne skills the shot code reads (Temper, Sharpshooter, Specialist, Bombardier, Slugger). Note: the ×1.05 on every shot is Felyne Temper (`Pl_cat_skill_ck` 0x1E), not Bombardier; the player's Bombardier skill does not change bowgun shots
 4. Armor set search
    - [x] Armor Set Search (`app/setsearch.js`): up to five skills, class, gender, High Rank on/off, weapon slots, talisman, "no negative skills"; armor and decoration combinations sorted by defense, Torso Up included, each one opens in the Armor Set Builder. Every result is re-checked with the Armor Set Builder's own point count
 5. Monsters

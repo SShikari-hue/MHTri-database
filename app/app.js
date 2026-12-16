@@ -158,7 +158,12 @@ const T = {
   ownedNote: 'Tap + and − to track how many materials you already have.',
   weight: 'Weight',
   ammo: 'Ammo', shot: 'Shot', heal: 'Heals', shotDmg: 'Damage per hit', hits: 'hits', pellets: 'pellets', shotSt: { poison: 'Poison', para: 'Paralysis', sleep: 'Sleep', tranq: 'Tranquilize' },
-  shotNote: 'Values of the shot\'s attack record on the disc (damage per hit before the attack and hitzone multipliers; element and status per hit). Hits of the piercing shots and pellets of Pellet S come from the shot\'s flight parameters; the blasts of Crag and Clust S are built by the shot\'s code and are not shown. Pellet S carries a water value on the disc: unusual, worth checking in game.',
+  shotNote: 'Values of the shot\'s attack record on the disc (damage per hit before the attack and hitzone multipliers; element and status per hit). Hits of the piercing shots and pellets of Pellet S come from the shot\'s flight parameters; the blasts of Crag and Clust S, the cut of Slicing S and the two forms of Sub S are built by the shot\'s code (read from its disassembly). Pellet S carries a water value on the disc: unusual, worth checking in game.',
+  shotFixed: 'fixed, no hitzone', blast: 'Blast', bomblets: 'bomblets', stunV: 'Stun', exhaustV: 'Exhaust', cutHit: 'Cut', fuse: 'after', frames: 'frames',
+  subLand: 'On land', subWater: 'Underwater', shotBuff: 'Raises the attack (Demon S) or defense (Armor S) of the hunters it hits: no damage', shotBand: 'by distance',
+  dmgCalc: 'Damage estimate', dmgMon: 'Monster', dmgAmmo: 'Ammo', dmgBand: 'Distance', dmgUw: 'Underwater', dmgZone: 'Part', dmgRaw: 'Raw', dmgEl: 'Elem.', dmgHit: 'Per hit', dmgShot: 'Per shot',
+  dmgNoAmmo: 'This bowgun loads no ammo that deals damage.', felyne: 'Felyne skills', bandN: n => `band ${n}`,
+  dmgNote: 'Per hit = shot value × true attack / 100 (with the skills below), capped at 255, × the part\'s Shot hitzone / 100, plus the element × the part\'s elemental hitzone / 100; the average with the affinity counts a critical shot as ×1.25 (×0.5 when the affinity is negative) on the raw part only. Per shot multiplies by the hits of piercing shots or the pellets of Pellet S, and adds the Crag S blast or the Clust S bomblets, whose damage is fixed. As in the game\'s code (quest_data.rso shot set-up): Normal / Pierce / Pellet S Up ×1.1 / ×1.1 / ×1.3, Felyne Sharpshooter ×1.1 on Normal S, Felyne Temper ×1.05 on every shot but Wyvernfire, Element Atk ×1.2 / ×0.85 on Flaming, Water, Thunder and Freeze S, Felyne Bombardier ×1.5 on the Crag S blast. Rapid fire and the quest\'s damage modifiers are not counted.',
   ammoFrame: 'Rounds per load. A bowgun loads the sum of its frame, barrel and stock: the barrel and stock add rounds and can add ammo this frame lacks. Load Up skills add more.',
   ammoPart: 'Rounds this part adds per load to the frame\'s, including ammo the frame lacks.',
   reload: 'Reload',
@@ -846,7 +851,7 @@ function viewItem(id) {
   let h = `<div class="titlebar">${itemIcon(id)}<div><div class="nm">${esc(N(it.n))}</div><div class="sub">${esc(T['g_' + it.g] || '')}${it.r ? `<span class="badge ${it.r.toLowerCase()}">${it.r}</span>` : ''}</div></div></div>`;
   if (it.d && N(it.d)) h += `<div class="desc">${esc(N(it.d))}</div>`;
   if (it.rar != null) h += `<div class="props">${prop(T.rarity, it.rar)}${prop(T.carry, it.max)}${prop(T.buy, it.buy ? fmt(it.buy) + 'z' : '–')}${prop(T.sell, fmt(it.sell) + 'z')}${it.vbuy ? prop(T.vbuy, fmt(it.vbuy) + 'z') : ''}</div>`;
-  if (+id >= 53 && +id <= 82 && DB.shots && DB.shots[+id - 53]) h += secH(T.shot) + `<div class="desc">${esc(shotText(+id - 53))}</div><div class="note">${T.shotNote}</div>`;
+  if (+id >= 53 && +id <= 94 && DB.shots && DB.shots[+id - 53]) h += secH(T.shot) + `<div class="desc">${esc(shotText(+id - 53))}</div><div class="note">${T.shotNote}</div>`;
   if (it.src && it.src.length) {
     // monster sources like the GHS item "Monster" tab: monster, rank, method, chance
     const how = s => s === 'carve0' ? T.carveBody : s === 'carve1' ? T.carveTail : s.startsWith('carve') ? T.carveOther : T[{ shiny: 'shiny', capture: 'capture', break: 'breakSrc', reward: 'questReward' }[s]];
@@ -892,14 +897,26 @@ function viewItem(id) {
 
 // shot values (bowgun shell attack records, kinds 0-29): damage per hit, element / status and their value
 const SHOT_EL = { fire: 1, water: 2, thunder: 3, ice: 4, dragon: 5 };
-function shotText(kind) {
-  const o = DB.shots && DB.shots[kind]; if (!o) return '';
+function shotBits(o) {
   const bits = [];
-  if (o.heal != null) bits.push(`${T.heal} ${o.heal}`); else bits.push(`${T.shotDmg} ${o.dmg}`);
+  if (o.heal != null) bits.push(`${T.heal} ${o.heal}`); else if (o.dmg != null) bits.push(`${T.shotDmg} ${o.dmg}` + (o.fixed ? ` (${T.shotFixed})` : ''));
   if (o.hits) bits.push(`${o.hits} ${T.hits}`);
   if (o.pellets) bits.push(`${o.pellets} ${T.pellets}`);
   for (const k of Object.keys(SHOT_EL)) if (o[k] != null) bits.push(`${elName(SHOT_EL[k])} ${o[k]}`);
   for (const k of ['poison', 'para', 'sleep', 'tranq']) if (o[k] != null) bits.push(`${T.shotSt[k]} ${o[k]}`);
+  if (o.ko) bits.push(`${o.sh === 40 ? T.exhaustV : T.stunV} ${o.ko}`);
+  if (o.band) bits.push(`${T.shotBand} ×${o.band.join(' / ×')}`);
+  return bits;
+}
+function shotText(kind) {
+  const o = DB.shots && DB.shots[kind]; if (!o) return '';
+  if (o.buff) return T.shotBuff;
+  if (o.sub) return `${T.subLand}: ${shotBits(o.sub.land).join(' · ')}. ${T.subWater}: ${shotBits(o.sub.water).join(' · ')}`;
+  const bits = shotBits(o);
+  const blast = b => [`${b.dmg} (${T.shotFixed})`, ...shotBits({ ...b, dmg: null })].join(', ');
+  if (o.bomblets) bits.push(`${o.bomblets} ${T.bomblets}, ${T.blast.toLowerCase()} ${blast(o.blast)}`);
+  else if (o.blast) bits.push(`${T.blast} (${T.fuse} ${o.fuse} ${T.frames}): ${blast(o.blast)}`);
+  if (o.slice) bits.push(`${T.cutHit} (${T.fuse} ${o.fuse} ${T.frames}): ${o.slice.dmg}`);
   return bits.join(' · ');
 }// ----- quests
 const QST = Object.fromEntries((DB.quests || []).map(q => [q.id, q]));
@@ -1150,7 +1167,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // skills that change bowgun stats (activation ids; effects from the decomp: fn_80270018 attack, fn_80274174 affinity,
 // pl_gun_reload_get, pl_gun_recoil_get, gun_recoil_level_get deviation, pl_gun_clip_get rounds per load)
 const BG_SKILLS = [[0x4A, 0x4B, 0x4C, 0x4D, 0x4E, 0x4F], [0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E], [0x27, 0x28, 0x29, 0x2A, 0x2B, 0x2C],
-  [0x2D, 0x2E, 0x2F, 0x30, 0x31, 0x32], [0xAB, 0xAC, 0xAD], [0x36], [0x37, 0x38], [0x39, 0x3A], [0x3B, 0x3C], [0x3D, 0x3E], [0xAA]];
+  [0x2D, 0x2E, 0x2F, 0x30, 0x31, 0x32], [0xAB, 0xAC, 0xAD], [0x36], [0x37, 0x38], [0x39, 0x3A], [0x3B, 0x3C], [0x3D, 0x3E], [0xAA],
+  // shot damage skills (read by the shot set-up in quest_data.rso, RSO 0x253BC): Normal / Pierce / Pellet S Up, Status Atk, Element Atk
+  [0x33], [0x34], [0x35], [0x3F, 0x40], [0x41, 0x42]];
 const BG_FX = {
   0x4A: { atk: 10 }, 0x4B: { atk: 15 }, 0x4C: { atk: 20 }, 0x4D: { atk: -5 }, 0x4E: { atk: -10 }, 0x4F: { atk: -15 },
   0x19: { aff: 10 }, 0x1A: { aff: 20 }, 0x1B: { aff: 30 }, 0x1C: { aff: -5 }, 0x1D: { aff: -10 }, 0x1E: { aff: -15 },
@@ -1181,7 +1200,7 @@ function bgStats(s) {
   for (const e of fx) if (e.clip) for (const sh of e.clip[0]) if (ammo[sh]) ammo[sh] += e.clip[1];
   if (add('load')) for (const sh in ammo) if (ammo[sh]) ammo[sh] += 1;
   return {
-    lv, atk: Math.round((raw + add('atk')) * 1.2), aff: sum('aff') + add('aff'), wt, cls: wt >= 71 ? 'heavy' : wt <= 29 ? 'light' : 'medium',
+    lv, atk: Math.round((raw + add('atk')) * 1.2), tatk: raw + add('atk'), aff: sum('aff') + add('aff'), wt, cls: wt >= 71 ? 'heavy' : wt <= 29 ? 'light' : 'medium',
     reload: clamp(f.rel + (k ? k.rel : 0) + add('rel') + 3, 0, 9), recoil: clamp((f.rec || 1) + (k ? k.rec : 0) + add('rec'), 0, 6),
     rng: f.rng * (b ? b.rng : 1), dev: devLv ? [BG_DEV_DIR[f.dev] || 3, devLv] : null,
     slots: Math.min(3, sum('slots')), price: sum('price'), ammo, base,
@@ -1224,6 +1243,8 @@ function viewBowgun(id) {
     return `<label class="li dense"><div class="tx"><div class="nm">${esc(DB.skills[lang][t])}</div></div>`
       + `<select data-sk="${t}" class="bg-sel"><option value="0">—</option>${acts.map(a => `<option value="${a}" ${cur === a ? 'selected' : ''}>${esc(DB.actn[lang][a])}</option>`).join('')}</select></label>`;
   }).join('') + '</div>';
+  s.cat = s.cat || {};
+  if (DB.felyne) h += secH(T.felyne) + '<div class="list">' + Object.keys(DB.felyne).map(k => `<label class="li dense"><div class="tx"><div class="nm">${esc(N(DB.felyne[k]))}</div></div><input type="checkbox" data-cat="${k}" ${s.cat[k] ? 'checked' : ''}></label>`).join('') + '</div>';
   const st = bgStats(s);
   if (st) {
     h += secH(T.summary) + '<div class="props">' + prop(T.attack, st.atk) + prop(T.affinity, (st.aff > 0 ? '+' : '') + st.aff + '%')
@@ -1233,12 +1254,78 @@ function viewBowgun(id) {
     const am = Object.entries(st.ammo).filter(([sh, n]) => n > 0 && DB.items[53 + +sh]).sort((a, b) => a[0] - b[0]);
     h += secH(T.ammo, am.length) + '<div class="list">' + am.map(([sh, n]) => row({ h: href('item', 53 + +sh), icon: itemIcon(53 + +sh), nm: esc(N(DB.items[53 + +sh].n)), sub: esc(shotText(+sh)), val: n !== st.base[sh] ? `<b class="up">${n}</b><small>${st.base[sh]} + ${n - st.base[sh]}</small>` : n, cls: 'dense' })).join('') + '</div>';
     h += `<div class="note">${T.bowgunNote}</div>`;
+    h += bgDamageBlock(s, st);
   } else h += `<div class="empty">${T.bgPickFrame}</div>`;
   render(h);
+  V.querySelectorAll('[data-cat]').forEach(el => el.onchange = () => { if (el.checked) s.cat[el.dataset.cat] = 1; else delete s.cat[el.dataset.cat]; redo(); });
+  V.querySelectorAll('[data-calc]').forEach(el => el.onchange = () => { s.calc = s.calc || {}; s.calc[el.dataset.calc] = el.type === 'checkbox' ? +el.checked : +el.value; redo(); });
   const redo = () => { bgPut(s); const y = window.scrollY; route(); window.scrollTo(0, y); };
   V.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { s.lv = clamp((s.lv || 1) + +b.dataset.lv, 1, bgLevels(WEP[s.Frame])); redo(); });
   V.querySelectorAll('[data-sk]').forEach(el => el.onchange = () => { const v = +el.value; if (v) s.sk[el.dataset.sk] = v; else delete s.sk[el.dataset.sk]; redo(); });
   V.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { delete s[b.dataset.rp]; if (b.dataset.rp === 'Frame') s.lv = 1; redo(); });
+}
+// ---- shot damage against a monster's hitzones, as the shot set-up (quest_data.rso RSO 0x2559C) and hit_damage_em do
+const EL_IDX = { fire: 3, water: 4, thunder: 5, ice: 6, dragon: 7 }; // zone value index of each element
+const clamp8 = x => { x = Math.trunc(x); return x < 1 ? 1 : x > 255 ? 255 : x; };
+const shotDealer = o => o && !o.buff && o.heal == null && (o.dmg > 0 || o.blast || o.sub);
+function shotHit(s, st, k, o, v, band) {
+  const has = a => Object.values(s.sk || {}).includes(a), cat = s.cat || {};
+  let f = st.tatk / 100;
+  const wyv = k >= 39 && k <= 41;
+  if (cat.temper && !wyv && !o.isSlice) f *= 1.05;
+  if (k <= 2) { if (has(0x33)) f *= 1.1; if (cat.sharp) f *= 1.1; }
+  else if (k <= 5) { if (has(0x34)) f *= 1.1; }
+  else if (k <= 8 && has(0x35)) f *= 1.3;
+  const bf = o.band ? (o.band[Math.min(band, o.band.length - 1)] ?? 0) : 1;
+  f *= bf;
+  const elk = Object.keys(EL_IDX).find(e => o[e] != null);
+  let ev = elk ? o[elk] : 0;
+  const es = has(0x41) ? 1.2 : has(0x42) ? 0.85 : 1;
+  if (o.band && ev) ev = clamp8(ev * bf);
+  else if (k >= 15 && k <= 18) ev = clamp8(ev * f * es);
+  else if (k === 19) ev = clamp8(ev * es);
+  const el = elk ? ev * v[EL_IDX[elk]] / 100 : 0;
+  const hz = o.fixed ? 1 : v[2] / 100;
+  const one = m => { const L = o.dmg ? clamp8(o.dmg * f * m) : 0, x = L * hz + el; return { raw: L * hz, hit: x > 0 && x < 1 ? 1 : Math.trunc(x) }; };
+  const n = one(1), aff = Math.max(-100, Math.min(100, st.aff)), q = aff > 0 ? one(1.25) : aff < 0 ? one(0.5) : n, p = Math.abs(aff) / 100;
+  return { raw: n.raw * (1 - p) + q.raw * p, el, hit: n.hit * (1 - p) + q.hit * p };
+}
+function shotDamage(s, st, k, v, band, uw) {
+  let o = DB.shots[k];
+  if (o.sub) o = o.sub[uw ? 'water' : 'land'];
+  const a = shotHit(s, st, k, o, v, band);
+  let shot = a.hit * (o.hits || o.pellets || 1);
+  if (o.blast) { // Crag S blast / Clust S bomblets: fixed damage plus fire through the fire hitzone; Felyne Bombardier x1.5 on Crag only
+    const fb = o.bomblets ? 1 : (s.cat || {}).bomb ? 1.5 : 1;
+    const fire = o.blast.fire ? Math.min(255, Math.trunc(o.blast.fire * fb)) * v[EL_IDX.fire] / 100 : 0;
+    shot += Math.trunc(Math.trunc(o.blast.dmg * fb) + fire) * (o.bomblets || 1);
+  }
+  if (o.slice) shot += shotHit(s, st, k, { ...o.slice, isSlice: 1 }, v, band).hit;
+  return { ...a, shot };
+}
+function bgDamageBlock(s, st) {
+  const am = Object.keys(st.ammo).map(Number).filter(k => st.ammo[k] > 0 && shotDealer(DB.shots[k])).sort((a, b) => a - b);
+  if (!am.length) return secH(T.dmgCalc) + `<div class="empty">${T.dmgNoAmmo}</div>`;
+  const c = s.calc || {}, mons = DB.monsters.filter(m => !m.small && m.zones.length);
+  const mon = MON[c.mon] && !MON[c.mon].small ? MON[c.mon] : mons[0], k = am.includes(c.am) ? c.am : am[0];
+  const o = DB.shots[k], bands = (o.sub ? o.sub[c.uw ? 'water' : 'land'] : o).band;
+  const band = bands ? Math.min(c.band || 0, bands.length - 1) : 0;
+  const sel = (key, opts, cur) => `<select class="bg-sel" data-calc="${key}">${opts.map(([v, t]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+  let h = secH(T.dmgCalc) + '<div class="list">'
+    + `<label class="li dense"><div class="tx"><div class="nm">${T.dmgMon}</div></div>${sel('mon', mons.map(m => [m.id, N(m.n)]), mon.id)}</label>`
+    + `<label class="li dense"><div class="tx"><div class="nm">${T.dmgAmmo}</div></div>${sel('am', am.map(x => [x, N(DB.items[53 + x].n)]), k)}</label>`
+    + (bands ? `<label class="li dense"><div class="tx"><div class="nm">${T.dmgBand}</div></div>${sel('band', bands.map((f, i) => [i, `${T.bandN(i + 1)} ×${f}`]), band)}</label>` : '')
+    + (o.sub ? `<label class="li dense"><div class="tx"><div class="nm">${T.dmgUw}</div></div><input type="checkbox" data-calc="uw" ${c.uw ? 'checked' : ''}></label>` : '')
+    + '</div>';
+  const f1 = x => (Math.round(x * 10) / 10).toString();
+  let body = '';
+  for (const z of mon.zones) {
+    const r = shotDamage(s, st, k, z.v, band, c.uw);
+    body += `<tr><td>${esc(N(z.n))}</td><td>${f1(r.raw)}</td><td>${f1(r.el)}</td><td><b>${f1(r.hit)}</b></td><td>${f1(r.shot)}</td></tr>`;
+    if (z.alt) { const q = shotDamage(s, st, k, z.alt, band, c.uw); body += `<tr class="alt"><td>↳ ${esc(N(mon.altn))}</td><td>${f1(q.raw)}</td><td>${f1(q.el)}</td><td>${f1(q.hit)}</td><td>${f1(q.shot)}</td></tr>`; }
+  }
+  h += `<div class="tbl"><table class="dmg"><thead><tr><th>${T.dmgZone}</th><th>${T.dmgRaw}</th><th>${T.dmgEl}</th><th>${T.dmgHit}</th><th>${T.dmgShot}</th></tr></thead><tbody>${body}</tbody></table></div>`;
+  return h + `<div class="note">${T.dmgNote}</div>`;
 }
 function viewBowgunPick(id, part) {
   const s = bgGet(id); if (!s || !BG_PARTS.includes(part)) return notFound();
