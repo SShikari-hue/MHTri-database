@@ -126,9 +126,10 @@ const T = {
   argGoodsNote: 'What each good is worth when you pay with it. From the Argosy tables in the PAL main.dol (lb_barter_* in the decompilation).',
   mw: 'Moga Woods', mwHunted: 'Hunted', mwCaptured: 'Captured', mwKilled: 'Killed', mwVariant: 'Rare variant', mwPay: 'Hunt pay', rolls: n => n === 1 ? '1 roll' : `${n} rolls`,
   mwNote: 'Each kill in a Moga Woods free hunt rolls the monster\'s table into the hunt\'s reward box, which you take in the village: a large monster 2 times when hunted and 4 times, on its capture table, when captured; a small monster once, on a second table for its rare variant (rolled when it appears). The chance is per roll; the rest of the table gives nothing, and nothing is rolled once the monster\'s count passes 99. From em_set_kill_record in the decompilation and the PAL main.dol.',
-  resUnit: 'Res', decorSrc: 'The furnishing this genre gives when its research reaches 100 points',
-  noSource: { 41: 'No source on the disc: no quest reward or supply box, carve, gathering point, shop, trade, Farm, Fleet or Moga Woods table holds this item, and no code that hands items over names it. The Jaggi Mask needs three, so it was obtainable: most likely from a downloadable event quest, whose data is not on the disc (not confirmed).',
-    47: 'No source on the disc: none of the supply boxes on the disc holds it (its description calls it a supply item), and no other table or code that hands items over names it.' },
+  resUnit: 'Res', events: 'Events', eventQ: 'Event quest', onlineArena: 'Online Arena', mainRewards2: 'Main rewards, second row', evRestr: 'Requirement', evNoChance: 'event',
+  evNote: 'Event quests and the online Arena quests (Grudge Match) were downloaded from Capcom\'s servers and are not on the disc. These are the reconstructions of the MH3SP fan server project, rebuilt from videos of the original events: names, texts, monsters, maps and reward items are what the videos show, but the reward chances are not known (the game never shows them), so none is given here, and some requirements may differ from the originals. In English only. The supply box comes from the disc\'s supply lists.',
+  evQuestNote: (f, u) => `Reconstruction by the MH3SP project (file “${esc(f)}” in <a href="${u}" target="_blank" rel="noopener">its event folder</a>), from videos of the original event: reward chances unknown, details may differ.`, decorSrc: 'The furnishing this genre gives when its research reaches 100 points',
+  noSource: { 47: 'No source on the disc: none of the supply boxes on the disc holds it (its description calls it a supply item), and no other table or code that hands items over names it.' },
   otherWays: 'Other ways to get it', comboFail: 'A failed combination', unlimited: 'Never runs out: loading it uses none (Unlimited shots)',
   spitCook: m => `Cook ${m} on a spit`, spitStage: { 1: 'Take it off at the first stage (well done instead with BBQ Expert)', 2: 'Take it off at the right moment', 4: 'Leave it on too long' },
   farmExtra: 'Also from this section', farmFiller: 'A missed harvest gives this instead of the goods', farmTrap: t => `With ${t} as the boost, per harvest`, farmTrapSub: 'Per harvest with this boost item',
@@ -660,7 +661,7 @@ function viewMonster(id, tab) {
   if (tab === 'quests') {
     chrome({ title: N(m.n), tabs, tab, base: href('monster', id), active: 'monsters' });
     let h = '';
-    for (const reg of ['v', 'c', 'a']) {
+    for (const reg of ['v', 'c', 'a', 'e']) {
       const qs = mq.filter(q => q.reg === reg).sort((a, b) => a.rank - b.rank || a.star - b.star);
       if (!qs.length) continue;
       h += secH(qRegion(qs[0]), qs.length) + qs.map(q => { const s = q.mons.find(x => x.em === m.id);
@@ -901,9 +902,9 @@ function viewItem(id) {
   if (it.farmsrc && it.farmsrc.length && DB.farm) h += secH(T.farm) + '<div class="list">' + it.farmsrc.map(([i, p]) => row({ h: href('farm', i), icon: farmIcon(DB.farm.sections[i]), nm: esc(N(DB.farm.sections[i].n)), val: `${fmt(p)}<small>${T.resources}</small>`, cls: 'dense' })).join('') + '</div>';
   if (it.fsrc && it.fsrc.length && DB.fleet) h += secH(T.fleet, it.fsrc.length) + '<div class="list">' + it.fsrc.slice().sort((a, b) => b[1] - a[1]).map(([v, ch]) => { const x = DB.fleet.voyages.find(y => y.id === v); return x ? row({ h: href('fleet', x.kind), icon: gi('fleet'), nm: esc(N(x.n)), sub: `${x.days} ${T.days}`, val: ch + '%', cls: 'dense' }) : ''; }).join('') + '</div>';
   if (it.qsrc && it.qsrc.length) {
-    const qs = it.qsrc.filter(([qid]) => QST[qid]).sort((a, b) => b[2] - a[2]);
+    const qs = it.qsrc.filter(([qid]) => QST[qid]).sort((a, b) => (b[2] ?? -1) - (a[2] ?? -1));
     h += secH(T.questReward, qs.length) + '<div class="list">' + qs.slice(0, 60).map(([qid, r, ch]) => { const q = QST[qid];
-      return row({ h: href('quest', qid), icon: questIcon(q), nm: esc(N(q.n)), sub: `${esc(qRegion(q))} · ${esc(qRank(q))} ${stars(q.star)}${r ? ' · ' + T.subquest : ''}`, val: ch + '%' }); }).join('') + '</div>';
+      return row({ h: href('quest', qid), icon: questIcon(q), nm: esc(N(q.n)), sub: `${esc(qRegion(q))} · ${esc(qRank(q))} ${stars(q.star)}${r === 3 ? ' · ' + T.mainRewards2 : r ? ' · ' + T.subquest : ''}`, val: ch == null ? `<small>${T.evNoChance}</small>` : ch + '%' }); }).join('') + '</div>';
   }
   if (it.supsrc && it.supsrc.length) {
     const qs = it.supsrc.filter(([qid]) => QST[qid]);
@@ -956,8 +957,8 @@ function shotText(kind) {
 const QST = Object.fromEntries((DB.quests || []).map(q => [q.id, q]));
 const mapName = i => DB.maps ? N(DB.maps[i]) : '';
 const stars = n => '★'.repeat(n);
-const qRank = q => q.reg === 'a' ? T.arena : q.rank === 1 ? T.hr : T.lr;
-const qRegion = q => q.reg === 'v' ? T.village : q.reg === 'c' ? T.city : T.arena;
+const qRank = q => q.reg === 'a' || q.rank === 2 ? T.arena : q.rank === 1 ? T.hr : T.lr;
+const qRegion = q => q.reg === 'v' ? T.village : q.reg === 'c' ? T.city : q.reg === 'e' ? (q.kind === 'arena' ? T.onlineArena : T.eventQ) : T.arena;
 // the first target: a large monster, else the quest's first goal (tools/disc/quests.js tgt: item to deliver or monster
 // to slay; Bnahabra 37-39 are colour variants of 36)
 const questIcon = q => {
@@ -978,14 +979,14 @@ function hpRange(em, lv, roll) {
 const qBadge = q => q.urgent ? `<span class="badge urgent">${T.urgentQ}</span>` : q.key ? `<span class="badge key">${T.keyQ}</span>` : '';
 const questRow = (q, extra = '') => row({ h: href('quest', q.id), icon: questIcon(q), nm: esc(N(q.n)) + qBadge(q), sub: `${esc(mapName(q.map))} · ${esc(N(q.goal))}${extra}` });
 function viewQuests(tab) {
-  const tabs = [['v', T.village], ['c', T.city], ['a', T.arena]];
+  const tabs = [['v', T.village], ['c', T.city], ['a', T.arena]].concat(DB.quests.some(q => q.reg === 'e') ? [['e', T.events]] : []);
   if (!tabs.some(t => t[0] === tab)) tab = 'v';
   chrome({ title: T.quests, top: true, tabs, tab, base: '#/quests', active: 'quests' });
-  const qs = DB.quests.filter(q => q.reg === tab).sort((a, b) => a.rank - b.rank || a.star - b.star || a.id - b.id);
-  let h = '', last = '';
+  const qs = DB.quests.filter(q => q.reg === tab).sort((a, b) => (a.kind === 'arena') - (b.kind === 'arena') || a.rank - b.rank || a.star - b.star || String(a.id).localeCompare(String(b.id), 'en', { numeric: true }));
+  let h = tab === 'e' ? `<div class="note">${T.evNote}</div>` : '', last = '';
   for (const q of qs) {
-    const key = `${q.rank}:${q.star}`;
-    if (key !== last) { h += secH(`${tab === 'v' ? '' : qRank(q) + ' '}${stars(q.star)}`); last = key; }
+    const key = `${q.kind || ''}:${q.rank}:${q.star}`;
+    if (key !== last) { h += secH(`${tab === 'e' ? qRegion(q) + ' · ' : ''}${tab === 'v' ? '' : qRank(q) + ' '}${stars(q.star)}`); last = key; }
     h += questRow(q);
   }
   render('<div class="list">' + h + '</div>');
@@ -1009,14 +1010,18 @@ function viewQuest(id) {
   if (N(q.desc)) h += `<div class="desc">${esc(N(q.desc))}</div>`;
   if (q.mons.length) h += secH(T.monsters) + '<div class="list">' + q.mons.map(m => MON[m.em] ? row({ h: href('monster', m.em), icon: monIcon(MON[m.em]), nm: esc(N(MON[m.em].n)) + (m.n > 1 ? ` <small class="cnt">×${m.n}</small>` : ''),
     sub: `${T.level} ${m.lv}${m.roll === 1 ? ' ±2' : m.roll === 2 ? ' ±1' : ''}`, val: hpRange(m.em, m.lv, m.roll) + `<small>${T.hp}</small>` }) : '').join('') + '</div>';
-  if (q.rows[0].length) h += secH(T.mainRewards) + '<div class="list">' + lotRows(q.rows[0], true) + '</div>';
+  const lot = l => q.est ? l.map(([id, n]) => row({ h: href('item', id), icon: itemIcon(id), nm: iName(id) + (n > 1 ? ` <small class="cnt">×${n}</small>` : ''), cls: 'dense' })).join('') : lotRows(l, true);
+  if (q.restr) h += `<div class="props">${prop(T.evRestr, esc(q.restr))}</div>`;
+  if (q.rows[0].length) h += secH(T.mainRewards) + '<div class="list">' + lot(q.rows[0]) + '</div>';
+  if (q.rows2 && q.rows2.length) h += secH(T.mainRewards2) + '<div class="list">' + lot(q.rows2) + '</div>';
   [['subA', 1, 0], ['subB', 2, 1]].forEach(([k, r, i]) => {
     if (!q[k]) return;
-    h += secH(`${T.subquest}: ${N(q[k])}`, q.subRw[i] ? fmt(q.subRw[i]) + 'z' : '') + (q.rows[r].length ? '<div class="list">' + lotRows(q.rows[r], true) + '</div>' : '');
+    h += secH(`${T.subquest}: ${N(q[k])}`, q.subRw[i] ? fmt(q.subRw[i]) + 'z' : '') + (q.rows[r].length ? '<div class="list">' + lot(q.rows[r]) + '</div>' : '');
   });
   if (q.sup) for (const late of [0, 1]) { const l = q.sup.filter(x => x[2] === late); if (!l.length) continue;
     h += secH(late ? T.supDrop : T.supply, l.length) + '<div class="list">' + l.map(([it, n]) => row({ h: href('item', it), icon: itemIcon(it), nm: iName(it) + (n > 1 ? ` <small class="cnt">×${n}</small>` : ''), cls: 'dense' })).join('') + '</div>'; }
   if (q.sup) h += `<div class="note">${T.supNote}</div>`;
+  if (q.reg === 'e') h += `<div class="note">${T.evQuestNote(q.src, DB.eventSource ? DB.eventSource.url : '')}</div>`;
   render(h);
 }
 
@@ -1581,8 +1586,8 @@ function specialBlockFor(it, id) {
   const sp = (it.special || []).concat(g >= 0 ? [['decor', g]] : []);
   if (!sp.length) return '';
   const r = sp.map(([k, a, b]) => {
-    if (k === 'decor') return row({ h: '#/decor/' + a, icon: gi('decor'), nm: esc(`${T.decor} · ${N(DB.decor.genres[a].n || DB.decor.genres[a])}`), sub: esc(T.decorSrc), cls: 'dense' });
     if (k === 'nosource') return `<div class="note">${T.noSource[id]}</div>`;
+    if (k === 'decor') return row({ h: '#/decor/' + a, icon: gi('decor'), nm: esc(`${T.decor} · ${N(DB.decor.genres[a].n || DB.decor.genres[a])}`), sub: esc(T.decorSrc), cls: 'dense' });
     if (k === 'spit') return row({ h: href('item', 29), icon: itemIcon(40), nm: T.spitCook(iName(29)), sub: esc(T.spitStage[a]) + ' · ' + [40, 47, 265].map(iName).join(', '), cls: 'dense' });
     if (k === 'filler' && DB.farm) return row({ h: href('farm', a), icon: farmIcon(DB.farm.sections[a]), nm: esc(`${T.farm} · ${N(DB.farm.sections[a].n)}`), sub: esc(T.farmFiller), cls: 'dense' });
     if (k === 'trap' && DB.farm) return row({ h: '#/farm', icon: itemIcon(DB.farm.trapItem), nm: esc(T.farm) + ' · ' + iName(DB.farm.trapItem), sub: esc(T.farmTrapSub), val: trapPct(a, b), cls: 'dense' });
@@ -1921,7 +1926,7 @@ function route() {
     case 'skills': viewSkills(); break;
     case 'skill': viewSkill(a); break;
     case 'quests': viewQuests(a); break;
-    case 'quest': viewQuest(+a); break;
+    case 'quest': viewQuest(/^\d+$/.test(a) ? +a : a); break;
     case 'items': viewItems(a); break;
     case 'item': viewItem(a); break;
     case 'combos': viewCombos(); break;

@@ -220,6 +220,18 @@ if (X.quests) {
   for (const q of Q.quests) for (const [it, n, late] of q.sup || []) { const I = DB.items[it]; if (I) (I.supsrc = I.supsrc || []).push([q.id, n, late]); }
   delete X.quests;
 }
+// event quests and online Arena quests (tools/events.js, rebuilt by the MH3SP project from videos): same record shape,
+// region 'e'; their reward chances are estimates, so the item sources carry no chance (null) and r 3 marks the second
+// main row
+if (X.events && DB.quests) {
+  DB.eventSource = { url: X.events.source, rev: X.events.rev };
+  for (const q of X.events.quests) {
+    DB.quests.push(q);
+    [...q.rows, q.rows2 || []].forEach((lot, r) => lot.forEach(([it]) => { const I = DB.items[it]; if (I && !(I.qsrc || []).some(x => x[0] === q.id && x[1] === r)) (I.qsrc = I.qsrc || []).push([q.id, r, null]); }));
+    for (const [it, n, late] of q.sup || []) { const I = DB.items[it]; if (I) (I.supsrc = I.supsrc || []).push([q.id, n, late]); }
+  }
+  delete X.events;
+}
 // fishing spots (tools/disc/fishing.js) become points of the gathering areas: quest spots in the Low and High Rank sets,
 // the Moga Woods ones in the free-hunt set; each special bait that changes the fish is one more point
 if (X.fishing && X.gathering) {
@@ -255,11 +267,7 @@ if (X.farm) {
 // - meat on a spit (Pl/pl_act_step.cpp): Raw Meat (29) is cooked by stage; stage 1 gives Rare Steak (27), or Well-done
 //   Steak (26) with BBQ Expert (skill activation 0xB5); stages 2-3 Well-done Steak; stage 4 Burnt Meat (28)
 // - a failed combination gives Garbage (376, menu/menu_combo.cpp); Normal S Lv1 (53) never runs out (its game text)
-// - Great Jaggi Head (41): searched (supply lists with their hidden rows, rewards, carves, gathering, shops, Argosy,
-//   Farm, Fleet, Moga Woods, new-game items, the split-screen mode, em_set files, item hand-over code) and found nowhere:
-//   marked as without a source on the disc (the Jaggi Mask needs it, so it most likely came from downloadable event
-//   quests). Portable Spit (47): no source on the disc either
-for (const [it, sp] of [[41, ['nosource']], [47, ['nosource']], [27, ['spit', 1]], [26, ['spit', 2]], [28, ['spit', 4]], [376, ['combofail']], [53, ['unlimited']]]) {
+for (const [it, sp] of [[47, ['nosource']], [27, ['spit', 1]], [26, ['spit', 2]], [28, ['spit', 4]], [376, ['combofail']], [53, ['unlimited']]]) {
   const I = DB.items[it]; if (I) (I.special = I.special || []).push(sp);
 }
 // shops by progress (tools/disc/shops.js): every row carries its unlock condition; items, weapons and armor list
