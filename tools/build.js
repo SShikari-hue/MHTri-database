@@ -255,7 +255,11 @@ if (X.farm) {
 // - meat on a spit (Pl/pl_act_step.cpp): Raw Meat (29) is cooked by stage; stage 1 gives Rare Steak (27), or Well-done
 //   Steak (26) with BBQ Expert (skill activation 0xB5); stages 2-3 Well-done Steak; stage 4 Burnt Meat (28)
 // - a failed combination gives Garbage (376, menu/menu_combo.cpp); Normal S Lv1 (53) never runs out (its game text)
-for (const [it, sp] of [[27, ['spit', 1]], [26, ['spit', 2]], [28, ['spit', 4]], [376, ['combofail']], [53, ['unlimited']]]) {
+// - Great Jaggi Head (41): searched (supply lists with their hidden rows, rewards, carves, gathering, shops, Argosy,
+//   Farm, Fleet, Moga Woods, new-game items, the split-screen mode, em_set files, item hand-over code) and found nowhere:
+//   marked as without a source on the disc (the Jaggi Mask needs it, so it most likely came from downloadable event
+//   quests). Portable Spit (47): no source on the disc either
+for (const [it, sp] of [[41, ['nosource']], [47, ['nosource']], [27, ['spit', 1]], [26, ['spit', 2]], [28, ['spit', 4]], [376, ['combofail']], [53, ['unlimited']]]) {
   const I = DB.items[it]; if (I) (I.special = I.special || []).push(sp);
 }
 // shops by progress (tools/disc/shops.js): every row carries its unlock condition; items, weapons and armor list
