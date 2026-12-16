@@ -18,11 +18,11 @@ Locally, open `app/index.html` in a browser (works from `file://`, no server, no
 
 | Drawer | Content |
 |---|---|
-| Monsters | Large / Small tabs: 18 large and 17 small monsters with in-game icons and ecology. Tabs: Summary (HP by rank, ailments, traps, breakable parts, model render), Damage (hitzones, elemental weakness; tap a part of the render or a row of the table to light that part up), Low Rank / High Rank materials with the estimated chance per hunt |
+| Monsters | Large / Small tabs: 18 large and 17 small monsters with in-game icons and ecology. Tabs: Summary (HP by rank, ailments, traps, breakable parts, model render), Damage (hitzones, elemental weakness; tap a part of the render or a row of the table to light that part up), Low Rank / High Rank materials with the estimated chance per hunt, Moga Woods (the Resources the hunt pays and what each kill drops into the hunt's reward box) |
 | Weapons | Weapon types → upgrade tree with attack, element/status (hidden in brackets), sharpness. Detail: stats, create/upgrade materials, upgrade path. Bowgun frames, barrels and stocks with their levels |
 | Armor | Blademaster / Gunner, Low Rank / High Rank sets (expandable). Detail: defense, slots, rarity, skills, materials, rest of the set |
-| Quests | Village, City and Arena by rank and stars. Detail: goal, reward, fee, time, map, client, description, monsters with level and HP, main and subquest rewards |
-| Items | Monster materials (by monster), ores and gathering, other items, coins. Detail: source monsters and everything the item is used for |
+| Quests | Village, City and Arena by rank and stars. Detail: goal, reward, fee, time, map, client, description, monsters with level and HP, main and subquest rewards, supply box and supply drops |
+| Items | Monster materials (by monster), ores and gathering, other items, coins. Detail: every way to get the item (monsters, gathering, combining, shops, Argosy, Moga Woods drops, quest rewards and supply boxes, Farm, Fishing Fleet, the Smithy for decorations) and everything it is used for |
 | Combining | 131 recipes with result, ingredients, success rate and quantity; also on each item page |
 | Locations | Gathering points of each map and arena by area, for Low Rank quests, High Rank quests and Moga Woods: type (gather, mining, bugs, underwater, fishing with each special bait), gathers per point, random and rare points, chance of every item. Item pages list every area where the item can be gathered |
 | Decorations | Slots, skills and recipe |
@@ -34,7 +34,8 @@ Locally, open `app/index.html` in a browser (works from `file://`, no server, no
 | Decor Center | The furnishings of each genre and the goods its research can ask for, with points |
 | Fishing Fleet | Fishing, treasure and hunting voyages: days, Resources, description and what each can bring back, with the chance per draw |
 | Farm | Fields, Shrooms, Honey, Insects: what each grows with its cost in Resources, and the items that boost it |
-| Shops | Village and city shops, items and equipment, grouped by the quest or hunter rank that unlocks them; the zenny the village pays for the monsters hunted and captured in Moga Woods |
+| Shops | Village and city shops, items and equipment, grouped by the quest or hunter rank that unlocks them; the Resources the village pays for the monsters hunted and captured in Moga Woods |
+| Argosy | The trader's three lands (Farmer Realm, Hunter Realm, Wyverian Hub) with the offers of Trade and Rare Trade and the progress that opens them, the once-only unlocks (fleet boats, pig costumes, Smithy codices, Cha-Cha tomes, dances, a mask), what every good is worth as payment, the price rates and the voyage times |
 | Awards | The 24 Guild Card awards with their in-game icons: description, the condition the game checks (from its code) and what it counts: quests, monsters, items, equipment; tick the ones earned (saved in the browser). Item, weapon and armor pages list the awards they count for |
 | Wishlists | Named lists of weapons, armor and decorations (bookmark button on their page) with the total materials and an owned counter, saved in the browser |
 | Search | Every game name, in all five languages |
@@ -71,10 +72,11 @@ node tools/disc/talismans.js --disc <disc>/DATA # talisman names (data00 block 3
 node tools/disc/fleet.js --disc <disc>/DATA     # fishing fleet voyages, catch tables, Voyage Aids (main.dol)
 node tools/disc/farm.js --disc <disc>/DATA      # farm sections, goods and their Resources cost, boost items (main.dol)
 node tools/disc/shops.js --disc <disc>/DATA     # shop stock and equipment shops with their unlock conditions, Moga Woods hunt pay (main.dol)
+node tools/disc/argosy.js --disc <disc>/DATA    # the Argosy's offers, goods, rates and unlocks (main.dol, lobby_data.rso, data10) and the Moga Woods drops
 node tools/disc/awards.js  --disc <disc>/DATA   # Guild Card awards: names, descriptions, icons (icon01 atlas), the quest / item / monster / equipment lists their checks use (main.dol)
 node tools/disc/menuicons.js --disc <disc>/DATA   # game marks: element and status icons of the status sheet, decoration slots (empty / jewel / none), quest parchment (icon01), Fleet boat, Farm tree, red star
 node tools/disc/combos.js  --disc <disc>/DATA   # combination list (main.dol lb_combo_recipe_tbl / index / yield odds / base rates)
-node tools/disc/quests.js  --disc <disc>/DATA   # 162 quests (05/quest00/01/03_*.bin), map and monster names, ecology, HP scale per level
+node tools/disc/quests.js  --disc <disc>/DATA   # 162 quests (05/quest00/01/03_*.bin), map and monster names, ecology, HP scale per level, supply boxes (main.dol)
 ```
 
 Formats and offsets are documented at the top of each extractor; structure names follow the community decompilation [InusualZ/mhtri-decomp](https://github.com/InusualZ/mhtri-decomp).
@@ -133,9 +135,12 @@ Next
    - [x] Decor Center: the six furnishings of each genre and the 39 goods the offers are drawn from, with base points and range (from MHTri-furnishings)
    - [x] Fishing Fleet: the eleven voyages (fishing, treasure, hunting) with days, Resources, description and catch table, the Voyage Aids, and on each item the voyages that bring it (`tools/disc/fleet.js`; the decomp calls these tables `lb_farm_*`)
    - [x] Farm: the goods of Fields, Shrooms, Honey and Insects with their cost in Resources and the items that boost each section; on each item, the farm section that sells it (`tools/disc/farm.js`; the decomp calls these tables `lb_ship_*`)
-   - [x] Village buyer: the zenny the village trade menu pays for relics, monster rarities and fish (`lb_trade_price_rows`), on each item page
+   - [x] Resource items: the Resources the village delivery counter gives for relics, monster rarities and fish (`lb_trade_price_rows`, shown under "Resource Items"), on each item page. The counter credits the save field the place info shows as "Res" (`+0x3F04`), so these are Resources, not zenny (corrected 2026-12-16)
    - [x] Shops by progress (`tools/disc/shops.js`): the four item shops (Gal with the Goods in the village; Guild Store Clerk, Pint-sized Peddler and Captain Tool in the city, with the online-only extras) and the equipment shops (Outfitter offline, Armory Clerk online), every row with its unlock condition; a condition is a list of progress flags (`lb_unlock_cond_tbl0/1`) and the quests or hunter rank that raise them come from the progression code (`lb_progress_rewards_check`, `fn_801FBF78`, `hunter_rank_progress_flags_set`). Item, weapon and armor pages say where they are sold and from when
-   - [x] The other two trade lists are the Moga Woods hunt pay: the monsters hunted and captured in a free hunt are counted (`lb_fq_result_items_take`) and paid in zenny when reported (`lb_goods_sale_all`): six large monsters with a price per hunt and per capture, ten small monsters per kill
+   - [x] The other two trade lists are the Moga Woods hunt pay: the monsters hunted and captured in a free hunt are counted (`lb_fq_result_items_take`) and paid in Resources when reported (`lb_goods_sale_all`): six large monsters with a price per hunt and per capture, ten small monsters per kill
+   - [x] Argosy (`tools/disc/argosy.js`): Trade and Rare Trade offers of the three lands with their unlock conditions (`lb_barter_src_a/b`), the payment goods and their values (`lb_barter_goods_a/b`), the price rates rolled at each visit (80/100/120 %, `lb_barter_rate_pct` and its weights), the wanted goods at 150 %, the stay and absence days (`lb_kujira_stay_ranges`) and the Voyage Aids that shorten them; the once-only rows are progress unlocks (`lb_progress_unlock`), named from the `_tr_flag` table of `lobby_data.rso` and data10. Item pages list where the Argosy gives the item and what it is worth as payment
+   - [x] Moga Woods drops: each kill in the free hunt rolls the monster's row of `em_set_reward_tbl` into the hunt's reward box (`em_set_kill_record`): large monsters 2 rolls when hunted, 4 on the capture row when captured; small monsters 1 roll, on a second row for the rare variants of Aptonoth, Kelbi and Bnahabra. On the monster's Moga Woods tab and on each item page
+   - [x] Supply boxes (`tools/disc/quests.js`): the supply list of every quest (`q_item_pair_tbl_low/high`, quest record +0x372) with the items that arrive by supply drop; on the quest and on each item page. Decoration items link to their Smithy recipe. Items still without a source are event / download items (tickets, coins, tags, some furnishings) and a few special cases (cooked meat, Normal S Lv1, Garbage)
 8. Technical
    - [x] Lighter data: the monster renders and icons are files in `app/img` (loaded when shown), `data.js` is down from 3.9 to 1.7 MB
    - [x] "New version available" notice: the build writes the service worker's file list and a cache name derived from the content, and the app offers to reload when it changes

@@ -13,8 +13,8 @@
 //   is code: lobby/lb_pane_ui.cpp lb_progress_rewards_check (village), lobby/lb_npc.cpp fn_801FBF78 (city) and
 //   fn_8004CAD8.cpp hunter_rank_progress_flags_set (the HR flags 51-55 / 460-464); COND below transcribes them.
 // - Moga Woods hunt pay (lobby/fn_801E0ADC.cpp lb_goods_sale_list_build / lb_goods_sale_all): the hunt and capture
-//   counts of the free hunt (lb_fq_result_items_take adds them to the user data) are paid in zenny when reported:
-//   large monsters {u16 em, u16 zenny per hunt, u16 zenny per capture, u16 0}, small monsters {u16 em, u16 zenny, u16
+//   counts of the free hunt (lb_fq_result_items_take adds them to the user data) are paid in Resources when reported (userdata +0x3F04, "Res"):
+//   large monsters {u16 em, u16 Resources per hunt, u16 Resources per capture, u16 0}, small monsters {u16 em, u16 Resources, u16
 //   condition}. They follow the village buyer's price rows (the decomp's lb_trade_* tables).
 // The PAL .data here sits 0x7C0 after the NTSC addresses; every table is checked by its shape.
 // Usage: node tools/disc/shops.js --disc <extracted disc DATA dir>

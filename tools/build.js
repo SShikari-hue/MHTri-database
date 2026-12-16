@@ -216,6 +216,8 @@ if (X.quests) {
   for (const m of DB.monsters) { const i = ECO.indexOf(m.n.en); if (i >= 0) m.eco = Q.ecology[i]; }
   // quest rewards as item sources
   for (const q of Q.quests) q.rows.forEach((lot, r) => lot.forEach(([it, , ch]) => { const I = DB.items[it]; if (I) (I.qsrc = I.qsrc || []).push([q.id, r, ch]); }));
+  // supply box (sup: [item, count, 1 = by a supply drop]) -> per item the quests that give it: [quest, count, drop]
+  for (const q of Q.quests) for (const [it, n, late] of q.sup || []) { const I = DB.items[it]; if (I) (I.supsrc = I.supsrc || []).push([q.id, n, late]); }
   delete X.quests;
 }
 // fishing spots (tools/disc/fishing.js) become points of the gathering areas: quest spots in the Low and High Rank sets,
@@ -256,6 +258,21 @@ if (X.shops) {
   for (const [k, rows] of [...Object.entries(S.weapons), ...Object.entries(S.armor)])
     for (const [id, off, on] of rows) { const x = byId[`${k}:${id}`]; if (x) x.shop = [off, on]; else console.warn('shop row without equipment', k, id); }
   delete X.shops;
+}
+// the Argosy and the Moga Woods drops (tools/disc/argosy.js): items list the Argosy offers that give them
+// (arg: [land, 0 Trade / 1 Rare Trade, price, condition, count]), what they are worth as payment (argpay: [Trade
+// value, wanted-able] / argrare: Rare Trade value) and the Moga Woods monsters that drop them (mw: [monster, row 0 /
+// 1, chance per roll])
+if (X.argosy) {
+  const A = X.argosy;
+  DB.argosy = A;
+  const I = it => DB.items[it];
+  A.trade.forEach((l, land) => { for (const [it, price, c] of l) if (I(it)) (I(it).arg = I(it).arg || []).push([land, 0, price, c, 1]); });
+  A.rare.forEach((l, land) => { for (const r of l) if (Array.isArray(r) && I(r[0])) (I(r[0]).arg = I(r[0]).arg || []).push([land, 1, r[2], r[3], r[1]]); });
+  for (const [it, v, w] of A.payTrade) if (I(it)) I(it).argpay = [v, w];
+  for (const [it, v] of A.payRare) if (I(it)) I(it).argrare = v;
+  for (const d of A.drops) for (const [k, row] of [[0, d.row], [1, d.alt || []]]) for (const [it, ch] of row) if (I(it)) (I(it).mw = I(it).mw || []).push([d.em, k, ch]);
+  delete X.argosy;
 }
 if (X.awards) {
   DB.awards = X.awards;

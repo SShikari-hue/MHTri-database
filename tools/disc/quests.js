@@ -25,6 +25,29 @@ const text = {};
 for (const l of L5) text[l] = readOmom(path.join(disc, 'files/00', `data00_${LANG_FILES[l]}.bin`)).tables;
 const tbl = (blk, t) => text.en[blk][t].map((_, i) => Object.fromEntries(L5.map(l => [l, text[l][blk][t][i]])));
 
+// Supply box (quest/quest_entry.cpp quest_entry_setup, quest/quest_item_slot.cpp): record +0x372 names a list of
+// {u16 item, s16 count} pairs in main.dol (q_item_pair_tbl_low[id], or _high[id - 100]); +0x374 is the drop kind
+// (0 none, 1 timed, 2 late). The box starts with the first 24 pairs, or 16 in a High Rank quest (low table) and for
+// kind 2; the supply drops during the quest add rows of 8 pairs after the first 16. sup: [item, count, 1 = by a drop].
+const dol = fs.readFileSync(path.join(disc, 'sys/main.dol'));
+const secs = [];
+for (let i = 0; i < 18; i++) secs.push({ off: dol.readUInt32BE(i * 4), addr: dol.readUInt32BE(0x48 + i * 4), size: dol.readUInt32BE(0x90 + i * 4) });
+const a2f = a => { for (const s of secs) if (s.size && a >= s.addr && a < s.addr + s.size) return s.off + a - s.addr; return null; };
+const supLow = a2f(0x805E6470 + 0x7C0), supHigh = a2f(0x805E6544 + 0x7C0); // NTSC + 0x7C0, 53 and 45 pointers
+const supPtrs = [...Array.from({ length: 53 }, (_, i) => dol.readUInt32BE(supLow + i * 4)), ...Array.from({ length: 45 }, (_, i) => dol.readUInt32BE(supHigh + i * 4))];
+if (supPtrs.some(p => p && (p < 0x805D0000 || p > 0x80600000)) || !supPtrs[1]) throw new Error('quest supply tables moved');
+const supEnds = [...new Set(supPtrs.filter(Boolean))].sort((x, y) => x - y);
+function supplyOf(id, kind, rank) {
+  const p = id >= 100 ? supPtrs[53 + id - 100] : supPtrs[id]; if (!p) return [];
+  const end = supEnds.find(e => e > p) || p + 40 * 4, n = Math.min(40, (end - p) / 4);
+  const first = (id < 100 && rank === 1) || kind === 2 ? 16 : 24, out = [];
+  for (let k = 0; k < n; k++) { const f = a2f(p) + k * 4, it = dol.readUInt16BE(f), c = dol.readInt16BE(f + 2);
+    if (!it || c <= 0 || (k >= first && !kind)) continue;
+    const late = k < first ? 0 : 1, e = out.find(x => x[0] === it && x[2] === late); // the city box repeats its rows per hunter
+    if (e) e[1] += c; else out.push([it, c, late]); }
+  return out;
+}
+
 const quests = [];
 for (const [file, region] of FILES) {
   const B = Object.fromEntries(L5.map(l => [l, fs.readFileSync(path.join(disc, 'files/05', `${file}_${LANG_FILES[l]}.bin`))]));
@@ -52,6 +75,8 @@ for (const [file, region] of FILES) {
       subRw: [b.readInt32BE(o + 0x350), b.readInt32BE(o + 0x354)], ko: b.readInt32BE(o + 0x358), hrp: b.readInt32BE(o + 0x35C),
       mons, rows,
     };
+    const sid = b.readUInt16BE(o + 0x372), skind = b.readUInt16BE(o + 0x374);
+    if (sid) { q.sup = supplyOf(sid, skind, q.rank); if (!q.sup.length) delete q.sup; }
     const gk = b.readUInt32BE(o + 0x330) & 0xFF, gt = b.readUInt16BE(o + 0x334);
     if (gt && gk === 2) q.tgt = { it: gt }; else if (gt && gk & 1) q.tgt = { em: gt };
     if (!q.subA.en) { delete q.subA; }

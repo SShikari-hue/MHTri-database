@@ -118,9 +118,18 @@ const T = {
   shops: 'Shops', shopVillage: 'Village', shopCity: 'City', shopHunt: 'Moga Woods', online: 'online', onlineExtra: 'Online only',
   condStart: 'From the start', condCityStart: 'From the first visit', condCityEarly: 'Early in the city', condStory: 'Village story', condStoryEarly: n => `Village story, opening (stage ${n} of 6)`, condAfter: 'After', condAnyOf: (n, l) => `Any ${n} of: ${l}`,
   shopsNote: 'What each shop sells and when: the unlock condition of every row, from the game\'s shop tables. A condition is a set of progress flags; the quests that raise them come from the game\'s progression code (village: clearing key and urgent quests and some story scenes, city: the key quests of each band, its urgent quest and the hunter rank). In the city the weapons and armor are those of the Armory Clerk (online), in the village those of the Outfitter.',
-  huntNote: 'After a free hunt in Moga Woods the monsters hunted and captured there are counted, and the village pays zenny for them when you report (the counts stop at 99). Large monsters pay one price when hunted and another when captured; small monsters pay per kill.',
+  huntNote: 'After a free hunt in Moga Woods the monsters hunted and captured there are counted, and when you report the village pays Resources for them (the counts stop at 99). Large monsters pay one amount when hunted and another when captured; small monsters pay per kill. Tap a monster for what it drops there.',
+  argosy: 'Argosy', argGoods: 'Goods', argPayTrade: 'Trade value', argPayRare: 'Rare Trade value', argWantable: 'can be wanted (×1.5)', argUnlock: 'Unlocks once', argNeeds: 'needs',
+  argNote: 'The Argosy stays in the village 4 days, then sails for 4–5, 5–7 or 6–9 days when it stops in one, two or three lands; a Voyage Aid handed over shortens the absence (%a). Request Stopovers picks the lands; each one opens with the progress shown under its name. Each land has its own offers in both trades.',
+  argTradeNote: 'Trade: pay with the goods of the Goods tab. An offer costs its base price (shown) at a rate rolled for every offer at each visit: 80 %, 100 % or 120 % (usually 10, 80 and 10 in a hundred; in three visits out of ten 30, 60 and 10). One to four goods are wanted at each visit and count 150 %.',
+  argRareNote: 'Rare Trade: fixed prices, paid with the rare goods of the Goods tab. The rows marked “%u” are not items: the trade unlocks them once (fleet boats, pig costumes, Smithy codices, Cha-Cha tomes, dances, a mask).',
+  argGoodsNote: 'What each good is worth when you pay with it. From the Argosy tables in the PAL main.dol (lb_barter_* in the decompilation).',
+  mw: 'Moga Woods', mwHunted: 'Hunted', mwCaptured: 'Captured', mwKilled: 'Killed', mwVariant: 'Rare variant', mwPay: 'Hunt pay', rolls: n => n === 1 ? '1 roll' : `${n} rolls`,
+  mwNote: 'Each kill in a Moga Woods free hunt rolls the monster\'s table into the hunt\'s reward box, which you take in the village: a large monster 2 times when hunted and 4 times, on its capture table, when captured; a small monster once, on a second table for its rare variant (rolled when it appears). The chance is per roll; the rest of the table gives nothing, and nothing is rolled once the monster\'s count passes 99. From em_set_kill_record in the decompilation and the PAL main.dol.',
+  resUnit: 'Res', supply: 'Supply box', supDrop: 'Supply drop during the quest', supplyIn: 'In the supply box', supMany: n => `In the supply box of ${n} quests.`, forged: 'Forged at the Smithy',
+  supNote: 'From the quest\'s supply list in the PAL main.dol (quest_entry_setup in the decompilation). In the city the box holds a share for every hunter, summed here; the supply drops arrive during the quest (timed, or late in it).',
   hunted: 'Hunted', captured: 'Captured', perKill: 'per kill', shopSold: 'Sold in shops',
-  vbuy: 'Village buyer', breakSrc: 'Part break', farm: 'Farm', farmGoods: 'Goods', farmBoost: 'Boost items', farmNote: 'The goods of each farm section with their cost in Resources, once the section is open, and the items that boost it.',
+  vbuy: 'Resource value', breakSrc: 'Part break', farm: 'Farm', farmGoods: 'Goods', farmBoost: 'Boost items', farmNote: 'The goods of each farm section with their cost in Resources, once the section is open, and the items that boost it.',
   fleet: 'Fishing Fleet', fleetFish: 'Fishing', fleetTreasure: 'Treasure', fleetHunt: 'Hunting', days: 'days', resources: 'Resources', fleetNote: 'Each voyage brings back four draws from its table (a matching forecast can change that); the chance is per draw. Voyage Aids (%a): the first three add draws from the fishing, treasure or hunting table of the same level, three times as many on a voyage of their own kind.',
   decor: 'Decor Center', offers: 'Offers', decorNote: 'The furnishing each genre gives when its research reaches 100 points; the next one is drawn in advance (MHTri-furnishings shows it from your save and helps you get the ones you are missing).', offersNote: 'The goods a genre can ask for: each research offers six of them. Base points on the right; the offer adds or removes up to the range shown (it includes the +5 of the visit bonus), and some offers also give up to %b points to another genre.',
   shardFrom: 'Polished from a shard', noRecipe: 'The game data has no forging or upgrade recipe for this piece.',
@@ -339,7 +348,7 @@ const ARMOR_SER = {}; for (const s of DB.series) for (const p of s.p) ARMOR_SER[
 
 // ---------------------------------------------------------------- chrome: toolbar, drawer, tabs
 const NAV = [
-  ['monsters', 'mon'], ['weapons', 'g:weapon'], ['armor', 'g:armor'], ...(DB.quests ? [['quests', 'g:quest']] : []), ['items', 'g:item'], ...(DB.combos ? [['combos', 'g:combo']] : []), ...(DB.gathering ? [['locations', 'g:map']] : []), ['decos', 'g:deco'], ['skills', 'g:skill'], ['asb', 'g:asb'], ['setsearch', 'search'], ...(DB.charms ? [['talismans', 'g:talisman']] : []), ...(DB.decor ? [['decor', 'g:decor']] : []), ...(DB.fleet ? [['fleet', 'g:fleet']] : []), ...(DB.farm ? [['farm', 'g:farm']] : []), ...(DB.shops ? [['shops', 'g:item']] : []), ...(DB.awards ? [['awards', 'g:award']] : []), ['bowgun', 'g:bowgun'], ['wishlists', 'bookmark'],
+  ['monsters', 'mon'], ['weapons', 'g:weapon'], ['armor', 'g:armor'], ...(DB.quests ? [['quests', 'g:quest']] : []), ['items', 'g:item'], ...(DB.combos ? [['combos', 'g:combo']] : []), ...(DB.gathering ? [['locations', 'g:map']] : []), ['decos', 'g:deco'], ['skills', 'g:skill'], ['asb', 'g:asb'], ['setsearch', 'search'], ...(DB.charms ? [['talismans', 'g:talisman']] : []), ...(DB.decor ? [['decor', 'g:decor']] : []), ...(DB.fleet ? [['fleet', 'g:fleet']] : []), ...(DB.farm ? [['farm', 'g:farm']] : []), ...(DB.shops ? [['shops', 'g:item']] : []), ...(DB.argosy ? [['argosy', 'g:fleet']] : []), ...(DB.awards ? [['awards', 'g:award']] : []), ['bowgun', 'g:bowgun'], ['wishlists', 'bookmark'],
   '-', ['settings', 'tune'], ['about', 'info'],
 ];
 function drawerIcon(k) {
@@ -639,7 +648,9 @@ function viewMonster(id, tab) {
   if (hasHR) tabs.push(['hr', T.hr]);
   const mq = (DB.quests || []).filter(q => q.mons.some(x => x.em === m.id));
   if (mq.length) tabs.push(['quests', T.quests]);
+  if (mwDrop(m.id) || mwPay(m.id)) tabs.push(['moga', T.mw]);
   if (!tabs.some(t => t[0] === tab)) tab = 'summary';
+  if (tab === 'moga') { chrome({ title: N(m.n), tabs, tab, base: href('monster', id), active: 'monsters' }); return render(mwBlock(m)); }
   if (tab === 'quests') {
     chrome({ title: N(m.n), tabs, tab, base: href('monster', id), active: 'monsters' });
     let h = '';
@@ -857,7 +868,7 @@ function viewItem(id) {
   chrome({ title: N(it.n), active: 'items' });
   let h = `<div class="titlebar">${itemIcon(id)}<div><div class="nm">${esc(N(it.n))}</div><div class="sub">${esc(T['g_' + it.g] || '')}${it.r ? `<span class="badge ${it.r.toLowerCase()}">${it.r}</span>` : ''}</div></div></div>`;
   if (it.d && N(it.d)) h += `<div class="desc">${esc(N(it.d))}</div>`;
-  if (it.rar != null) h += `<div class="props">${prop(T.rarity, it.rar)}${prop(T.carry, it.max)}${prop(T.buy, it.buy ? fmt(it.buy) + 'z' : '–')}${prop(T.sell, fmt(it.sell) + 'z')}${it.vbuy ? prop(T.vbuy, fmt(it.vbuy) + 'z') : ''}</div>`;
+  if (it.rar != null) h += `<div class="props">${prop(T.rarity, it.rar)}${prop(T.carry, it.max)}${prop(T.buy, it.buy ? fmt(it.buy) + 'z' : '–')}${prop(T.sell, fmt(it.sell) + 'z')}${it.vbuy ? prop(T.vbuy, fmt(it.vbuy) + ' ' + T.resUnit) : ''}</div>`;
   if (+id >= 53 && +id <= 94 && DB.shots && DB.shots[+id - 53]) h += secH(T.shot) + `<div class="desc">${esc(shotText(+id - 53))}</div><div class="note">${T.shotNote}</div>`;
   if (it.src && it.src.length) {
     // monster sources like the GHS item "Monster" tab: monster, rank, method, chance
@@ -880,6 +891,7 @@ function viewItem(id) {
   }
   h += awBlock(+id);
   if (it.shop && SH) h += shopBlockFor(it.shop);
+  h += argosyBlockFor(it) + mwBlockFor(it);
   if (it.farmsrc && it.farmsrc.length && DB.farm) h += secH(T.farm) + '<div class="list">' + it.farmsrc.map(([i, p]) => row({ h: href('farm', i), icon: farmIcon(DB.farm.sections[i]), nm: esc(N(DB.farm.sections[i].n)), val: `${fmt(p)}<small>${T.resources}</small>`, cls: 'dense' })).join('') + '</div>';
   if (it.fsrc && it.fsrc.length && DB.fleet) h += secH(T.fleet, it.fsrc.length) + '<div class="list">' + it.fsrc.slice().sort((a, b) => b[1] - a[1]).map(([v, ch]) => { const x = DB.fleet.voyages.find(y => y.id === v); return x ? row({ h: href('fleet', x.kind), icon: gi('fleet'), nm: esc(N(x.n)), sub: `${x.days} ${T.days}`, val: ch + '%', cls: 'dense' }) : ''; }).join('') + '</div>';
   if (it.qsrc && it.qsrc.length) {
@@ -887,6 +899,14 @@ function viewItem(id) {
     h += secH(T.questReward, qs.length) + '<div class="list">' + qs.slice(0, 60).map(([qid, r, ch]) => { const q = QST[qid];
       return row({ h: href('quest', qid), icon: questIcon(q), nm: esc(N(q.n)), sub: `${esc(qRegion(q))} · ${esc(qRank(q))} ${stars(q.star)}${r ? ' · ' + T.subquest : ''}`, val: ch + '%' }); }).join('') + '</div>';
   }
+  if (it.supsrc && it.supsrc.length) {
+    const qs = it.supsrc.filter(([qid]) => QST[qid]);
+    h += secH(T.supplyIn, qs.length) + (qs.length > 30 ? `<div class="note">${T.supMany(qs.length)}</div>` : '<div class="list">' + qs.map(([qid, n, late]) => { const q = QST[qid];
+      return row({ h: href('quest', qid), icon: questIcon(q), nm: esc(N(q.n)), sub: `${esc(qRegion(q))} · ${esc(qRank(q))} ${stars(q.star)}${late ? ' · ' + T.supDrop : ''}`, val: '×' + n, cls: 'dense' }); }).join('') + '</div>');
+  }
+  const deco = DB.decos.find(d => d.it === +id);
+  if (deco) h += secH(T.forged) + '<div class="list">' + row({ h: href('deco', deco.id), icon: decoIcon(deco), nm: esc(N(deco.n)),
+    sub: Object.entries(deco.cr || {}).map(([m, q]) => `${iName(m)} ×${q}`).join(', '), cls: 'dense' }) + '</div>';
   const uses = USED[id] || [];
   if (uses.length) {
     const groups = { w: T.weapons, a: T.armor, d: T.decos };
@@ -988,6 +1008,9 @@ function viewQuest(id) {
     if (!q[k]) return;
     h += secH(`${T.subquest}: ${N(q[k])}`, q.subRw[i] ? fmt(q.subRw[i]) + 'z' : '') + (q.rows[r].length ? '<div class="list">' + lotRows(q.rows[r], true) + '</div>' : '');
   });
+  if (q.sup) for (const late of [0, 1]) { const l = q.sup.filter(x => x[2] === late); if (!l.length) continue;
+    h += secH(late ? T.supDrop : T.supply, l.length) + '<div class="list">' + l.map(([it, n]) => row({ h: href('item', it), icon: itemIcon(it), nm: iName(it) + (n > 1 ? ` <small class="cnt">×${n}</small>` : ''), cls: 'dense' })).join('') + '</div>'; }
+  if (q.sup) h += `<div class="note">${T.supNote}</div>`;
   render(h);
 }
 
@@ -1452,14 +1475,72 @@ function viewShops(tab) {
   if (tab === 'hunt') {
     const H = SH.huntPay, mn = id => MON[id] ? N(MON[id].n) : '#' + id, mi = id => MON[id] && MON[id].icon ? `<img class="ic" src="${MON[id].icon}" alt="">` : '';
     return render(`<div class="note">${T.huntNote}</div>` + secH(T.large) + '<div class="list">'
-      + H.large.map(([id, a, b]) => row({ h: href('monster', id), icon: mi(id), nm: esc(mn(id)), sub: `${T.hunted} ${fmt(a)}z · ${T.captured} ${fmt(b)}z`, val: fmt(b) + 'z' })).join('') + '</div>'
-      + secH(T.small) + '<div class="list">' + H.small.map(([id, z, c]) => row({ h: href('monster', id), icon: mi(id), nm: esc(mn(id)), sub: c ? esc(condText(c)) : '', val: `${fmt(z)}z<small>${T.perKill}</small>`, cls: 'dense' })).join('') + '</div>');
+      + H.large.map(([id, a, b]) => row({ h: href('monster', id, 'moga'), icon: mi(id), nm: esc(mn(id)), sub: `${T.hunted} ${fmt(a)} · ${T.captured} ${fmt(b)}`, val: fmt(b) + `<small>${T.resUnit}</small>` })).join('') + '</div>'
+      + secH(T.small) + '<div class="list">' + H.small.map(([id, z, c]) => row({ h: href('monster', id, 'moga'), icon: mi(id), nm: esc(mn(id)), sub: c ? esc(condText(c)) : '', val: `${fmt(z)}<small>${T.resUnit} ${T.perKill}</small>`, cls: 'dense' })).join('') + '</div>');
   }
   const shopBlock = (sh, online) => secH(N(sh.n), String(sh.items.length + (sh.net ? sh.net.length : 0))) + condGroups(sh.items.map(([id, c]) => ({ id, c })), shopItemRow)
     + (sh.net && sh.net.length ? secH(`${N(sh.n)} · ${T.onlineExtra}`) + '<div class="list">' + sh.net.map(([id]) => shopItemRow({ id })).join('') + '</div>' : '');
   let h = `<div class="note">${T.shopsNote}</div>`;
   if (tab === 'village') h += shopBlock(shopNpc(5)) + secH(N(SH.npcNames.outfitter)) + condGroups(eqShopRows(false), eqRow);
   else h += [50, 39, 41].map(n => shopBlock(shopNpc(n))).join('') + secH(N(SH.npcNames.armory)) + condGroups(eqShopRows(true), eqRow);
+  render(h);
+}
+// ----- Moga Woods drops and the Argosy (tools/disc/argosy.js)
+const AR = DB.argosy;
+const MW_ALIAS = { 37: 36, 38: 36, 39: 36 }; // the four Bnahabra colours share one table and one page
+const mwDrop = em => AR && AR.drops.find(d => d.em === em);
+const mwPay = em => SH && (SH.huntPay.large.find(r => r[0] === em) || SH.huntPay.small.find(r => r[0] === em));
+const mwHow = (large, k) => large ? (k ? `${T.mwCaptured} · ${T.rolls(4)}` : `${T.mwHunted} · ${T.rolls(2)}`) : (k ? `${T.mwVariant} · ${T.rolls(1)}` : `${T.mwKilled} · ${T.rolls(1)}`);
+function mwBlock(m) {
+  const d = mwDrop(m.id), p = mwPay(m.id);
+  let h = `<div class="note">${T.mwNote}</div>`;
+  if (p) h += secH(T.mwPay) + '<div class="list">' + (d && d.large
+    ? row({ h: '#/shops/hunt', icon: gi('item'), nm: esc(T.hunted), val: fmt(p[1]) + `<small>${T.resUnit}</small>`, cls: 'dense' }) + row({ h: '#/shops/hunt', icon: gi('item'), nm: esc(T.captured), val: fmt(p[2]) + `<small>${T.resUnit}</small>`, cls: 'dense' })
+    : row({ h: '#/shops/hunt', icon: gi('item'), nm: esc(T.perKill), sub: p[2] ? esc(condText(p[2])) : '', val: fmt(p[1]) + `<small>${T.resUnit}</small>`, cls: 'dense' })) + '</div>';
+  if (d) for (const [k, list] of [[0, d.row], [1, d.alt || []]]) if (list.length)
+    h += secH(mwHow(d.large, k)) + '<div class="list">' + list.map(([it, ch]) => row({ h: href('item', it), icon: itemIcon(it), nm: iName(it), val: ch + '%', cls: 'dense' })).join('') + '</div>';
+  return h;
+}
+function mwBlockFor(it) {
+  if (!it.mw || !AR) return '';
+  const seen = new Set(), rows = [];
+  for (const [em0, k, ch] of it.mw) { const em = MW_ALIAS[em0] || em0, key = em + ':' + k; if (seen.has(key) || !MON[em]) continue; seen.add(key); rows.push([em, k, ch]); }
+  rows.sort((a, b) => b[2] - a[2]);
+  return secH(T.mw, rows.length) + '<div class="list">' + rows.map(([em, k, ch]) => { const d = mwDrop(em);
+    return row({ h: href('monster', em, 'moga'), icon: monIcon(MON[em]), nm: esc(N(MON[em].n)), sub: esc(mwHow(d && d.large, k)), val: ch + '%' }); }).join('') + '</div>';
+}
+const argPrice = (k, p) => fmt(p) + '<small>pt</small>';
+function argosyBlockFor(it) {
+  if (!AR || !(it.arg || it.argpay || it.argrare)) return '';
+  let h = secH(T.argosy);
+  if (it.arg) h += '<div class="list">' + it.arg.map(([land, k, price, c, n]) => row({ h: '#/argosy/' + (k ? 'rare' : 'trade'), icon: gi('fleet'),
+    nm: `${esc(N(AR.trades[k]))} · ${esc(N(AR.lands[land].n))}` + (n > 1 ? ` <small class="cnt">×${n}</small>` : ''), sub: esc(condText(c)), val: argPrice(k, price), cls: 'dense' })).join('') + '</div>';
+  if (it.argpay || it.argrare) h += '<div class="props">' + (it.argpay ? prop(T.argPayTrade, it.argpay[0] + (it.argpay[1] ? ` <small>(${T.argWantable})</small>` : '')) : '') + (it.argrare ? prop(T.argPayRare, it.argrare) : '') + '</div>';
+  return h;
+}
+function viewArgosy(tab) {
+  if (!AR) return notFound();
+  const tabs = [['trade', N(AR.trades[0])], ['rare', N(AR.trades[1])], ['goods', T.argGoods]];
+  if (!tabs.some(t => t[0] === tab)) tab = 'trade';
+  chrome({ title: T.argosy, top: true, tabs, tab, base: '#/argosy', active: 'argosy' });
+  const aids = AR.aids.map(([id, d]) => `${iName(id)} −${d} ${d > 1 ? T.days : T.days.replace(/s$/, '')}`).join(', ');
+  if (tab === 'goods') return render(`<div class="note">${T.argGoodsNote}</div>`
+    + secH(`${T.argGoods} · ${N(AR.trades[0])}`) + '<div class="list">' + AR.payTrade.map(([id, v, w]) => row({ h: href('item', id), icon: itemIcon(id), nm: iName(id), sub: w ? esc(T.argWantable) : '', val: v + '<small>pt</small>', cls: 'dense' })).join('') + '</div>'
+    + secH(`${T.argGoods} · ${N(AR.trades[1])}`) + '<div class="list">' + AR.payRare.map(([id, v]) => row({ h: href('item', id), icon: itemIcon(id), nm: iName(id), val: argPrice(1, v), cls: 'dense' })).join('') + '</div>');
+  const k = tab === 'rare' ? 1 : 0;
+  let h = `<div class="note">${T.argNote.replace('%a', aids)}</div><div class="note">${k ? T.argRareNote.replace('%u', T.argUnlock) : T.argTradeNote}</div>`;
+  AR.lands.forEach((land, i) => {
+    h += secH(N(land.n), condText(land.c)) + `<div class="desc">${esc(N(land.d).replace(/\n/g, ' '))}</div><div class="list">`;
+    for (const r of (k ? AR.rare : AR.trade)[i]) {
+      const sub = c => c !== land.c ? esc(condText(c)) : '';
+      if (Array.isArray(r)) { const [id, a, b, c] = r, n = k ? a : 1, price = k ? b : a, cond = k ? c : b;
+        h += row({ h: href('item', id), icon: itemIcon(id), nm: iName(id) + (n > 1 ? ` <small class="cnt">×${n}</small>` : ''), sub: sub(cond), val: argPrice(k, price), cls: 'dense' }); }
+      else { const u = AR.unlocks[r.u], need = r.need != null && AR.unlocks[r.need];
+        h += row({ icon: gi('combo'), nm: `${esc(N(u.n))} <span class="badge">${esc(T.argUnlock)}</span>`,
+          sub: [esc(N(u.d).replace(/\n/g, ' ').replace(/- /g, '')), need ? `${T.argNeeds} ${esc(N(need.n))}` : '', sub(r.c)].filter(Boolean).join(' · '), val: argPrice(1, r.price) }); }
+    }
+    h += '</div>';
+  });
   render(h);
 }
 function shopBlockFor(list) { // [[npc, cond, online]] for an item; [off, on] for equipment
@@ -1831,6 +1912,7 @@ function route() {
     case 'fleet': viewFleet(a); break;
     case 'farm': viewFarm(a); break;
     case 'shops': viewShops(a); break;
+    case 'argosy': viewArgosy(a); break;
     case 'awards': viewAwards(); break;
     case 'award': viewAward(a); break;
     case 'wishlists': viewWishlists(); break;
