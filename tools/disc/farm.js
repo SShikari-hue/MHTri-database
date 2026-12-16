@@ -40,5 +40,13 @@ const buyAt = dol.indexOf(Buffer.from('0097001e0000010c00320000', 'hex')); // Br
 if (buyAt < 0) throw new Error('village buyer prices not found');
 const buy = [];
 for (let p = buyAt; dol.readUInt16BE(p) && buy.length < 40; p += 6) buy.push([dol.readUInt16BE(p), dol.readUInt16BE(p + 2)]);
-writeJson('farm', { sections, buy });
+// harvest (lb_equip_page.cpp lb_ship_holds_fill): each order rolls its goods; a miss gives the section's filler item
+// (lb_ship_filler_items, .sdata NTSC 0x80791EF0, PAL + 0x24C0, one u16 per section). With the Saturnian Trap (0xF5)
+// as the order's boost a harvest also gives, 20 % of the time, a Saturnian (0xE3); at section grade 3 one in five of
+// those is an Eldest Saturnian (0x9D) instead. The chances are in the code, not in a table.
+const fo = a2f(0x80791EF0 + 0x24C0);
+const filler = [0, 1, 2, 3].map(k => dol.readUInt16BE(fo + k * 2));
+if (filler.join() !== '130,203,195,195') throw new Error('farm filler items moved: ' + filler);
+const trap = { item: 0xF5, bonus: [[0xE3, 20, 16], [0x9D, 0, 4]] }; // [item, % below grade 3, % at grade 3]
+writeJson('farm', { sections, buy, filler, trap });
 console.log(sections.map(s => `${s.n.en}: ${s.goods.length} goods, ${s.boost.length} boosts`).join(' | '));

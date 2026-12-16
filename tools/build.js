@@ -244,9 +244,20 @@ if (X.farm) {
   DB.farm = X.farm;
   for (const [it, z] of X.farm.buy || []) if (DB.items[it]) DB.items[it].vbuy = z;
   X.farm.sections.forEach((s, i) => { for (const [it, price] of s.goods) { const I = DB.items[it]; if (I) (I.farmsrc = I.farmsrc || []).push([i, price]); } });
+  // farm extras: the filler a missed harvest gives, and the Saturnians of the Saturnian Trap
+  (X.farm.filler || []).forEach((it, sec) => { const I = DB.items[it]; if (I) (I.special = I.special || []).push(['filler', sec]); });
+  if (X.farm.trap) for (const [it, a, b] of X.farm.trap.bonus) { const I = DB.items[it]; if (I) (I.special = I.special || []).push(['trap', a, b]); }
+  DB.farm.trapItem = X.farm.trap && X.farm.trap.item;
   delete X.farm;
 }
 // Guild Card awards (tools/disc/awards.js); items that count toward one link back to it
+// special cases, from the game's code (InusualZ/mhtri-decomp):
+// - meat on a spit (Pl/pl_act_step.cpp): Raw Meat (29) is cooked by stage; stage 1 gives Rare Steak (27), or Well-done
+//   Steak (26) with BBQ Expert (skill activation 0xB5); stages 2-3 Well-done Steak; stage 4 Burnt Meat (28)
+// - a failed combination gives Garbage (376, menu/menu_combo.cpp); Normal S Lv1 (53) never runs out (its game text)
+for (const [it, sp] of [[27, ['spit', 1]], [26, ['spit', 2]], [28, ['spit', 4]], [376, ['combofail']], [53, ['unlimited']]]) {
+  const I = DB.items[it]; if (I) (I.special = I.special || []).push(sp);
+}
 // shops by progress (tools/disc/shops.js): every row carries its unlock condition; items, weapons and armor list
 // the shops that sell them
 if (X.shops) {

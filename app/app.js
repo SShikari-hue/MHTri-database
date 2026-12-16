@@ -126,7 +126,10 @@ const T = {
   argGoodsNote: 'What each good is worth when you pay with it. From the Argosy tables in the PAL main.dol (lb_barter_* in the decompilation).',
   mw: 'Moga Woods', mwHunted: 'Hunted', mwCaptured: 'Captured', mwKilled: 'Killed', mwVariant: 'Rare variant', mwPay: 'Hunt pay', rolls: n => n === 1 ? '1 roll' : `${n} rolls`,
   mwNote: 'Each kill in a Moga Woods free hunt rolls the monster\'s table into the hunt\'s reward box, which you take in the village: a large monster 2 times when hunted and 4 times, on its capture table, when captured; a small monster once, on a second table for its rare variant (rolled when it appears). The chance is per roll; the rest of the table gives nothing, and nothing is rolled once the monster\'s count passes 99. From em_set_kill_record in the decompilation and the PAL main.dol.',
-  resUnit: 'Res', supply: 'Supply box', supDrop: 'Supply drop during the quest', supplyIn: 'In the supply box', supMany: n => `In the supply box of ${n} quests.`, forged: 'Forged at the Smithy',
+  resUnit: 'Res', otherWays: 'Other ways to get it', comboFail: 'A failed combination', unlimited: 'Never runs out: loading it uses none (Unlimited shots)',
+  spitCook: m => `Cook ${m} on a spit`, spitStage: { 1: 'Take it off at the first stage (well done instead with BBQ Expert)', 2: 'Take it off at the right moment', 4: 'Leave it on too long' },
+  farmExtra: 'Also from this section', farmFiller: 'A missed harvest gives this instead of the goods', farmTrap: t => `With ${t} as the boost, per harvest`, farmTrapSub: 'Per harvest with this boost item',
+  grade3: n => ` (${n}% at grade 3)`, grade3only: ' at grade 3 only', supply: 'Supply box', supDrop: 'Supply drop during the quest', supplyIn: 'In the supply box', supMany: n => `In the supply box of ${n} quests.`, forged: 'Forged at the Smithy',
   supNote: 'From the quest\'s supply list in the PAL main.dol (quest_entry_setup in the decompilation). In the city the box holds a share for every hunter, summed here; the supply drops arrive during the quest (timed, or late in it).',
   hunted: 'Hunted', captured: 'Captured', perKill: 'per kill', shopSold: 'Sold in shops',
   vbuy: 'Resource value', breakSrc: 'Part break', farm: 'Farm', farmGoods: 'Goods', farmBoost: 'Boost items', farmNote: 'The goods of each farm section with their cost in Resources, once the section is open, and the items that boost it.',
@@ -891,7 +894,7 @@ function viewItem(id) {
   }
   h += awBlock(+id);
   if (it.shop && SH) h += shopBlockFor(it.shop);
-  h += argosyBlockFor(it) + mwBlockFor(it);
+  h += argosyBlockFor(it) + mwBlockFor(it) + specialBlockFor(it);
   if (it.farmsrc && it.farmsrc.length && DB.farm) h += secH(T.farm) + '<div class="list">' + it.farmsrc.map(([i, p]) => row({ h: href('farm', i), icon: farmIcon(DB.farm.sections[i]), nm: esc(N(DB.farm.sections[i].n)), val: `${fmt(p)}<small>${T.resources}</small>`, cls: 'dense' })).join('') + '</div>';
   if (it.fsrc && it.fsrc.length && DB.fleet) h += secH(T.fleet, it.fsrc.length) + '<div class="list">' + it.fsrc.slice().sort((a, b) => b[1] - a[1]).map(([v, ch]) => { const x = DB.fleet.voyages.find(y => y.id === v); return x ? row({ h: href('fleet', x.kind), icon: gi('fleet'), nm: esc(N(x.n)), sub: `${x.days} ${T.days}`, val: ch + '%', cls: 'dense' }) : ''; }).join('') + '</div>';
   if (it.qsrc && it.qsrc.length) {
@@ -1564,7 +1567,23 @@ function viewFarm(tab) {
   const s = F.sections[+tab];
   render(`<div class="note">${T.farmNote}</div>` + secH(T.farmGoods, s.goods.length) + '<div class="list">'
     + s.goods.map(([id, p]) => row({ h: href('item', id), icon: itemIcon(id), nm: iName(id), val: `${fmt(p)}<small>${T.resources}</small>`, cls: 'dense' })).join('') + '</div>'
-    + (s.boost.length ? secH(T.farmBoost, s.boost.length) + '<div class="list">' + s.boost.map(id => row({ h: href('item', id), icon: itemIcon(id), nm: iName(id), cls: 'dense' })).join('') + '</div>' : ''));
+    + (s.boost.length ? secH(T.farmBoost, s.boost.length) + '<div class="list">' + s.boost.map(id => row({ h: href('item', id), icon: itemIcon(id), nm: iName(id), cls: 'dense' })).join('') + '</div>' : '')
+    + (F.filler ? secH(T.farmExtra) + '<div class="list">' + row({ h: href('item', F.filler[+tab]), icon: itemIcon(F.filler[+tab]), nm: iName(F.filler[+tab]), sub: esc(T.farmFiller), cls: 'dense' })
+      + (F.trap ? F.trap.bonus.map(([id, a, b]) => row({ h: href('item', id), icon: itemIcon(id), nm: iName(id), sub: T.farmTrap(iName(F.trap.item)), val: trapPct(a, b), cls: 'dense' })).join('') : '') + '</div>' : ''));
+}
+const trapPct = (a, b) => a ? `${a}%<small>${T.grade3(b)}</small>` : `${b}%<small>${T.grade3only}</small>`;
+// other ways to get an item, from the game's code (tools/build.js `special`)
+function specialBlockFor(it) {
+  if (!it.special) return '';
+  const r = it.special.map(([k, a, b]) => {
+    if (k === 'spit') return row({ h: href('item', 29), icon: itemIcon(40), nm: T.spitCook(iName(29)), sub: esc(T.spitStage[a]) + ' · ' + [40, 47, 265].map(iName).join(', '), cls: 'dense' });
+    if (k === 'filler' && DB.farm) return row({ h: href('farm', a), icon: farmIcon(DB.farm.sections[a]), nm: esc(`${T.farm} · ${N(DB.farm.sections[a].n)}`), sub: esc(T.farmFiller), cls: 'dense' });
+    if (k === 'trap' && DB.farm) return row({ h: '#/farm', icon: itemIcon(DB.farm.trapItem), nm: esc(T.farm) + ' · ' + iName(DB.farm.trapItem), sub: esc(T.farmTrapSub), val: trapPct(a, b), cls: 'dense' });
+    if (k === 'combofail') return row({ h: '#/combos', icon: gi('combo'), nm: esc(T.comboFail), cls: 'dense' });
+    if (k === 'unlimited') return row({ icon: itemIcon(53), nm: esc(T.unlimited), cls: 'dense' });
+    return '';
+  }).join('');
+  return r ? secH(T.otherWays) + '<div class="list">' + r + '</div>' : '';
 }
 // ----- Guild Card awards (tools/disc/awards.js): the condition the game checks for each, with what it counts;
 // the earned ones can be ticked (saved in the browser)
