@@ -24,6 +24,7 @@ const T = {
   summary: 'Summary',
   damage: 'Damage',
   tapPart: 'Tap a part of the monster or a row of the table',
+  hidParts: l => `Striped when selected: ${l}, hidden by other parts in the drawing (where their hitboxes lie).`,
   lr: 'Low Rank',
   hr: 'High Rank',
   status: 'Status',
@@ -559,21 +560,24 @@ function dmgBlock(m) {
   if (m.altn) h += `<div class="note">↳ <b>${esc(N(m.altn))}</b>: ${esc(N(m.altd))}</div>`;
   // elemental weakness summary (best zone per element), like the GHS "weakness" strip
   const best = [3, 4, 5, 6, 7].map(i => [i, Math.max(...m.zones.map(z => Math.max(z.v[i], z.alt ? z.alt[i] : 0)))]).sort((a, b) => b[1] - a[1]);
-  const fig = m.img && m.zmap ? `<div class="hero zfig"><div class="zwrap"><img src="${m.img}" alt=""><canvas class="zov" width="${m.zmap.w}" height="${m.zmap.h}"></canvas></div><div class="zsel">${T.tapPart}</div></div>` : '';
+  const fig = m.img && m.zmap ? `<div class="hero zfig"><div class="zwrap"><img src="${m.img}" alt=""><canvas class="zov" width="${m.zmap.w}" height="${m.zmap.h}"></canvas></div><div class="zsel">${T.tapPart}</div>${hiddenZones(m).length ? `<div class="note">${esc(T.hidParts(hiddenZones(m).map(z => N(m.zones[z].n)).join(', ')))}</div>` : ''}</div>` : '';
   h = fig + secH(T.element) + `<div class="props">${best.map(([i, v]) => prop(DB.el[lang][i - 3], `<img src="${DB.elicon[i]}" alt="">${v ? '★'.repeat(v >= 25 ? 3 : v >= 15 ? 2 : 1) : '✕'}`)).join('')}</div>` + secH(T.damage) + h;
   return h;
 }
 // Damage tab: tap a part on the render or a row of the table to light that part up (as on MHTri-weakness).
 // m.zmap is the render's per-pixel zone map: run-length pairs (zone index or 255 for background, count).
-function zonePixels(m) {
-  if (m._zpx) return m._zpx;
-  const { w, h, rle } = m.zmap, b = atob(rle), px = new Uint8Array(w * h);
+function unpackZones(w, h, rle) {
+  const b = atob(rle), px = new Uint8Array(w * h);
   for (let i = 0, k = 0; i < b.length; i += 2) { const n = b.charCodeAt(i + 1); px.fill(b.charCodeAt(i), k, k + n); k += n; }
-  return (m._zpx = px);
+  return px;
 }
+function zonePixels(m) { return m._zpx || (m._zpx = unpackZones(m.zmap.w, m.zmap.h, m.zmap.rle)); }
+// zones hidden in the drawing (m.zmap.under): drawn striped over the part that covers them when selected
+function hiddenPixels(m) { return m.zmap.under ? (m._zun || (m._zun = unpackZones(m.zmap.w, m.zmap.h, m.zmap.under))) : null; }
+const hiddenZones = m => { const un = hiddenPixels(m); return un ? [...new Set(un)].filter(v => v !== 255) : []; };
 function wireZones(m) {
   const cv = V.querySelector('canvas.zov'); if (!cv) return;
-  const { w, h } = m.zmap, px = zonePixels(m), ctx = cv.getContext('2d'), lbl = V.querySelector('.zsel');
+  const { w, h } = m.zmap, px = zonePixels(m), un = hiddenPixels(m), ctx = cv.getContext('2d'), lbl = V.querySelector('.zsel');
   const rows = [...V.querySelectorAll('table.dmg tr[data-z]')];
   let cur = null;
   const draw = z => {
@@ -583,7 +587,10 @@ function wireZones(m) {
       const o = i * 4, r = x < w - 1 ? px[i + 1] : 255, d = y < h - 1 ? px[i + w] : 255, l = x > 0 ? px[i - 1] : 255, u = y > 0 ? px[i - w] : 255;
       const edge = (r !== 255 && r !== v) || (d !== 255 && d !== v);
       if (z == null) { if (edge) { D[o] = D[o + 1] = D[o + 2] = 0; D[o + 3] = 70; } continue; }
-      if (v !== z) { D[o] = D[o + 1] = D[o + 2] = 255; D[o + 3] = 185; continue; }
+      if (v !== z) {
+        if (un && un[i] === z && (x + y) % 6 < 3) { D[o] = 0xff; D[o + 1] = 0x80; D[o + 2] = 0x00; D[o + 3] = 200; continue; }
+        D[o] = D[o + 1] = D[o + 2] = 255; D[o + 3] = 185; continue;
+      }
       const rim = r !== v || d !== v || l !== v || u !== v;
       if (rim) { D[o] = 0xff; D[o + 1] = 0x6f; D[o + 2] = 0x00; D[o + 3] = 255; } else { D[o] = 0xff; D[o + 1] = 0x98; D[o + 2] = 0x00; D[o + 3] = 70; }
     }
