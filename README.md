@@ -34,6 +34,7 @@ Locally, open `app/index.html` in a browser (works from `file://`, no server, no
 | Decor Center | The furnishings of each genre and the goods its research can ask for, with points |
 | Fishing Fleet | Fishing, treasure and hunting voyages: days, Resources, description and what each can bring back, with the chance per draw |
 | Farm | Fields, Shrooms, Honey, Insects: what each grows with its cost in Resources, and the items that boost it |
+| Shops | Village and city shops, items and equipment, grouped by the quest or hunter rank that unlocks them; the zenny the village pays for the monsters hunted and captured in Moga Woods |
 | Awards | The 24 Guild Card awards with their in-game icons: description, the condition the game checks (from its code) and what it counts: quests, monsters, items, equipment; tick the ones earned (saved in the browser). Item, weapon and armor pages list the awards they count for |
 | Wishlists | Named lists of weapons, armor and decorations (bookmark button on their page) with the total materials and an owned counter, saved in the browser |
 | Search | Every game name, in all five languages |
@@ -69,6 +70,7 @@ node tools/disc/mapnames.js --disc <disc>/DATA # full map names, checked against
 node tools/disc/talismans.js --disc <disc>/DATA # talisman names (data00 block 3 table 5)
 node tools/disc/fleet.js --disc <disc>/DATA     # fishing fleet voyages, catch tables, Voyage Aids (main.dol)
 node tools/disc/farm.js --disc <disc>/DATA      # farm sections, goods and their Resources cost, boost items (main.dol)
+node tools/disc/shops.js --disc <disc>/DATA     # shop stock and equipment shops with their unlock conditions, Moga Woods hunt pay (main.dol)
 node tools/disc/awards.js  --disc <disc>/DATA   # Guild Card awards: names, descriptions, icons (icon01 atlas), the quest / item / monster / equipment lists their checks use (main.dol)
 node tools/disc/menuicons.js --disc <disc>/DATA   # game marks: element and status icons of the status sheet, decoration slots (empty / jewel / none), quest parchment (icon01), Fleet boat, Farm tree, red star
 node tools/disc/combos.js  --disc <disc>/DATA   # combination list (main.dol lb_combo_recipe_tbl / index / yield odds / base rates)
@@ -132,7 +134,8 @@ Next
    - [x] Fishing Fleet: the eleven voyages (fishing, treasure, hunting) with days, Resources, description and catch table, the Voyage Aids, and on each item the voyages that bring it (`tools/disc/fleet.js`; the decomp calls these tables `lb_farm_*`)
    - [x] Farm: the goods of Fields, Shrooms, Honey and Insects with their cost in Resources and the items that boost each section; on each item, the farm section that sells it (`tools/disc/farm.js`; the decomp calls these tables `lb_ship_*`)
    - [x] Village buyer: the zenny the village trade menu pays for relics, monster rarities and fish (`lb_trade_price_rows`), on each item page
-   - [ ] Shops by progress and the other village trade lists (`lb_trade_flag_rows` / `lb_trade_pair_rows`, gated by the unlock conditions): meaning not settled yet
+   - [x] Shops by progress (`tools/disc/shops.js`): the four item shops (Gal with the Goods in the village; Guild Store Clerk, Pint-sized Peddler and Captain Tool in the city, with the online-only extras) and the equipment shops (Outfitter offline, Armory Clerk online), every row with its unlock condition; a condition is a list of progress flags (`lb_unlock_cond_tbl0/1`) and the quests or hunter rank that raise them come from the progression code (`lb_progress_rewards_check`, `fn_801FBF78`, `hunter_rank_progress_flags_set`). Item, weapon and armor pages say where they are sold and from when
+   - [x] The other two trade lists are the Moga Woods hunt pay: the monsters hunted and captured in a free hunt are counted (`lb_fq_result_items_take`) and paid in zenny when reported (`lb_goods_sale_all`): six large monsters with a price per hunt and per capture, ten small monsters per kill
 8. Technical
    - [x] Lighter data: the monster renders and icons are files in `app/img` (loaded when shown), `data.js` is down from 3.9 to 1.7 MB
    - [x] "New version available" notice: the build writes the service worker's file list and a cache name derived from the content, and the app offers to reload when it changes

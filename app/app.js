@@ -115,6 +115,11 @@ const T = {
   awCapture: 'Capture every monster below', awNotes: 'Combine %n different recipes and fill the Hunter\'s Notes of all %m monsters',
   awEquip: 'Own %k of these %n pieces of equipment', awGold: 'The gold large crown for every monster below', awMini: 'The gold miniature crown for every monster below',
   awSource: 'Conditions from lb_award_check_all in the decompilation (InusualZ/mhtri-decomp), lists from the PAL main.dol; the Arena Trophy is given by the arena grading.',
+  shops: 'Shops', shopVillage: 'Village', shopCity: 'City', shopHunt: 'Moga Woods', online: 'online', onlineExtra: 'Online only',
+  condStart: 'From the start', condCityStart: 'From the first visit', condCityEarly: 'Early in the city', condStory: 'Village story', condStoryEarly: n => `Village story, opening (stage ${n} of 6)`, condAfter: 'After', condAnyOf: (n, l) => `Any ${n} of: ${l}`,
+  shopsNote: 'What each shop sells and when: the unlock condition of every row, from the game\'s shop tables. A condition is a set of progress flags; the quests that raise them come from the game\'s progression code (village: clearing key and urgent quests and some story scenes, city: the key quests of each band, its urgent quest and the hunter rank). In the city the weapons and armor are those of the Armory Clerk (online), in the village those of the Outfitter.',
+  huntNote: 'After a free hunt in Moga Woods the monsters hunted and captured there are counted, and the village pays zenny for them when you report (the counts stop at 99). Large monsters pay one price when hunted and another when captured; small monsters pay per kill.',
+  hunted: 'Hunted', captured: 'Captured', perKill: 'per kill', shopSold: 'Sold in shops',
   vbuy: 'Village buyer', breakSrc: 'Part break', farm: 'Farm', farmGoods: 'Goods', farmBoost: 'Boost items', farmNote: 'The goods of each farm section with their cost in Resources, once the section is open, and the items that boost it.',
   fleet: 'Fishing Fleet', fleetFish: 'Fishing', fleetTreasure: 'Treasure', fleetHunt: 'Hunting', days: 'days', resources: 'Resources', fleetNote: 'Each voyage brings back four draws from its table (a matching forecast can change that); the chance is per draw. Voyage Aids (%a): the first three add draws from the fishing, treasure or hunting table of the same level, three times as many on a voyage of their own kind.',
   decor: 'Decor Center', offers: 'Offers', decorNote: 'The furnishing each genre gives when its research reaches 100 points; the next one is drawn in advance (MHTri-furnishings shows it from your save and helps you get the ones you are missing).', offersNote: 'The goods a genre can ask for: each research offers six of them. Base points on the right; the offer adds or removes up to the range shown (it includes the +5 of the visit bonus), and some offers also give up to %b points to another genre.',
@@ -334,7 +339,7 @@ const ARMOR_SER = {}; for (const s of DB.series) for (const p of s.p) ARMOR_SER[
 
 // ---------------------------------------------------------------- chrome: toolbar, drawer, tabs
 const NAV = [
-  ['monsters', 'mon'], ['weapons', 'g:weapon'], ['armor', 'g:armor'], ...(DB.quests ? [['quests', 'g:quest']] : []), ['items', 'g:item'], ...(DB.combos ? [['combos', 'g:combo']] : []), ...(DB.gathering ? [['locations', 'g:map']] : []), ['decos', 'g:deco'], ['skills', 'g:skill'], ['asb', 'g:asb'], ['setsearch', 'search'], ...(DB.charms ? [['talismans', 'g:talisman']] : []), ...(DB.decor ? [['decor', 'g:decor']] : []), ...(DB.fleet ? [['fleet', 'g:fleet']] : []), ...(DB.farm ? [['farm', 'g:farm']] : []), ...(DB.awards ? [['awards', 'g:award']] : []), ['bowgun', 'g:bowgun'], ['wishlists', 'bookmark'],
+  ['monsters', 'mon'], ['weapons', 'g:weapon'], ['armor', 'g:armor'], ...(DB.quests ? [['quests', 'g:quest']] : []), ['items', 'g:item'], ...(DB.combos ? [['combos', 'g:combo']] : []), ...(DB.gathering ? [['locations', 'g:map']] : []), ['decos', 'g:deco'], ['skills', 'g:skill'], ['asb', 'g:asb'], ['setsearch', 'search'], ...(DB.charms ? [['talismans', 'g:talisman']] : []), ...(DB.decor ? [['decor', 'g:decor']] : []), ...(DB.fleet ? [['fleet', 'g:fleet']] : []), ...(DB.farm ? [['farm', 'g:farm']] : []), ...(DB.shops ? [['shops', 'g:item']] : []), ...(DB.awards ? [['awards', 'g:award']] : []), ['bowgun', 'g:bowgun'], ['wishlists', 'bookmark'],
   '-', ['settings', 'tune'], ['about', 'info'],
 ];
 function drawerIcon(k) {
@@ -736,6 +741,7 @@ function viewWeapon(id) {
   else if (!(w.cr && Object.keys(w.cr).length) && !(w.p && w.p.length) && !w.lv) h += `<div class="note">${T.noRecipe}</div>`;
   if (w.up) h += secH(T.upgrade) + '<div class="list">' + matRows(w.up) + '</div>';
   if (w.lv) w.lv.forEach((cr, i) => { if (i > 0) h += secH(`${T.level} ${i + 1}`) + '<div class="list">' + matRows(cr) + '</div>'; });
+  if (w.shop && SH) h += shopBlockFor([['outfitter', w.shop[0], 0], ['armory', w.shop[1], 1]]);
   h += awBlock(w.id);
   if (w.c && w.c.length) h += secH(T.upgradesTo) + '<div class="list">' + w.c.map(c => WEP[c] ? row({ h: href('weapon', c), icon: wIcon(WEP[c]), nm: esc(N(WEP[c].n)), sub: weaponRowInfo(WEP[c]) }) : '').join('') + '</div>';
   render(h);
@@ -778,6 +784,7 @@ function viewArmorPiece(id) {
   if (a.sk && a.sk.length) h += secH(T.skills) + '<div class="list">' + skillList(a.sk) + '</div>';
   if (a.cr) h += secH(T.create) + '<div class="list">' + matRows(a.cr) + '</div>';
   if (s) h += secH(`${T.set}: ${N(s.n)}`) + '<div class="list">' + s.p.filter(p => p !== id && ARM[p]).map(p => row({ h: href('armor-piece', p), icon: eqIcon(ARM[p].k, ARM[p].rar), nm: esc(N(ARM[p].n)), sub: esc(N(DB.terms[ARM[p].k])), val: ARM[p].df })).join('') + '</div>';
+  if (a.shop && SH) h += shopBlockFor([['outfitter', a.shop[0], 0], ['armory', a.shop[1], 1]]);
   h += awBlock(a.id);
   render(h);
 }
@@ -872,6 +879,7 @@ function viewItem(id) {
       row({ h: href('location', map, k), icon: gi('map'), nm: `${esc(locName(map))} · ${areaName(a, map)}`, sub: `${esc(setName(setOf(map, k)))} · ${n} ${n > 1 ? T.points : T.point.toLowerCase()}`, val: w + '%' })).join('') + '</div>';
   }
   h += awBlock(+id);
+  if (it.shop && SH) h += shopBlockFor(it.shop);
   if (it.farmsrc && it.farmsrc.length && DB.farm) h += secH(T.farm) + '<div class="list">' + it.farmsrc.map(([i, p]) => row({ h: href('farm', i), icon: farmIcon(DB.farm.sections[i]), nm: esc(N(DB.farm.sections[i].n)), val: `${fmt(p)}<small>${T.resources}</small>`, cls: 'dense' })).join('') + '</div>';
   if (it.fsrc && it.fsrc.length && DB.fleet) h += secH(T.fleet, it.fsrc.length) + '<div class="list">' + it.fsrc.slice().sort((a, b) => b[1] - a[1]).map(([v, ch]) => { const x = DB.fleet.voyages.find(y => y.id === v); return x ? row({ h: href('fleet', x.kind), icon: gi('fleet'), nm: esc(N(x.n)), sub: `${x.days} ${T.days}`, val: ch + '%', cls: 'dense' }) : ''; }).join('') + '</div>';
   if (it.qsrc && it.qsrc.length) {
@@ -1400,6 +1408,63 @@ function viewDecor(tab) {
 }
 
 // ----- fishing fleet (village voyages)
+// ----- shops by progress (tools/disc/shops.js)
+const SH = DB.shops;
+const shopNpc = npc => SH && SH.shops.find(x => x.npc === npc);
+function condText(c) {
+  if (!SH) return '';
+  const o = SH.conds[c];
+  if (!c || !o) return T.condStart;
+  if (c === 28) return T.condCityStart;
+  if (o.city) return T.condCityEarly;
+  const qn = ids => ids.map(id => QST[id] ? N(QST[id].n) : '#' + id).join(' + ');
+  let t;
+  if (o.q) t = o.any ? T.condAnyOf(o.any, o.q.map(id => QST[id] ? N(QST[id].n) : '#' + id).join(', ')) : `${T.condAfter}: ${qn(o.q)}`;
+  else { // a story scene: name the last quest condition before it
+    let p = c - 1; while (p > 0 && !(SH.conds[p] && SH.conds[p].q)) p--;
+    t = p > 0 ? `${T.condStory} (${T.condAfter.toLowerCase()} ${qn(SH.conds[p].q)})` : T.condStoryEarly(c);
+  }
+  if (o.q && o.story) t += ` + ${T.condStory.toLowerCase()}`;
+  if (o.hr) t += ` · HR ${o.hr}`;
+  return t;
+}
+const condRank = c => { const o = SH && SH.conds[c]; if (!o || !o.q) return ''; const q = QST[o.q[o.q.length - 1]]; return q ? `${qRank(q)} ${stars(q.star)}` : ''; };
+// rows grouped by condition, in the order the conditions unlock
+function condGroups(rows, rowHtml) {
+  const by = new Map();
+  for (const r of rows) { const c = r.c; if (!by.has(c)) by.set(c, []); by.get(c).push(r); }
+  return [...by.keys()].sort((a, b) => a - b).map(c => secH(condText(c), condRank(c)) + '<div class="list">' + by.get(c).map(rowHtml).join('') + '</div>').join('');
+}
+const shopItemRow = r => row({ h: href('item', r.id), icon: itemIcon(r.id), nm: iName(r.id), val: DB.items[r.id] && DB.items[r.id].buy ? fmt(DB.items[r.id].buy) + 'z' : '', cls: 'dense' });
+const eqRow = r => { const x = r.w ? WEP[r.id] : ARM[r.id]; if (!x) return '';
+  return row({ h: href(r.w ? 'weapon' : 'armor-piece', r.id), icon: r.w ? wIcon(x) : eqIcon(x.k, x.rar), nm: esc(N(x.n)), sub: esc(r.w ? kindName(x.k) : N(DB.terms[x.k])), cls: 'dense' }); };
+function eqShopRows(online) {
+  const out = [];
+  for (const [k, rows] of Object.entries(SH.eqw)) for (const [id, off, on] of rows) out.push({ id: `${k}:${id}`, w: 1, c: online ? on : off });
+  for (const [k, rows] of Object.entries(SH.eqa)) for (const [id, off, on] of rows) out.push({ id: `${k}:${id}`, c: online ? on : off });
+  return out;
+}
+function viewShops(tab) {
+  if (!SH) return notFound();
+  const tabs = [['village', T.shopVillage], ['city', T.shopCity], ['hunt', T.shopHunt]];
+  if (!tabs.some(t => t[0] === tab)) tab = 'village';
+  chrome({ title: T.shops, top: true, tabs, tab, base: '#/shops', active: 'shops' });
+  if (tab === 'hunt') {
+    const H = SH.huntPay, mn = id => MON[id] ? N(MON[id].n) : '#' + id, mi = id => MON[id] && MON[id].icon ? `<img class="ic" src="${MON[id].icon}" alt="">` : '';
+    return render(`<div class="note">${T.huntNote}</div>` + secH(T.large) + '<div class="list">'
+      + H.large.map(([id, a, b]) => row({ h: href('monster', id), icon: mi(id), nm: esc(mn(id)), sub: `${T.hunted} ${fmt(a)}z · ${T.captured} ${fmt(b)}z`, val: fmt(b) + 'z' })).join('') + '</div>'
+      + secH(T.small) + '<div class="list">' + H.small.map(([id, z, c]) => row({ h: href('monster', id), icon: mi(id), nm: esc(mn(id)), sub: c ? esc(condText(c)) : '', val: `${fmt(z)}z<small>${T.perKill}</small>`, cls: 'dense' })).join('') + '</div>');
+  }
+  const shopBlock = (sh, online) => secH(N(sh.n), String(sh.items.length + (sh.net ? sh.net.length : 0))) + condGroups(sh.items.map(([id, c]) => ({ id, c })), shopItemRow)
+    + (sh.net && sh.net.length ? secH(`${N(sh.n)} · ${T.onlineExtra}`) + '<div class="list">' + sh.net.map(([id]) => shopItemRow({ id })).join('') + '</div>' : '');
+  let h = `<div class="note">${T.shopsNote}</div>`;
+  if (tab === 'village') h += shopBlock(shopNpc(5)) + secH(N(SH.npcNames.outfitter)) + condGroups(eqShopRows(false), eqRow);
+  else h += [50, 39, 41].map(n => shopBlock(shopNpc(n))).join('') + secH(N(SH.npcNames.armory)) + condGroups(eqShopRows(true), eqRow);
+  render(h);
+}
+function shopBlockFor(list) { // [[npc, cond, online]] for an item; [off, on] for equipment
+  return secH(T.shopSold) + '<div class="list">' + list.map(([n, c, o]) => row({ h: '#/shops/' + (n === 5 ? 'village' : 'city'), icon: gi('item'), nm: esc(N(typeof n === 'string' ? SH.npcNames[n] : shopNpc(n).n)) + (o ? ` <small>(${T.online})</small>` : ''), sub: esc(condText(c)), cls: 'dense' })).join('') + '</div>';
+}
 function viewFleet(tab) {
   const F = DB.fleet; if (!F) return notFound();
   const tabs = [['fish', T.fleetFish], ['treasure', T.fleetTreasure], ['hunt', T.fleetHunt]];
@@ -1765,6 +1830,7 @@ function route() {
     case 'decor': viewDecor(a); break;
     case 'fleet': viewFleet(a); break;
     case 'farm': viewFarm(a); break;
+    case 'shops': viewShops(a); break;
     case 'awards': viewAwards(); break;
     case 'award': viewAward(a); break;
     case 'wishlists': viewWishlists(); break;

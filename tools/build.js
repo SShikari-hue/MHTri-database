@@ -245,6 +245,18 @@ if (X.farm) {
   delete X.farm;
 }
 // Guild Card awards (tools/disc/awards.js); items that count toward one link back to it
+// shops by progress (tools/disc/shops.js): every row carries its unlock condition; items, weapons and armor list
+// the shops that sell them
+if (X.shops) {
+  const S = X.shops;
+  DB.shops = { shops: S.shops.map(({ npc, n, items, net }) => ({ npc, n, items, net })), conds: S.conds, npcNames: S.npcNames, huntPay: S.huntPay, eqw: S.weapons, eqa: S.armor };
+  for (const sh of S.shops) for (const [list, online] of [[sh.items, 0], [sh.net || [], 1]])
+    for (const [it, c] of list) { const I = DB.items[it]; if (I) (I.shop = I.shop || []).push([sh.npc, c, online]); }
+  const byId = Object.fromEntries([...DB.weapons, ...DB.armor].map(x => [x.id, x]));
+  for (const [k, rows] of [...Object.entries(S.weapons), ...Object.entries(S.armor)])
+    for (const [id, off, on] of rows) { const x = byId[`${k}:${id}`]; if (x) x.shop = [off, on]; else console.warn('shop row without equipment', k, id); }
+  delete X.shops;
+}
 if (X.awards) {
   DB.awards = X.awards;
   for (const a of X.awards) for (const it of a.items || []) if (DB.items[it]) (DB.items[it].award = DB.items[it].award || []).push(a.id);
