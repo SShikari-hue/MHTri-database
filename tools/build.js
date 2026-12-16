@@ -69,6 +69,9 @@ const monsters = ORDER.map(id => W.DATA.find(m => m.id === id)).filter(Boolean).
     cls: CLASS[m.id] || 'other',
     icon: m.icon,
     img: m.sprite ? m.sprite.png : null,
+    // per-pixel zone map of the render (from MHTri-weakness: run-length pairs value,count; 255 = background,
+    // otherwise the index into zones), packed as base64 bytes so the Damage tab can light up the tapped part
+    zmap: m.sprite && m.sprite.rle ? { w: m.sprite.w, h: m.sprite.h, rle: Buffer.from(m.sprite.rle).toString('base64') } : null,
     hp: m.hp,
     rankhp: W.RANKHP[m.id] || null,
     zones: m.rows.map(r => ({ n: zoneName(r.label), v: r.v, alt: r.alt })),

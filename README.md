@@ -18,7 +18,7 @@ Locally, open `app/index.html` in a browser (works from `file://`, no server, no
 
 | Drawer | Content |
 |---|---|
-| Monsters | Large / Small tabs: 18 large and 17 small monsters with in-game icons and ecology. Tabs: Summary (HP by rank, ailments, traps, breakable parts, model render), Damage (hitzones, elemental weakness), Low Rank / High Rank materials with the estimated chance per hunt |
+| Monsters | Large / Small tabs: 18 large and 17 small monsters with in-game icons and ecology. Tabs: Summary (HP by rank, ailments, traps, breakable parts, model render), Damage (hitzones, elemental weakness; tap a part of the render or a row of the table to light that part up), Low Rank / High Rank materials with the estimated chance per hunt |
 | Weapons | Weapon types → upgrade tree with attack, element/status (hidden in brackets), sharpness. Detail: stats, create/upgrade materials, upgrade path. Bowgun frames, barrels and stocks with their levels |
 | Armor | Blademaster / Gunner, Low Rank / High Rank sets (expandable). Detail: defense, slots, rarity, skills, materials, rest of the set |
 | Quests | Village, City and Arena by rank and stars. Detail: goal, reward, fee, time, map, client, description, monsters with level and HP, main and subquest rewards |
@@ -123,9 +123,11 @@ Next
    - [ ] Damage estimate per shot in the Bowgun Builder against each monster's hitzones
 4. Armor set search
    - [x] Armor Set Search (`app/setsearch.js`): up to five skills, class, gender, High Rank on/off, weapon slots, talisman, "no negative skills"; armor and decoration combinations sorted by defense, Torso Up included, each one opens in the Armor Set Builder. Every result is re-checked with the Armor Set Builder's own point count
-5. Talismans
+5. Monsters
+   - [x] Damage tab: the model render with its per-pixel zone map (from MHTri-weakness); tapping a part lights it up and marks its hitzone rows, tapping a row lights up the part
+6. Talismans
    - [x] Talismans: for each charm every talisman that can really come out (rolled over the 5400 values of the game's generator, as in MHTri-charms) with its chance, the best points per skill, the shard weapons; the Armor Set Builder warns when no charm can give the talisman entered
-6. Village
+7. Village
    - [x] Decor Center: the six furnishings of each genre and the 39 goods the offers are drawn from, with base points and range (from MHTri-furnishings)
    - [x] Fishing Fleet: the eleven voyages (fishing, treasure, hunting) with days, Resources, description and catch table, the Voyage Aids, and on each item the voyages that bring it (`tools/disc/fleet.js`; the decomp calls these tables `lb_farm_*`)
    - [x] Farm: the goods of Fields, Shrooms, Honey and Insects with their cost in Resources and the items that boost each section; on each item, the farm section that sells it (`tools/disc/farm.js`; the decomp calls these tables `lb_ship_*`)

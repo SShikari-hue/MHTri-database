@@ -23,6 +23,7 @@ const T = {
   noResults: 'No results',
   summary: 'Summary',
   damage: 'Damage',
+  tapPart: 'Tap a part of the monster or a row of the table',
   lr: 'Low Rank',
   hr: 'High Rank',
   status: 'Status',
@@ -523,17 +524,72 @@ function dmgBlock(m) {
   const head = `<tr><th>${T.part}</th>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<th title="${esc(i < 3 ? [T.cut, T.impact, T.shot][i] : DB.el[lang][i - 3])}"><img src="${DB.elicon[i]}" alt=""></th>`).join('')}<th title="${T.ko}"><img src="${DB.ailicon.stun}" alt=""></th></tr>`;
   const cls = (v, i) => i < 3 ? (v >= 45 ? 'hi' : v >= 30 ? 'mid' : v < 20 ? 'lo' : '') : (v >= 25 ? 'hi' : v >= 15 ? 'mid' : v < 5 ? 'lo' : '');
   let body = '';
-  for (const z of m.zones) {
+  for (const [zi, z] of m.zones.entries()) {
     const bk = m.breaks.find(b => N(b.n) === N(z.n));
-    body += `<tr><td>${esc(N(z.n))}${bk ? `<span class="mark">${bk.k === 'c' || bk.k === 's' ? '✂' : '✦'}</span>` : ''}</td>${z.v.map((v, i) => `<td class="${i < 8 ? cls(v, i) : ''}">${v}</td>`).join('')}</tr>`;
-    if (z.alt) body += `<tr class="alt"><td>↳ ${esc(N(m.altn))}</td>${z.alt.map(v => `<td>${v}</td>`).join('')}</tr>`;
+    body += `<tr data-z="${zi}"><td>${esc(N(z.n))}${bk ? `<span class="mark">${bk.k === 'c' || bk.k === 's' ? '✂' : '✦'}</span>` : ''}</td>${z.v.map((v, i) => `<td class="${i < 8 ? cls(v, i) : ''}">${v}</td>`).join('')}</tr>`;
+    if (z.alt) body += `<tr class="alt" data-z="${zi}"><td>↳ ${esc(N(m.altn))}</td>${z.alt.map(v => `<td>${v}</td>`).join('')}</tr>`;
   }
   let h = `<div class="tbl"><table class="dmg"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
   if (m.altn) h += `<div class="note">↳ <b>${esc(N(m.altn))}</b>: ${esc(N(m.altd))}</div>`;
   // elemental weakness summary (best zone per element), like the GHS "weakness" strip
   const best = [3, 4, 5, 6, 7].map(i => [i, Math.max(...m.zones.map(z => Math.max(z.v[i], z.alt ? z.alt[i] : 0)))]).sort((a, b) => b[1] - a[1]);
-  h = secH(T.element) + `<div class="props">${best.map(([i, v]) => prop(DB.el[lang][i - 3], `<img src="${DB.elicon[i]}" alt="">${v ? '★'.repeat(v >= 25 ? 3 : v >= 15 ? 2 : 1) : '✕'}`)).join('')}</div>` + secH(T.damage) + h;
+  const fig = m.img && m.zmap ? `<div class="hero zfig"><div class="zwrap"><img src="${m.img}" alt=""><canvas class="zov" width="${m.zmap.w}" height="${m.zmap.h}"></canvas></div><div class="zsel">${T.tapPart}</div></div>` : '';
+  h = fig + secH(T.element) + `<div class="props">${best.map(([i, v]) => prop(DB.el[lang][i - 3], `<img src="${DB.elicon[i]}" alt="">${v ? '★'.repeat(v >= 25 ? 3 : v >= 15 ? 2 : 1) : '✕'}`)).join('')}</div>` + secH(T.damage) + h;
   return h;
+}
+// Damage tab: tap a part on the render or a row of the table to light that part up (as on MHTri-weakness).
+// m.zmap is the render's per-pixel zone map: run-length pairs (zone index or 255 for background, count).
+function zonePixels(m) {
+  if (m._zpx) return m._zpx;
+  const { w, h, rle } = m.zmap, b = atob(rle), px = new Uint8Array(w * h);
+  for (let i = 0, k = 0; i < b.length; i += 2) { const n = b.charCodeAt(i + 1); px.fill(b.charCodeAt(i), k, k + n); k += n; }
+  return (m._zpx = px);
+}
+function wireZones(m) {
+  const cv = V.querySelector('canvas.zov'); if (!cv) return;
+  const { w, h } = m.zmap, px = zonePixels(m), ctx = cv.getContext('2d'), lbl = V.querySelector('.zsel');
+  const rows = [...V.querySelectorAll('table.dmg tr[data-z]')];
+  let cur = null;
+  const draw = z => {
+    const img = ctx.createImageData(w, h), D = img.data;
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
+      const v = px[i]; if (v === 255) continue;
+      const o = i * 4, r = x < w - 1 ? px[i + 1] : 255, d = y < h - 1 ? px[i + w] : 255, l = x > 0 ? px[i - 1] : 255, u = y > 0 ? px[i - w] : 255;
+      const edge = (r !== 255 && r !== v) || (d !== 255 && d !== v);
+      if (z == null) { if (edge) { D[o] = D[o + 1] = D[o + 2] = 0; D[o + 3] = 70; } continue; }
+      if (v !== z) { D[o] = D[o + 1] = D[o + 2] = 255; D[o + 3] = 185; continue; }
+      const rim = r !== v || d !== v || l !== v || u !== v;
+      if (rim) { D[o] = 0xff; D[o + 1] = 0x6f; D[o + 2] = 0x00; D[o + 3] = 255; } else { D[o] = 0xff; D[o + 1] = 0x98; D[o + 2] = 0x00; D[o + 3] = 70; }
+    }
+    ctx.putImageData(img, 0, 0);
+  };
+  const select = z => {
+    cur = z === cur ? null : z;
+    draw(cur);
+    rows.forEach(tr => tr.classList.toggle('on', +tr.dataset.z === cur));
+    lbl.textContent = cur == null ? T.tapPart : N(m.zones[cur].n);
+    lbl.classList.toggle('on', cur != null);
+  };
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect();
+    const x = Math.floor((e.clientX - r.left) / r.width * w), y = Math.floor((e.clientY - r.top) / r.height * h);
+    let v = px[y * w + x];
+    if (v === 255 || v === undefined) { // a near miss on a thin part (tail tip, horn): take the closest zone pixel within a few pixels
+      let best = 1e9; v = null;
+      for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) {
+        const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+        const q = px[Y * w + X], dd = dx * dx + dy * dy; if (q !== 255 && dd < best) { best = dd; v = q; }
+      }
+      if (v == null) { if (cur != null) select(cur); return; }
+    }
+    select(v);
+    const tr = rows.find(t => +t.dataset.z === v); if (tr) tr.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+  rows.forEach(tr => tr.addEventListener('click', () => {
+    select(+tr.dataset.z);
+    if (cur != null) cv.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }));
+  draw(null);
 }
 // GHS-style rank tab: one section per way of getting items, rows = item, ×count, chance
 // quest rewards (norm): the game draws a number below the sum of the row weights (quest_lot_pick in
@@ -588,7 +644,7 @@ function viewMonster(id, tab) {
   chrome({ title: N(m.n), tabs, tab, base: href('monster', id), active: 'monsters' });
   if (tab === 'summary') render(`<div class="titlebar"><img class="ic" src="${m.icon}" alt=""><div><div class="nm">${esc(N(m.n))}</div></div></div>`
     + (m.img ? `<div class="hero"><img src="${m.img}" alt=""></div>` : '') + (m.eco ? `<div class="desc">${esc(N(m.eco))}</div>` : '') + (m.small ? '' : hpBlock(m) + ailBlock(m)) + trapBlock(m) + breakBlock(m));
-  else if (tab === 'damage') render(dmgBlock(m));
+  else if (tab === 'damage') { render(dmgBlock(m)); wireZones(m); }
   else render(m.rew ? monRewards(m, tab) : monMaterials(m, tab === 'lr' ? 'LR' : 'HR'));
 }
 

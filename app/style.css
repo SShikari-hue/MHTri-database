@@ -128,6 +128,14 @@ img.px, .li img.ic.px[src^="data:image/png"], .titlebar img.ic.px { image-render
 .titlebar .sub { font-size: 14px; color: var(--text2); margin-top: 2px; }
 .hero { background: #fff; text-align: center; padding: 8px 0 0; border-bottom: 1px solid var(--divider); }
 .hero img { max-width: 100%; max-height: 220px; }
+.zfig { padding-bottom: 4px; }
+.zwrap { position: relative; display: inline-block; line-height: 0; }
+.zwrap img { display: block; }
+.zwrap canvas.zov { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; touch-action: manipulation; }
+.zsel { font-size: 13px; color: var(--text2); min-height: 20px; line-height: 20px; }
+.zsel.on { color: #e65100; font-weight: 500; }
+table.dmg tr[data-z] { cursor: pointer; }
+table.dmg tr.on td { background: #fff3e0; }
 
 /* label/value cells (weapon_property_color) */
 .props { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); background: #fff; border-bottom: 1px solid var(--divider); }
