@@ -157,7 +157,7 @@ const T = {
   choose: 'Tap to choose',
   torsoNote: 'Each Torso Up piece repeats the points of the chest and its decorations.',
   combos: 'Combining',
-  comboNote: 'Success rate without skills or Combo Books; quantity made per combination.',
+  comboNote: 'In the order of the in-game combination list. Success rate without skills or Combo Books; quantity made per combination.',
   locations: 'Locations',
   point: 'Point',
   table: 'Table',
@@ -1039,8 +1039,8 @@ const comboRow = c => row({ h: href('item', c.r), icon: itemIcon(c.r), nm: iName
   sub: `${iName(c.a)} + ${iName(c.b)}`, val: c.rate + '%' });
 function viewCombos() {
   chrome({ title: T.combos, top: true, active: 'combos' });
-  const cs = [...DB.combos].sort((a, b) => (DB.items[a.r] ? N(DB.items[a.r].n) : '').localeCompare(DB.items[b.r] ? N(DB.items[b.r].n) : '', lang));
-  render(`<div class="note">${T.comboNote}</div><div class="list">` + cs.map(comboRow).join('') + '</div>');
+  // DB.combos is in the order of the in-game combination list (lb_combo_pair_tbl)
+  render(`<div class="note">${T.comboNote}</div><div class="list">` + DB.combos.map(comboRow).join('') + '</div>');
 }
 
 // ----- locations (gathering points per map, area and rank)

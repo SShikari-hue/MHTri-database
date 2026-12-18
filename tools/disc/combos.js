@@ -2,7 +2,8 @@
 // Combination list from the PAL disc -> data/combos.json   (decomp: lobby/lb_companion_ui.cpp, lb_combo_*)
 //   main.dol .data  lb_combo_recipe_tbl: 8-byte rows {s16 partner, s16 result, s8 rate class, u8 yield index,
 //                   u8 known bit (= row index), u8 flags (bit 0 hidden)}; followed by lb_combo_index_tbl
-//                   {u16 first ingredient, u8 count, u8 first row} ... {0xFFFF} (0x130 bytes), lb_combo_pair_tbl (0x210),
+//                   {u16 first ingredient, u8 count, u8 first row} ... {0xFFFF} (0x130 bytes), lb_combo_pair_tbl (0x210:
+//                   {u16 a, u16 b} in the order of the in-game combination list),
 //                   lb_combo_yield_odds (9 pointers to {min, chance of min, chance of min+1, ...}), lb_combo_yield_tbl
 //   main.dol .sdata lb_combo_base_rates (6 classes + NUL) then lb_combo_bonus_rates
 //   The tables are found by shape, since the PAL addresses differ from the US build.
@@ -56,5 +57,18 @@ for (const [a, n, f] of rows) for (let k = 0; k < n; k++) {
   const y = odds[b[p + 5]];
   combos.push({ a, b: b.readInt16BE(p), r: b.readInt16BE(p + 2), rate: rates[b[p + 4]], min: y ? y.min : 1, max: y ? y.min + y.dist.length - 1 : 1, dist: y ? y.dist : [100] });
 }
+// lb_combo_pair_tbl: the order of the in-game combination list (menu_combo_list_build walks pairs 0..130 and shows
+// each one whose recipe applies, its two ingredients as the pair writes them)
+const pairs = [];
+for (let k = 0; k < 131; k++) pairs.push([b.readUInt16BE(idx + 0x130 + k * 4), b.readUInt16BE(idx + 0x130 + k * 4 + 2)]);
+const used = new Set(), ordered = [];
+for (const [x, y] of pairs) {
+  const c = combos.find(c => !used.has(c) && ((c.a === x && c.b === y) || (c.a === y && c.b === x)));
+  if (!c) continue;
+  used.add(c); ordered.push({ ...c, a: x, b: y });
+}
+const rest = combos.filter(c => !used.has(c));
+if (rest.length) console.warn('combos not in the list order:', rest.map(c => c.r).join(','));
+combos.splice(0, combos.length, ...ordered, ...rest);
 writeJson('combos', combos);
 console.log('combos', combos.length, 'rates', rates.join(','));
