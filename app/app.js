@@ -1035,7 +1035,8 @@ function viewQuest(id) {
 // ----- combining
 const comboQty = c => c.min === c.max ? '×' + c.min : '×' + c.min + '–' + c.max;
 const iName = id => esc(DB.items[id] ? N(DB.items[id].n) : '#' + id);
-const comboRow = c => row({ h: href('item', c.r), icon: itemIcon(c.r), nm: iName(c.r) + ` <small class="cnt">${comboQty(c)}</small>`,
+const comboNo = c => c.n ? `<span class="cno">No. ${String(c.n).padStart(3, '0')}</span> ` : '';
+const comboRow = c => row({ h: href('item', c.r), icon: itemIcon(c.r), nm: comboNo(c) + iName(c.r) + ` <small class="cnt">${comboQty(c)}</small>`,
   sub: `${iName(c.a)} + ${iName(c.b)}`, val: c.rate + '%' });
 function viewCombos() {
   chrome({ title: T.combos, top: true, active: 'combos' });

@@ -100,7 +100,7 @@ Done
 - [x] Full item list: 716 items with rarity, prices, carry limit, description and in-game icon (`tools/disc/items.js`)
 - [x] Equipment and decoration icons tinted by rarity
 - [x] Quests: 162 village / city / arena quests with goals, subquests, monsters with level and HP, rewards (`tools/disc/quests.js`)
-- [x] Combining list: 131 recipes with success rate and quantity, in the order of the in-game list (`lb_combo_pair_tbl`, `tools/disc/combos.js`)
+- [x] Combining list: 131 recipes with success rate and quantity, in the order of the in-game list and numbered by it (`lb_combo_pair_tbl`, `tools/disc/combos.js`)
 - [x] Locations: gathering points per map, area and rank from the point files, with fixed, random and rare points (`tools/disc/gathering.js`)
 - [x] Arena supply points: Land Arena (both stages) and Water Arena, by rank and area
 - [x] Fishing: the fish of every fishing spot in quests and Moga Woods, and what each special bait changes (`tools/disc/fishing.js`)

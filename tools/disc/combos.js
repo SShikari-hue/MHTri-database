@@ -62,11 +62,11 @@ for (const [a, n, f] of rows) for (let k = 0; k < n; k++) {
 const pairs = [];
 for (let k = 0; k < 131; k++) pairs.push([b.readUInt16BE(idx + 0x130 + k * 4), b.readUInt16BE(idx + 0x130 + k * 4 + 2)]);
 const used = new Set(), ordered = [];
-for (const [x, y] of pairs) {
+pairs.forEach(([x, y], k) => {
   const c = combos.find(c => !used.has(c) && ((c.a === x && c.b === y) || (c.a === y && c.b === x)));
-  if (!c) continue;
-  used.add(c); ordered.push({ ...c, a: x, b: y });
-}
+  if (!c) return;
+  used.add(c); ordered.push({ n: k + 1, ...c, a: x, b: y }); // n: the recipe's number, its place in the full list
+});
 const rest = combos.filter(c => !used.has(c));
 if (rest.length) console.warn('combos not in the list order:', rest.map(c => c.r).join(','));
 combos.splice(0, combos.length, ...ordered, ...rest);

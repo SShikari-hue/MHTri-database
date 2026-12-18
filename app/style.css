@@ -98,6 +98,7 @@ img.glyph { filter: brightness(0); opacity: .6; }
 .li img.ic[src^="data:image/png"], .titlebar img.ic { image-rendering: auto; }
 img.px, .li img.ic.px[src^="data:image/png"], .titlebar img.ic.px { image-rendering: pixelated; }
 .li .cnt { color: var(--text2); font-size: 13px; }
+.li .cno { color: var(--text2); font-size: 13px; font-variant-numeric: tabular-nums; margin-right: 2px; }
 .li .sub .badge { margin-left: 0; margin-right: 4px; }
 .li .chev { width: 18px; height: 18px; fill: var(--text-na); margin-left: 4px; flex: none; }
 .sec { display: flex; align-items: center; min-height: var(--list-item); padding: 0 var(--pad-l); background: var(--light-accent);
