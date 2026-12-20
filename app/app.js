@@ -138,7 +138,9 @@ const T = {
   supNote: 'From the quest\'s supply list in the PAL main.dol (quest_entry_setup in the decompilation). In the city the box holds a share for every hunter, summed here; the supply drops arrive during the quest (timed, or late in it).',
   hunted: 'Hunted', captured: 'Captured', perKill: 'per kill', shopSold: 'Sold in shops',
   vbuy: 'Resource value', breakSrc: 'Part break', farm: 'Farm', farmGoods: 'Goods', farmBoost: 'Boost items', farmNote: 'The goods of each farm section with their cost in Resources, once the section is open, and the items that boost it.',
-  fleet: 'Fishing Fleet', fleetFish: 'Fishing', fleetTreasure: 'Treasure', fleetHunt: 'Hunting', days: 'days', resources: 'Resources', fleetNote: 'Each voyage brings back four draws from its table (a matching forecast can change that); the chance is per draw. Voyage Aids (%a): the first three add draws from the fishing, treasure or hunting table of the same level, three times as many on a voyage of their own kind.',
+  fleet: 'Fishing Fleet', fleetFish: 'Fishing', fleetTreasure: 'Treasure', fleetHunt: 'Hunting', days: 'days', resources: 'Resources', fleetNote: 'Each voyage brings back four draws from its table (the forecast of the day it sets out can change that: see Forecasts); the chance is per draw. Voyage Aids (%a): the first three add draws from the fishing, treasure or hunting table, three on a voyage of their own kind and one on a voyage of another kind. The table is that of the highest voyage of the aid’s kind, at or below the voyage’s level, that the fleet can pick on the day the boat comes back. The level 3 voyages open only on a “We made a few upgrades” day, so on any other day %{234} on %{v3} draws from %{v2} and %{235} on %{v7} from %{v6}; hunting has no level 3 and also skips the hunting voyages not unlocked yet.',
+  fleetForecast: 'Forecasts', fcBoats3: '3 boats', fcBoats12: '1–2 boats', fcRegion: '(destination)', fcNote: 'Every day each boat draws one of these forecasts, with the chances of the column for the size of the fleet, and the fishermen say it. The (destination) is drawn too, among the fishing and treasure voyages the fleet can pick. The draws of a voyage depend on the forecast of the day it sets out; the level +1 also counts on the day it comes back (Voyage Aids).',
+  fcEffect: ['Always 5 draws instead of 4 on a voyage to that destination', 'On a voyage to that destination: 6 draws or 3, 50% each', 'On a voyage to that destination: 20% chance of 5 draws', 'Boat level +1: the level 3 voyages (%{v3}, %{v7}) can be picked', 'The voyage takes one day less (at least one)', 'Any voyage: 20% chance of 5 draws', 'Nothing special', 'The hunting voyages can be picked'],
   decor: 'Decor Center', offers: 'Offers', decorNote: 'The furnishing each genre gives when its research reaches 100 points; the next one is drawn in advance (MHTri-furnishings shows it from your save and helps you get the ones you are missing).', offersNote: 'The goods a genre can ask for: each research offers six of them. Base points on the right; the offer adds or removes up to the range shown (it includes the +5 of the visit bonus), and some offers also give up to %b points to another genre.',
   shardFrom: 'Polished from a shard', noRecipe: 'The game data has no forging or upgrade recipe for this piece.',
   talismans: 'Talismans', shards: 'Shards', outcomes: 'Different results', anySkill: 'Chance of this skill', notObtainable: 'no charm can give this talisman',
@@ -1660,11 +1662,17 @@ function shopBlockFor(list) { // [[npc, cond, online]] for an item; [off, on] fo
 }
 function viewFleet(tab) {
   const F = DB.fleet; if (!F) return notFound();
-  const tabs = [['fish', T.fleetFish], ['treasure', T.fleetTreasure], ['hunt', T.fleetHunt]];
+  const tabs = [['fish', T.fleetFish], ['treasure', T.fleetTreasure], ['hunt', T.fleetHunt], ...(F.forecasts ? [['forecast', T.fleetForecast]] : [])];
   if (!tabs.some(t => t[0] === tab)) tab = 'fish';
   chrome({ title: T.fleet, top: true, tabs, tab, base: '#/fleet', active: 'fleet' });
+  const nm = t => t.replace(/%\{(v?)(\d+)\}/g, (m, v, n) => { const x = v ? F.voyages.find(y => y.id === +n) : null; return v ? esc(x ? N(x.n) : '?') : iName(+n); });
+  if (tab === 'forecast') { // forecast g of lb_farm_day_pass, sorted by its chance with a full fleet
+    const body = F.forecasts.map((f, g) => [f, g]).sort((a, b) => b[0].w[1] - a[0].w[1] || a[1] - b[1]).map(([f, g]) =>
+      `<tr><td>${esc(N(f.t).replace('%s', T.fcRegion))}<br><small>${nm(esc(T.fcEffect[g]))}</small></td><td>${f.w[1]}%</td><td>${f.w[0]}%</td></tr>`).join('');
+    return render(`<div class="note">${T.fcNote}</div><div class="tbl"><table class="dmg"><thead><tr><th></th><th>${T.fcBoats3}</th><th>${T.fcBoats12}</th></tr></thead><tbody>${body}</tbody></table></div>`);
+  }
   const aids = F.aids.filter(i => DB.items[i]).map(i => iName(i)).join(', ');
-  render(`<div class="note">${T.fleetNote.replace('%a', aids)}</div>` + F.voyages.filter(v => v.kind === tab).map(v =>
+  render(`<div class="note">${nm(T.fleetNote.replace('%a', aids))}</div>` + F.voyages.filter(v => v.kind === tab).map(v =>
     `<div id="voyage-${v.id}">` + secH(N(v.n), `${v.days} ${T.days} · ${fmt(v.cost)} ${T.resources}`) + `<div class="desc">${esc(N(v.d))}</div><div class="list">` + lotRows(v.lot) + '</div></div>').join(''));
 }
 // ----- farm (village)
