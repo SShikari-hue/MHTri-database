@@ -8,6 +8,7 @@ const ssLoad = () => { try { return Object.assign(ssDefault(), JSON.parse(localS
 const ssDefault = () => ({ cls: 'b', sx: 'm', hr: true, wslots: 0, tal: { sk: [[0, 0], [0, 0]], slots: 0 }, talMode: 'one', acts: [], noNeg: false });
 const ssSave = s => localStorage.setItem(SS_KEY, JSON.stringify(s));
 let ssResults = null, ssRunning = null;
+let ssFillCache = { key: null };
 
 // ---------- engine
 function ssPrepare(st) {
@@ -36,37 +37,80 @@ function ssPrepare(st) {
   const talV = trees.map(t => st.tal.sk.reduce((s, [u, p]) => s + (u === t ? p : 0), 0));
   const talTorso = st.tal.sk.filter(([u]) => u === 1).length;
   const best = trees.map((t, i) => Math.max(0, ...decos.map(d => pts(d.sk, t) / d.sz)));
-  return { targets, trees, decos, cand, talV, talTorso, best, pts };
+  const gv = decos.map(d => trees.map(t => pts(d.sk, t)));
+  // fillings and their memo depend only on the decorations in play and the wanted skills: shared by every talisman
+  const ck = trees.join(',') + '|' + decos.map(d => d.id).join(',');
+  if (ssFillCache.key !== ck) ssFillCache = { key: ck, opts: new Map(), memo: new Map() };
+  return { targets, trees, decos, gv, cand, talV, talTorso, best, pts, opts: ssFillCache.opts, memo: ssFillCache.memo };
 }
 
-// fill the slot groups ([size, multiplier]) with decorations to cover the deficits; returns a deco list per group or null
-function ssFill(P, groups, deficit) {
-  const n = P.trees.length, out = groups.map(() => []);
-  const gv = P.decos.map(d => P.trees.map(t => P.pts(d.sk, t)));
-  let found = null;
-  const rec = (gi, left, def) => {
-    if (found) return;
-    if (def.every(x => x <= 0)) { found = out.map(l => l.slice()); return; }
-    if (gi >= groups.length) return;
-    // bound: what the remaining capacity could still add at the best ratio
-    let cap = left * groups[gi][1]; for (let j = gi + 1; j < groups.length; j++) cap += groups[j][0] * groups[j][1];
-    for (let i = 0; i < n; i++) if (def[i] > 0 && cap * P.best[i] < def[i]) return;
-    const [, mul] = groups[gi];
-    let any = false;
-    for (let d = 0; d < P.decos.length; d++) {
-      const dz = P.decos[d].sz; if (dz > left) continue;
-      if (!gv[d].some((p, i) => p > 0 && def[i] > 0)) continue;
-      any = true;
-      out[gi].push(P.decos[d]);
-      rec(gi, left - dz, def.map((x, i) => x - gv[d][i] * mul));
-      out[gi].pop();
-      if (found) return;
+// fill the slot groups ([size, multiplier]) with decorations to cover the deficits; returns a deco list per group or null.
+// Each group's possible fillings are listed once per size and multiplier (ssGroupOpts, only the ones no other filling
+// beats). Then a depth-first search over the groups with a memo of (remaining groups, remaining deficit): a deficit is
+// floored where the remaining groups could no longer push it back above zero, so equal cases share one entry. The memo
+// lives as long as the decorations in play, so it serves every armor combination and every talisman of a search.
+function ssGroupOpts(P, sz, mul) {
+  const key = sz * 16 + mul;
+  let o = P.opts.get(key);
+  if (o) return o;
+  const n = P.trees.length, raw = [];
+  const rec = (start, left, v, l) => {
+    raw.push({ v: v.map(x => x * mul), l: l.slice() });
+    for (let d = start; d < P.decos.length; d++) {
+      if (P.decos[d].sz > left) continue;
+      l.push(P.decos[d]); rec(d, left - P.decos[d].sz, v.map((x, i) => x + P.gv[d][i]), l); l.pop();
     }
-    rec(gi + 1, gi + 1 < groups.length ? groups[gi + 1][0] : 0, def);
   };
-  if (!groups.length) return deficit.every(x => x <= 0) ? [] : null;
-  rec(0, groups[0][0], deficit);
-  return found;
+  rec(0, sz, new Array(n).fill(0), []);
+  raw.sort((a, b) => a.l.length - b.l.length);   // among equal vectors keep the one with fewer jewels
+  o = ssPareto(raw);
+  o.neg = P.trees.map((_, i) => Math.min(0, ...o.map(x => x.v[i])));   // the most a filling of this group can take away
+  o.max = P.trees.map((_, i) => Math.max(...o.map(x => x.v[i])));
+  P.opts.set(key, o);
+  return o;
+}
+// keep the entries whose vector `v` no other one reaches in every component (the first of equal ones)
+function ssPareto(l) {
+  const out = [];
+  for (const a of l) {
+    if (out.some(b => b.v.every((p, i) => p >= a.v[i]))) continue;
+    for (let k = out.length - 1; k >= 0; k--) if (a.v.every((p, i) => p >= out[k].v[i])) out.splice(k, 1);
+    out.push(a);
+  }
+  return out;
+}
+function ssFill(P, groups, deficit) {
+  if (deficit.every(x => x <= 0)) return groups.map(() => []);
+  const G = groups.length, n = deficit.length;
+  const opts = groups.map(([sz, mul]) => ssGroupOpts(P, sz, mul));
+  // maxS[g][i]: the most groups g.. can add to skill i; negS[g][i]: the most they can take away
+  const maxS = [new Array(n).fill(0)], negS = [new Array(n).fill(0)];
+  for (let g = G - 1; g >= 0; g--) {
+    maxS.unshift(maxS[0].map((x, i) => x + opts[g].max[i]));
+    negS.unshift(negS[0].map((x, i) => x - opts[g].neg[i]));
+  }
+  const sig = groups.map(g => g[0] * 16 + g[1]);
+  if (P.memo.size > 400000) P.memo.clear();
+  const rec = (g, def) => {
+    if (def.every(x => x <= 0)) return [];
+    if (g === G) return null;
+    for (let i = 0; i < n; i++) if (maxS[g][i] < def[i]) return null;
+    const key = sig.slice(g).join(',') + '|' + def.join(',');
+    const c = P.memo.get(key);
+    if (c !== undefined) return c;
+    // most useful fillings first: the points they bring towards what is missing, then fewer jewels
+    const use = o => o.v.reduce((s, x, i) => s + Math.max(0, Math.min(x, def[i])), 0);
+    const order = opts[g].map(o => [use(o), o]).sort((a, b) => b[0] - a[0] || a[1].l.length - b[1].l.length);
+    let res = null;
+    for (const [, o] of order) {
+      const r = rec(g + 1, def.map((x, i) => Math.max(x - o.v[i], -negS[g + 1][i])));
+      if (r) { res = [o.l, ...r]; break; }
+    }
+    P.memo.set(key, res);
+    return res;
+  };
+  const r = rec(0, deficit);
+  return r ? groups.map((_, k) => r[k] || []) : null;
 }
 
 function* ssSearch(st) {
@@ -252,8 +296,9 @@ function ssRun(st) {
   const chance = tal => tal.src ? Object.values(tal.src).reduce((a, c) => a + c, 0) : tal.sk.some(x => x[0]) || tal.slots ? 0 : Infinity;
   const gens = tals.map(tal => { const s = Object.assign({}, st, { tal }); return { s, it: ssSearch(s) }; });
   let gi = 0;
-  // the talismans share the time in turns: give a search over several of them more of it (15 s each pair, up to 60 s)
-  const limit = 15000 * Math.min(4, Math.max(1, Math.ceil(gens.length / 2)));
+  // the talismans share the time in turns; the decoration memo makes even a search over many of them quick, so the
+  // limits only stop an extreme case: then the sets shown are the first found, not surely the best
+  const limit = 20000, maxSets = 20000;
   const list = [], t0 = Date.now(), seen = new Set();
   ssRunning = { found: 0 };
   route();
@@ -276,7 +321,7 @@ function ssRun(st) {
       list.push({ set, df, ch: chance(set.tal), extra: act.filter(([, a]) => !st.acts.includes(a[2])).map(([, a]) => DB.actn[lang][a[2]]) });
       ssRunning.found = list.length;
     }
-    const stopped = !done && (Date.now() - t0 > limit || list.length >= 200);
+    const stopped = !done && (Date.now() - t0 > limit || list.length >= maxSets);
     if (done || stopped) {
       if (any && st.ssSort === 'chance') list.sort((a, b) => b.ch - a.ch || b.df - a.df || a.extra.length - b.extra.length);
       else list.sort((a, b) => b.df - a.df || b.ch - a.ch || a.extra.length - b.extra.length);
