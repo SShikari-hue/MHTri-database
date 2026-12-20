@@ -5,7 +5,7 @@
 const SS_KEY = 'mhtri-db-setsearch';
 const SS_PARTS = ['Body', 'Helm', 'Arm', 'Waist', 'Leg'];   // the chest first: Torso Up pieces need its points
 const ssLoad = () => { try { return Object.assign(ssDefault(), JSON.parse(localStorage.getItem(SS_KEY)) || {}); } catch { return ssDefault(); } };
-const ssDefault = () => ({ cls: 'b', sx: 'm', hr: true, wslots: 0, tal: { sk: [[0, 0], [0, 0]], slots: 0 }, acts: [], noNeg: false });
+const ssDefault = () => ({ cls: 'b', sx: 'm', hr: true, wslots: 0, tal: { sk: [[0, 0], [0, 0]], slots: 0 }, talMode: 'one', acts: [], noNeg: false });
 const ssSave = s => localStorage.setItem(SS_KEY, JSON.stringify(s));
 let ssResults = null, ssRunning = null;
 
@@ -145,13 +145,57 @@ function ssToSet(st, r, name) {
 const ssPoints = (st, r) => asbPoints(ssToSet(st, r, ''));
 
 // ---------- screen
-function ssTalText(tal) {
-  return tal.sk.filter(x => x[0]).map(([t, p]) => `${esc(DB.skills[lang][t])} ${p > 0 ? '+' : ''}${p}`).join(', ') || T.none;
+function ssTalText(tal) { return talText(tal); } // app.js loads after this file
+// the talismans a search tries: the one entered, or each saved talisman that can help the targets
+// (slots or points in a target skill); with "no negative skills" off, a talisman with no more points in any
+// target and no more slots than another is dropped. Without a useful one the search runs without a talisman.
+const SS_NO_TAL = () => ({ sk: [[0, 0], [0, 0]], slots: 0 });
+// keep the talismans no other one beats: as many slots and as many points in every wanted skill. With "no negative
+// skills" on, a talisman with negative points in other skills cannot beat one without. Among equals the more
+// likely one stays (`n`, its share of the charm loop), then the first.
+function ssPrune(l, noNeg) {
+  return l.filter((a, i) => !l.some((b, j) => j !== i && b.sl >= a.sl && b.v.every((p, k) => p >= a.v[k])
+    && (!noNeg || !b.neg || a.neg)
+    && (b.sl > a.sl || b.v.some((p, k) => p > a.v[k]) || b.n > a.n || (b.n === a.n && j < i))));
+}
+// the talismans a search tries:
+//   one:  the one entered
+//   mine: each saved talisman that can help (slots or points in a wanted skill)
+//   any:  every talisman a charm can give (MHTri-charms tables), the best ones for these skills, plus none at all
+function ssTalismans(st) {
+  if (st.talMode !== 'mine' && st.talMode !== 'any') return [st.tal];
+  const trees = st.acts.map(a => (DB.acts.find(x => x[2] === a) || [])[0]).filter(Boolean);
+  const item = tal => ({ tal, v: trees.map(u => tal.sk.reduce((s, [v, p]) => s + (v === u ? p : 0), 0)), sl: tal.slots,
+    neg: tal.sk.some(([v, p]) => v && p < 0 && !trees.includes(v)), n: tal.src ? Object.values(tal.src).reduce((a, c) => a + c, 0) : 0 });
+  let l;
+  if (st.talMode === 'mine') l = mtLoad().map(t => item({ sk: t.sk.map(x => x.slice()), slots: t.slots }));
+  else {
+    if (!CH) return [SS_NO_TAL()];
+    const map = new Map();
+    for (const [it, rows] of Object.entries(CH.charms)) for (const r of rows) {
+      const sk = [[r[2], r[3]], [r[4], r[5]]].map(x => x[0] && x[1] ? x : [0, 0]);
+      const key = talKey(sk) + '|' + r[1];
+      let t = map.get(key); if (!t) map.set(key, t = { sk, slots: r[1], src: {} });
+      t.src[it] = (t.src[it] || 0) + r[6];
+    }
+    l = [...map.values()].map(item);
+  }
+  const keep = ssPrune(l.filter(x => x.sl > 0 || x.v.some(p => p > 0)), st.noNeg);
+  if (st.talMode === 'any') return [SS_NO_TAL(), ...keep.sort((a, b) => b.n - a.n).map(x => x.tal)];
+  return keep.length ? keep.map(x => x.tal) : [SS_NO_TAL()];
+}
+// a talisman's line on a result: its skills and slots, and for a game talisman the charms that give it
+function ssTalLine(tal) {
+  if (!tal.sk.some(x => x[0]) && !tal.slots) return `<div class="sub">${T.talNone}</div>`;
+  const src = tal.src ? Object.entries(tal.src).map(([it, c]) => `${esc(DB.items[it] ? N(DB.items[it].n) : it)} ${talPct(c)}`).join(' · ') : '';
+  return `<div class="sub">${ssTalText(tal)} · <span class="slots">${slotsTxt(tal.slots)}</span></div>${src ? `<div class="sub">${src}</div>` : ''}`;
 }
 function viewSetSearch(arg) {
   const st = ssLoad();
   if (arg === 'run' && !ssRunning && !ssResults && st.acts.length) { history.replaceState(null, '', '#/setsearch'); ssRun(st); return; }
   chrome({ title: T.setSearch, top: true, active: 'setsearch', fab: ssRunning ? null : { icon: 'search', run: () => ssRun(st) } });
+  const mine = mtLoad();
+  const talMode = st.talMode === 'mine' && mine.length ? 'mine' : st.talMode === 'any' && CH ? 'any' : 'one';
   let h = secH(T.skills, st.acts.length + '/5') + '<div class="list asb">';
   h += st.acts.map((a, i) => { const x = DB.acts.find(y => y[2] === a); return x ? `<div class="li dense"><span class="ic">${svg('star')}</span><div class="tx"><div class="nm">${esc(DB.actn[lang][a])}</div><div class="sub">${esc(DB.skills[lang][x[0]])} ${x[1]}</div></div><button class="xbtn" data-rm="${i}">${svg('close')}</button></div>` : ''; }).join('');
   if (st.acts.length < 5) h += `<a class="li dense sub-li add" id="ss-add">${svg('add', 'ic')}<div class="tx"><div class="nm">${T.addSkill}</div></div></a>`;
@@ -161,12 +205,15 @@ function viewSetSearch(arg) {
     + `<label class="li dense"><span class="ic">${svg('star')}</span><div class="tx"><div class="nm">${T.includeHR}</div></div><input type="checkbox" data-opt="hr" ${st.hr ? 'checked' : ''}></label>`
     + `<label class="li dense"><span class="ic">${svg('close')}</span><div class="tx"><div class="nm">${T.noNeg}</div></div><input type="checkbox" data-opt="noNeg" ${st.noNeg ? 'checked' : ''}></label>`
     + `<div class="li dense"><span class="ic">${svg('sword')}</span><div class="tx"><div class="nm">${T.weapon} · ${T.slots}</div></div><div class="qty"><button data-ws="-1">−</button><b>${st.wslots}</b><button data-ws="1">+</button></div></div>`
-    + `<a class="li dense" id="ss-tal">${eqIcon('talisman', 5)}<div class="tx"><div class="nm">${T.talisman}</div><div class="sub">${ssTalText(st.tal)} · <span class="slots">${slotsTxt(st.tal.slots)}</span></div></div></a>`
+    + `<label class="li dense">${eqIcon('talisman', 5)}<div class="tx"><div class="nm">${T.talMode}</div></div><select class="bg-sel" data-opt="talMode">`
+      + [['one', T.talOne], ...(mine.length ? [['mine', T.talMine(mine.length)]] : []), ...(CH ? [['any', T.talAny]] : [])].map(([v, l]) => `<option value="${v}" ${talMode === v ? 'selected' : ''}>${esc(l)}</option>`).join('') + '</select></label>'
+    + (talMode === 'any' ? `<label class="li dense"><span class="ic">${svg('filter')}</span><div class="tx"><div class="nm">${T.sortBy}</div></div><select class="bg-sel" data-opt="ssSort"><option value="df" ${st.ssSort !== 'chance' ? 'selected' : ''}>${T.defense}</option><option value="chance" ${st.ssSort === 'chance' ? 'selected' : ''}>${T.easiestTal}</option></select></label>` : '')
+    + (talMode !== 'one' ? '' : `<a class="li dense" id="ss-tal">${eqIcon('talisman', 5)}<div class="tx"><div class="nm">${T.talisman}</div><div class="sub">${ssTalText(st.tal)} · <span class="slots">${slotsTxt(st.tal.slots)}</span></div></div></a>`)
     + '</div>';
   if (ssRunning) h += `<div class="empty">${T.searching} ${ssRunning.found}…</div>`;
   else if (ssResults) {
     const r = ssResults;
-    h += secH(T.results, r.list.length) + (r.stopped ? `<div class="note">${T.stoppedEarly}</div>` : '');
+    h += secH(T.results, r.list.length) + (r.stopped ? `<div class="note">${T.stoppedEarly}</div>` : '') + (r.noTal ? `<div class="note">${T.talNoneUseful}</div>` : '');
     if (!r.list.length) h += `<div class="empty">${T.noSets}</div>`;
     r.list.slice(0, 40).forEach((x, i) => {
       const set = x.set, decoCount = {};
@@ -174,6 +221,7 @@ function viewSetSearch(arg) {
       h += `<div class="list ss-res">` + ['Helm', 'Body', 'Arm', 'Waist', 'Leg'].map(k => { const a = ARM[set.parts[k]];
         return a ? row({ h: href('armor-piece', a.id), icon: eqIcon(a.k, a.rar), nm: esc(N(a.n)), sub: `${T.defense} ${a.df} · <span class="slots">${slotsTxt(a.sl)}</span>`, cls: 'dense' })
           : row({ icon: eqIcon(k, 1), nm: `<span style="color:var(--text2)">${T.none}</span>`, cls: 'dense' }); }).join('')
+        + (r.showTal ? `<div class="li dense">${eqIcon('talisman', 5)}<div class="tx">${ssTalLine(set.tal)}</div></div>` : '')
         + `<div class="li dense"><span class="ic">${svg('gem')}</span><div class="tx"><div class="sub">${Object.entries(decoCount).map(([d, c]) => `${esc(N(DEC[d].n))} ×${c}`).join(', ') || T.none}</div><div class="sub">${x.extra.map(esc).join(', ')}</div></div><div class="val">${x.df}<small>${T.defense}</small></div></div>`
         + `<a class="li dense sub-li add" data-save="${i}">${svg('build', 'ic')}<div class="tx"><div class="nm">${T.saveSet}</div></div></a></div>`;
     });
@@ -194,40 +242,45 @@ function viewSetSearch(arg) {
     dialog(T.addSkill, `<select id="ss-pick" style="width:100%;font:inherit">${opts.map(([a, t]) => `<option value="${a}">${esc(t)}</option>`).join('')}</select>`,
       [[T.cancel, () => {}], ['OK', () => { st.acts.push(+$('#ss-pick').value); redo(); }]]);
   };
-  $('#ss-tal').onclick = () => {
-    const trees = DB.skills[lang].map((n, i) => [i, n]).filter(([i]) => i > 0 && DB.acts.some(a => a[0] === i)).sort((a, b) => a[1].localeCompare(b[1], lang));
-    const sel = i => `<div style="display:flex;gap:8px;margin:8px 0"><select id="sst${i}" style="flex:1;font:inherit"><option value="0">—</option>${trees.map(([t, n]) => `<option value="${t}" ${st.tal.sk[i][0] === t ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><input id="ssp${i}" type="number" min="-10" max="14" value="${st.tal.sk[i][1]}" style="width:64px"></div>`;
-    dialog(T.talisman, sel(0) + sel(1) + `<div style="display:flex;align-items:center;gap:8px;margin-top:8px">${T.slots}<input id="sstsl" type="number" min="0" max="3" value="${st.tal.slots}" style="width:64px"></div>`, [[T.cancel, () => {}], ['OK', () => {
-      st.tal.sk = [0, 1].map(i => [+$('#sst' + i).value, +$('#ssp' + i).value || 0]);
-      st.tal.slots = Math.max(0, Math.min(3, +$('#sstsl').value || 0)); redo();
-    }]]);
-  };
+  const tb = $('#ss-tal');
+  if (tb) tb.onclick = () => talDialog(T.talisman, st.tal, t => { st.tal = t; redo(); }, true);
 }
 function ssRun(st) {
   if (!st.acts.length) { snack(T.searchHint); return; }
-  const it = ssSearch(st), list = [], t0 = Date.now(), seen = new Set();
+  const tals = ssTalismans(st), mine = st.talMode === 'mine' && mtLoad().length > 0, any = st.talMode === 'any' && !!CH;
+  const noTal = mine && tals.length === 1 && !tals[0].sk.some(x => x[0]) && !tals[0].slots;
+  const chance = tal => tal.src ? Object.values(tal.src).reduce((a, c) => a + c, 0) : tal.sk.some(x => x[0]) || tal.slots ? 0 : Infinity;
+  const gens = tals.map(tal => { const s = Object.assign({}, st, { tal }); return { s, it: ssSearch(s) }; });
+  let gi = 0;
+  // the talismans share the time in turns: give a search over several of them more of it (15 s each pair, up to 60 s)
+  const limit = 15000 * Math.min(4, Math.max(1, Math.ceil(gens.length / 2)));
+  const list = [], t0 = Date.now(), seen = new Set();
   ssRunning = { found: 0 };
   route();
   const step = () => {
     const end = Date.now() + 60;
     let done = false;
     while (Date.now() < end) {
-      const n = it.next();
-      if (n.done) { done = true; break; }
+      if (!gens.length) { done = true; break; }
+      gi %= gens.length;
+      const g = gens[gi], n = g.it.next();
+      if (n.done) { gens.splice(gi, 1); continue; }
+      gi++;
       const r = n.value; if (!r) continue;
-      const set = ssToSet(st, r, '');
-      const key = JSON.stringify([set.parts, set.decos]); if (seen.has(key)) continue; seen.add(key);
+      const set = ssToSet(g.s, r, '');
+      const key = JSON.stringify([set.parts, set.decos, set.tal]); if (seen.has(key)) continue; seen.add(key);
       const pts = asbPoints(set);
       const act = Object.entries(pts).map(([t, p]) => [+t, asbActive(+t, p)]).filter(x => x[1]);
       if (st.noNeg && act.some(([, a]) => a[1] < 0)) continue;
       const df = Object.values(set.parts).reduce((s, id) => s + (ARM[id] ? ARM[id].df : 0), 0);
-      list.push({ set, df, extra: act.filter(([, a]) => !st.acts.includes(a[2])).map(([, a]) => DB.actn[lang][a[2]]) });
+      list.push({ set, df, ch: chance(set.tal), extra: act.filter(([, a]) => !st.acts.includes(a[2])).map(([, a]) => DB.actn[lang][a[2]]) });
       ssRunning.found = list.length;
     }
-    const stopped = !done && (Date.now() - t0 > 15000 || list.length >= 200);
+    const stopped = !done && (Date.now() - t0 > limit || list.length >= 200);
     if (done || stopped) {
-      list.sort((a, b) => b.df - a.df || a.extra.length - b.extra.length);
-      ssResults = { list, stopped };
+      if (any && st.ssSort === 'chance') list.sort((a, b) => b.ch - a.ch || b.df - a.df || a.extra.length - b.extra.length);
+      else list.sort((a, b) => b.df - a.df || b.ch - a.ch || a.extra.length - b.extra.length);
+      ssResults = { list, stopped, showTal: (mine && !noTal) || any, noTal };
       ssRunning = null;
       if (location.hash.startsWith('#/setsearch')) route();
       return;

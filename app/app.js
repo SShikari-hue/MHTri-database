@@ -142,6 +142,9 @@ const T = {
   decor: 'Decor Center', offers: 'Offers', decorNote: 'The furnishing each genre gives when its research reaches 100 points; the next one is drawn in advance (MHTri-furnishings shows it from your save and helps you get the ones you are missing).', offersNote: 'The goods a genre can ask for: each research offers six of them. Base points on the right; the offer adds or removes up to the range shown (it includes the +5 of the visit bonus), and some offers also give up to %b points to another genre.',
   shardFrom: 'Polished from a shard', noRecipe: 'The game data has no forging or upgrade recipe for this piece.',
   talismans: 'Talismans', shards: 'Shards', outcomes: 'Different results', anySkill: 'Chance of this skill', notObtainable: 'no charm can give this talisman',
+  myTalismans: 'My talismans', addTalisman: 'Add talisman', editTalisman: 'Edit talisman', myTalEmpty: 'No saved talismans. Add the ones you own with the + button: the Armor Set Builder can pick them and the Armor Set Search can try each of them.',
+  myTalNote: 'The talismans you own, saved in this browser. Under each one: the charms that can give it, with the chance of each.', fromMine: 'From my talismans', talMode: 'Talisman to use', talOne: 'The one below', talMine: n => `Each of my talismans (${n})`, talNoneUseful: 'None of your talismans helps these skills: searched without a talisman.', talAny: 'Any talisman the game can give', talNone: 'No talisman needed', easiestTal: 'Easiest talisman first',
+  wFilter: 'Weapon filter', allKinds: 'All types', anyEl: 'Any', noEl: 'No element or status', withHidden: 'Count hidden element / status', minAttack: 'Minimum attack', minAffinity: 'Minimum affinity', minSlots: 'Minimum slots', minSharp: 'Minimum sharpness', withSharpUp: 'With Sharpness +1', minRarity: 'Minimum rarity', sortBy: 'Sort by', elValue: 'Element / status value', reset: 'Reset', anyPhial: 'Any phial',
   charmNote: 'What each charm and shard can really turn into. The game rolls them from a random-number loop of 5400 values, so only about 30% of the combinations its tables allow can come out; the chance is the share of that loop (a press at a random moment). Tables and roll from MHTri-charms, which can also time the press for a wanted result.',
   setsearch: 'Armor Set Search', results: 'Results', setSearch: 'Armor Set Search', addSkill: 'Add skill', options: 'Options', includeHR: 'Include High Rank armor', noNeg: 'No negative skills', searching: 'Searching… sets found:', noSets: 'No set reaches these skills.', saveSet: 'Open in the Armor Set Builder', searchHint: 'Pick up to five skills, then tap the search button. Torso Up and the decorations of every slot (armor, weapon, talisman) are used.', stoppedEarly: 'The search stopped early (time or 200 sets): more sets may exist; adding a skill narrows it.',
   bowgun: 'Bowgun Builder', bowguns: 'Bowgun Builder', newBowgun: 'New bowgun', bgEmpty: 'No bowguns yet. Tap + to create one.', bgPickFrame: 'Pick a frame to see the combined stats.',
@@ -249,6 +252,9 @@ const href = (...p) => '#/' + p.map(encodeURIComponent).join('/');
 const P = { // Material Design icon paths (Apache 2.0) + MDI sword
   menu: 'M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z',
   back: 'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
+  reset: 'M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',
+  filter: 'M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z',
+  edit: 'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
   search: 'M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',
   close: 'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
   chev: 'M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z',
@@ -686,7 +692,7 @@ function viewMonster(id, tab) {
 // ----- weapons
 const W_KINDS = ['GS', 'LS', 'SnS', 'Hammer', 'Lance', 'SwAxe', 'Frame', 'Barrel', 'Stock'];
 function viewWeapons() {
-  chrome({ title: T.weapons, top: true, active: 'weapons' });
+  chrome({ title: T.weapons, top: true, active: 'weapons', action: { icon: 'filter', label: T.wFilter, run: () => { location.hash = '#/wfilter'; } } });
   render(`<div class="grid">${W_KINDS.map(k => `<a href="${href('weapons', k)}">${eqIcon(k, 6, 'gi')}<span>${esc(kindName(k))}</span><small>${DB.weapons.filter(w => w.k === k).length}</small></a>`).join('')}</div>`);
 }
 function weaponRowInfo(w) {
@@ -704,7 +710,7 @@ const TREE_STEP = 20, treeX = c => 30 + c * TREE_STEP;
 const tg = (cls, c, w) => `<i class="tg ${cls}" style="left:${treeX(c)}px${w ? `;width:${w}px` : ''}"></i>`;
 function viewWeaponTree(kind) {
   if (!W_KINDS.includes(kind)) return notFound();
-  chrome({ title: kindName(kind), active: 'weapons' });
+  chrome({ title: kindName(kind), active: 'weapons', action: WF_KINDS.includes(kind) ? { icon: 'filter', label: T.wFilter, run: () => { location.hash = href('wfilter', kind); } } : null });
   const list = DB.weapons.filter(w => w.k === kind);
   const seen = new Set(); let h = '';
   const guides = (open, inc, d, kids) => [...open].map(c => tg('v', c)).join('')
@@ -727,6 +733,62 @@ function viewWeaponTree(kind) {
   for (const w of list.filter(w => !w.p || !w.p.length)) walk(w, 0, new Set(), null);
   for (const w of list) if (!seen.has(w.id)) walk(w, 0, new Set(), null); // anything not reachable from a root
   render(`<div class="list tree">${h}</div>`);
+}
+// weapon filter, reached only from the Weapons section (its toolbar button): blademaster weapons by type, element or
+// status (hidden ones optional), phial, attack, affinity, slots, sharpness (with or without Sharpness +1) and rarity
+const WF_KEY = 'mhtri-db-wfilter';
+const WF_KINDS = ['GS', 'LS', 'SnS', 'Hammer', 'Lance', 'SwAxe'];
+const wfDefault = () => ({ k: 'all', el: 'any', hid: true, ph: 0, atk: 0, aff: -100, sl: 0, sh: 0, up: false, rar: 1, sort: 'atk' });
+const wfLoad = () => { try { return Object.assign(wfDefault(), JSON.parse(localStorage.getItem(WF_KEY)) || {}); } catch { return wfDefault(); } };
+function wfMatch(f, w) {
+  const s = w.s, d = w.d || {};
+  if (!s || !WF_KINDS.includes(w.k) || (f.k !== 'all' && w.k !== f.k)) return false;
+  const el = s.el && (f.hid || !s.ehid) ? s.el : 0, st = s.st && (f.hid || !s.shid) ? s.st : 0;
+  if (f.el === 'none' ? el || st : f.el[0] === 'e' ? el !== +f.el.slice(1) : f.el[0] === 's' ? st !== +f.el.slice(1) : false) return false;
+  if (f.ph && (w.k !== 'SwAxe' || s.ph !== f.ph)) return false;
+  return s.atk >= f.atk && s.aff >= f.aff && (d.slots || 0) >= f.sl && (f.up ? s.sh1 : s.sh) >= f.sh && (d.rar || 1) >= f.rar;
+}
+const wfVal = (f, w) => { const s = w.s; return f.el[0] === 's' ? s.sv : f.el[0] === 'e' ? s.ev : (s.el ? s.ev : s.st ? s.sv : 0); };
+function viewWeaponFilter(kind) {
+  const f = wfLoad();
+  // opened from a weapon tree: start on that type, then drop it from the address so changing the type sticks
+  if (kind) {
+    if (WF_KINDS.includes(kind) && kind !== f.k) { f.k = kind; if (kind !== 'SwAxe') f.ph = 0; localStorage.setItem(WF_KEY, JSON.stringify(f)); }
+    history.replaceState(history.state, '', '#/wfilter');
+  }
+  chrome({ title: T.wFilter, active: 'weapons', action: { icon: 'reset', label: T.reset, run: () => { const d = wfDefault(); if (WF_KINDS.includes(f.k)) d.k = f.k; localStorage.setItem(WF_KEY, JSON.stringify(d)); redo(); } } });
+  const opt = (v, l, cur) => `<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${esc(l)}</option>`;
+  const selRow = (key, label, opts, icon = svg('filter')) => `<label class="li dense"><span class="ic">${icon}</span><div class="tx"><div class="nm">${esc(label)}</div></div><select class="bg-sel" data-wf="${key}">${opts.map(([v, l]) => opt(v, l, f[key])).join('')}</select></label>`;
+  const numRow = (key, label, step, min, max, show = v => v) => `<div class="li dense"><span class="ic">${svg('filter')}</span><div class="tx"><div class="nm">${esc(label)}</div></div><div class="qty"><button data-wn="${key}:${-step}:${min}:${max}">−</button><b>${show(f[key])}</b><button data-wn="${key}:${step}:${min}:${max}">+</button></div></div>`;
+  const chk = (key, label) => `<label class="li dense"><span class="ic">${svg('filter')}</span><div class="tx"><div class="nm">${esc(label)}</div></div><input type="checkbox" data-wf="${key}" ${f[key] ? 'checked' : ''}></label>`;
+  const all = DB.weapons.filter(w => w.s && WF_KINDS.includes(w.k));
+  const maxRar = Math.max(1, ...all.map(w => (w.d && w.d.rar) || 1));
+  let h = '<div class="list asb">'
+    + selRow('k', T.weapon, [['all', T.allKinds], ...WF_KINDS.map(k => [k, kindName(k)])], eqIcon(f.k === 'all' ? 'GS' : f.k, 6))
+    + selRow('el', `${T.element} / ${T.status}`, [['any', T.anyEl], ['none', T.noEl], ...[1, 2, 3, 4, 5].map(i => ['e' + i, elName(i)]), ...[1, 2, 3].map(i => ['s' + i, G.st[i]])])
+    + chk('hid', T.withHidden)
+    + (f.k === 'SwAxe' ? selRow('ph', T.phial, [[0, T.anyPhial], ...[1, 2, 3, 4].map(i => [i, G.ph[i]])]) : '')
+    + numRow('atk', T.minAttack, 50, 0, 2000)
+    + numRow('aff', T.minAffinity, 5, -100, 100, v => v <= -100 ? T.anyEl : (v > 0 ? '+' : '') + v + '%')
+    + numRow('sl', T.minSlots, 1, 0, 3)
+    + selRow('sh', T.minSharp, G.sh.map((n, i) => [i, n]))
+    + chk('up', T.withSharpUp)
+    + numRow('rar', T.minRarity, 1, 1, maxRar)
+    + selRow('sort', T.sortBy, [['atk', T.attack], ['aff', T.affinity], ['ev', T.elValue], ['sl', T.slots], ['sh', T.sharpness], ['rar', T.rarity]])
+    + '</div>';
+  const key = { atk: w => w.s.atk, aff: w => w.s.aff, ev: w => wfVal(f, w), sl: w => (w.d && w.d.slots) || 0, sh: w => f.up ? w.s.sh1 : w.s.sh, rar: w => (w.d && w.d.rar) || 1 }[f.sort] || (w => w.s.atk);
+  const res = all.filter(w => wfMatch(f, w)).sort((a, b) => key(b) - key(a) || b.s.atk - a.s.atk || WF_KINDS.indexOf(a.k) - WF_KINDS.indexOf(b.k));
+  h += secH(T.results, res.length) + (res.length ? '<div class="list">' + res.map(w => row({ h: href('weapon', w.id), icon: wIcon(w), nm: esc(N(w.n)), sub: (f.k === 'all' ? esc(kindName(w.k)) + ' · ' : '') + weaponRowInfo(w) })).join('') + '</div>' : `<div class="empty">${T.noResults}</div>`);
+  render(h);
+  function redo() { const y = window.scrollY; route(); window.scrollTo(0, y); }
+  const save = () => { localStorage.setItem(WF_KEY, JSON.stringify(f)); redo(); };
+  V.querySelectorAll('[data-wf]').forEach(el => el.onchange = () => {
+    const k = el.dataset.wf;
+    f[k] = el.type === 'checkbox' ? el.checked : ['ph', 'sh'].includes(k) ? +el.value : el.value;
+    if (k === 'k' && f.k !== 'SwAxe') f.ph = 0;
+    save();
+  });
+  V.querySelectorAll('[data-wn]').forEach(b => b.onclick = () => { const [k, st, mn, mx] = b.dataset.wn.split(':'); f[k] = Math.max(+mn, Math.min(+mx, f[k] + +st)); save(); });
 }
 function viewWeapon(id) {
   const w = WEP[id]; if (!w) return notFound();
@@ -1164,20 +1226,13 @@ function viewAsb(id, tab) {
   }
   // talisman
   const ts = s.tal;
-  h += secH(T.talisman) + `<a class="li" id="tal-edit">${eqIcon('talisman', 5)}<div class="tx"><div class="nm">${T.talisman}</div><div class="sub">${ts.sk.filter(x => x[0]).map(([t, p]) => `${esc(DB.skills[lang][t])} ${p > 0 ? '+' : ''}${p}`).join(', ') || T.none} · <span class="slots">${slotsTxt(ts.slots)}</span></div>${talismanPossible(ts) ? '' : `<div class="sub" style="color:var(--accent)">⚠ ${T.notObtainable}</div>`}</div></a>` + decoRows('tal');
+  h += secH(T.talisman) + `<a class="li" id="tal-edit">${eqIcon('talisman', 5)}<div class="tx"><div class="nm">${T.talisman}</div><div class="sub">${talText(ts)} · <span class="slots">${slotsTxt(ts.slots)}</span></div>${!ts.sk.some(x => x[0]) && !ts.slots ? '' : talismanPossible(ts) ? (CH ? `<div class="sub">${talOrigins(ts).map(([it, c]) => `${esc(DB.items[it] ? N(DB.items[it].n) : it)} ${talPct(c)}`).join(' · ')}</div>` : '') : `<div class="sub" style="color:var(--accent)">⚠ ${T.notObtainable}</div>`}</div></a>` + decoRows('tal');
   render('<div class="list asb">' + h + '</div>');
   const redo = () => { asbPut(s); const y = window.scrollY; route(); window.scrollTo(0, y); };
   V.querySelectorAll('[data-ws]').forEach(b => b.onclick = () => { s.wslots = Math.max(0, Math.min(3, s.wslots + +b.dataset.ws)); trimDecos(s, 'wpn'); redo(); });
   V.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const [k, i] = b.dataset.rm.split(':'); s.decos[k].splice(+i, 1); redo(); });
   V.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { delete s.parts[b.dataset.rp]; delete s.decos[b.dataset.rp]; redo(); });
-  $('#tal-edit').onclick = () => {
-    const trees = DB.skills[lang].map((n, i) => [i, n]).filter(([i]) => i > 1 && DB.acts.some(a => a[0] === i)).sort((a, b) => a[1].localeCompare(b[1], lang));
-    const sel = (i) => `<div style="display:flex;gap:8px;margin:8px 0"><select id="ts${i}" style="flex:1;font:inherit"><option value="0">—</option>${trees.map(([t, n]) => `<option value="${t}" ${ts.sk[i][0] === t ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><input id="tp${i}" type="number" min="-10" max="14" value="${ts.sk[i][1]}" style="width:64px"></div>`;
-    dialog(T.talisman, sel(0) + sel(1) + `<div style="display:flex;align-items:center;gap:8px;margin-top:8px">${T.slots}<input id="tsl" type="number" min="0" max="3" value="${ts.slots}" style="width:64px"></div>`, [[T.cancel, () => {}], ['OK', () => {
-      ts.sk = [0, 1].map(i => [+$('#ts' + i).value, +$('#tp' + i).value || 0]);
-      ts.slots = Math.max(0, Math.min(3, +$('#tsl').value || 0)); trimDecos(s, 'tal'); redo();
-    }]]);
-  };
+  $('#tal-edit').onclick = () => talDialog(T.talisman, ts, t => { Object.assign(ts, t); delete ts.src; trimDecos(s, 'tal'); redo(); }, true);
 }
 function trimDecos(s, k) { const d = s.decos[k] || []; while (d.length && asbUsed(s, k) > asbSlots(s, k)) d.pop(); }
 function viewAsbPick(id, part) {
@@ -1392,17 +1447,55 @@ const talSkills = r => [[r[2], r[3]], [r[4], r[5]]].filter(x => x[0]).map(([t, p
 const talPct = c => { const p = c / CH.loop * 100; return (p >= 1 ? p.toFixed(1) : p.toFixed(2)) + '%'; };
 const TAL_RAR = [0, 1, 2, 3, 4, 5, 6, 7];
 // a talisman as the Armor Set Builder stores it ({sk: [[t, p], [t, p]], slots}) can come out of some charm?
-function talismanPossible(tal) {
-  if (!CH) return true;
-  const want = tal.sk.filter(x => x[0] && x[1]).map(x => x.join(':')).sort().join(',');
-  return Object.values(CH.charms).some(l => l.some(r => r[1] === tal.slots
-    && [[r[2], r[3]], [r[4], r[5]]].filter(x => x[0]).map(x => x.join(':')).sort().join(',') === want));
+// a talisman's skills as a key: the order of the two skills does not matter
+const talKey = sk => sk.filter(x => x[0] && x[1]).map(x => x.join(':')).sort().join(',');
+// the charms that can give this talisman: [[charm item, share of the loop]]
+function talOrigins(tal) {
+  if (!CH) return [];
+  const want = talKey(tal.sk);
+  return Object.entries(CH.charms).map(([it, l]) => [it, l.filter(r => r[1] === tal.slots && talKey([[r[2], r[3]], [r[4], r[5]]]) === want).reduce((a, r) => a + r[6], 0)]).filter(x => x[1]);
+}
+const talismanPossible = tal => !CH || talOrigins(tal).length > 0;
+const talText = tal => tal.sk.filter(x => x[0]).map(([t, p]) => `${esc(DB.skills[lang][t])} ${p > 0 ? '+' : ''}${p}`).join(', ') || T.none;
+// the talismans the player owns (saved in the browser): { id, sk: [[tree, points], [tree, points]], slots }
+const MT_KEY = 'mhtri-db-mytal';
+const mtLoad = () => { try { return JSON.parse(localStorage.getItem(MT_KEY)) || []; } catch { return []; } };
+const mtSave = l => localStorage.setItem(MT_KEY, JSON.stringify(l));
+// talisman editor shared by My talismans, the Armor Set Builder and the Armor Set Search; `pick` offers the saved ones.
+// Torso Up (tree 1) is left out: no charm can give it.
+function talDialog(title, tal, onOk, pick = false) {
+  const trees = DB.skills[lang].map((n, i) => [i, n]).filter(([i]) => i > 1 && DB.acts.some(a => a[0] === i)).sort((a, b) => a[1].localeCompare(b[1], lang));
+  const mine = pick ? mtLoad() : [];
+  const sel = i => `<div style="display:flex;gap:8px;margin:8px 0"><select id="tds${i}" style="flex:1;font:inherit"><option value="0">—</option>${trees.map(([t, n]) => `<option value="${t}" ${tal.sk[i][0] === t ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><input id="tdp${i}" type="number" min="-10" max="14" value="${tal.sk[i][1]}" style="width:64px"></div>`;
+  const top = mine.length ? `<select id="tdmine" style="width:100%;font:inherit;margin-bottom:4px"><option value="">${esc(T.fromMine)}…</option>${mine.map((m, i) => `<option value="${i}">${talText(m)} · ${esc(T.slots)} ${m.slots}</option>`).join('')}</select>` : '';
+  dialog(title, top + sel(0) + sel(1) + `<div style="display:flex;align-items:center;gap:8px;margin-top:8px">${T.slots}<input id="tdsl" type="number" min="0" max="3" value="${tal.slots}" style="width:64px"></div>`, [[T.cancel, () => {}], ['OK', () => onOk({
+    sk: [0, 1].map(i => { const t = +$('#tds' + i).value; return t ? [t, Math.max(-10, Math.min(14, Math.trunc(+$('#tdp' + i).value || 0)))] : [0, 0]; }),
+    slots: Math.max(0, Math.min(3, Math.trunc(+$('#tdsl').value || 0))) })]]);
+  const m = $('#tdmine');
+  if (m) m.onchange = () => { const t = mine[+m.value]; if (!t || m.value === '') return; [0, 1].forEach(i => { $('#tds' + i).value = t.sk[i][0]; $('#tdp' + i).value = t.sk[i][1]; }); $('#tdsl').value = t.slots; };
+}
+function viewMyTalismans(tabs) {
+  const add = () => talDialog(T.addTalisman, { sk: [[0, 0], [0, 0]], slots: 0 }, t => { const l = mtLoad(); l.push(Object.assign({ id: Date.now() }, t)); mtSave(l); route(); });
+  chrome({ title: T.talismans, top: true, tabs, tab: 'mine', base: '#/talismans', active: 'talismans', fab: { icon: 'add', run: add } });
+  const l = mtLoad();
+  if (!l.length) return render(`<div class="empty">${T.myTalEmpty}</div>`);
+  let h = `<div class="note">${T.myTalNote}</div><div class="list asb">`;
+  h += l.map((m, i) => {
+    const o = talOrigins(m);
+    const from = o.length ? o.map(([it, c]) => `${esc(DB.items[it] ? N(DB.items[it].n) : it)} ${talPct(c)}`).join(' · ') : `<span style="color:var(--accent)">⚠ ${T.notObtainable}</span>`;
+    return `<div class="li">${eqIcon('talisman', 5)}<div class="tx"><div class="nm">${talText(m)}</div><div class="sub"><span class="slots">${slotsTxt(m.slots)}</span></div><div class="sub">${from}</div></div>`
+      + `<button class="xbtn" data-ed="${i}" aria-label="${esc(T.editTalisman)}">${svg('edit')}</button><button class="xbtn" data-del="${i}" aria-label="${esc(T.del)}">${svg('close')}</button></div>`;
+  }).join('') + '</div>';
+  render(h);
+  V.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { const i = +b.dataset.ed; talDialog(T.editTalisman, l[i], t => { Object.assign(l[i], t); mtSave(l); route(); }); });
+  V.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const i = +b.dataset.del; dialog(T.del + '?', talText(l[i]), [[T.cancel, () => {}], ['OK', () => { l.splice(i, 1); mtSave(l); route(); }]]); });
 }
 function viewTalismans(tab, tree) {
   if (!CH) return notFound();
   const items = Object.keys(CH.charms);
-  const tabs = [...items.map(i => [i, DB.items[i] ? N(DB.items[i].n) : i]), ['shards', T.shards]];
+  const tabs = [...items.map(i => [i, DB.items[i] ? N(DB.items[i].n) : i]), ['shards', T.shards], ['mine', T.myTalismans]];
   if (!tabs.some(t => t[0] === tab)) tab = items[0];
+  if (tab === 'mine') return viewMyTalismans(tabs);
   if (tree != null && tab !== 'shards') return viewTalismanSkill(tab, +tree);
   chrome({ title: T.talismans, top: true, tabs, tab, base: '#/talismans', active: 'talismans' });
   let h = `<div class="note">${T.charmNote}</div>`;
@@ -1927,6 +2020,7 @@ function route() {
     case 'monster': viewMonster(a, b); break;
     case 'weapons': a ? viewWeaponTree(a) : viewWeapons(); break;
     case 'weapon': viewWeapon(a); break;
+    case 'wfilter': viewWeaponFilter(a); break;
     case 'armor': viewArmor(a); break;
     case 'armor-piece': viewArmorPiece(a); break;
     case 'decos': viewDecos(); break;
@@ -1962,8 +2056,8 @@ function route() {
     default: viewMonsters();
   }
   window.scrollTo(0, scrollPos[hash] || 0);
-  lastHash = hash;
-  try { localStorage.setItem(LAST_KEY, hash); } catch { /* private mode */ }
+  lastHash = location.hash || hash; // a view may rewrite its address (the weapon filter drops the type it was opened with)
+  try { localStorage.setItem(LAST_KEY, lastHash); } catch { /* private mode */ }
 }
 window.addEventListener('hashchange', onNav);
 startApp();
