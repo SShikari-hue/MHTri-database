@@ -24,7 +24,9 @@
   --r1: #757575; --r2: #B53BC6; --r3: #FBD646; --r4: #F287A2; --r5: #57D284; --r6: #90b0f8; --r7: #FF3E56;
   --r8: #9ACCFF; --r9: #FF9A53; --r10: #FF33FF; --r11: #5834b8;
   /* sharpness */
-  --sh0: #d3311d; --sh1: #f17b1c; --sh2: #e6d91c; --sh3: #62c41c; --sh4: #2a56e8; --sh5: #f4f4f4;
+  --sh0: #d3311d; --sh1: #f17b1c; --sh2: #e6d91c; --sh3: #62c41c; --sh4: #2a56e8; --sh5: #f4f4f4; --sh6: #a646d8;
+  /* element colours of the damage bars (fire, water, thunder, ice, dragon) */
+  --el1: #e4572e; --el2: #2f7fd1; --el3: #d9a400; --el4: #5bb8d6; --el5: #7b4fb0;
   font-family: Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -307,3 +309,11 @@ html.vt-tab::view-transition-old(page) { animation: .12s ease both vt-fade-out; 
 .aw-row.got .aw-chk .box { background: var(--accent); border-color: var(--accent); }
 .aw-row.got .aw-chk .box::after { content: ""; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .aw-row:not(.got) .aw-ic { opacity: .55; filter: grayscale(.6); }
+
+/* ---------- Best weapons tab ---------- */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px; background: #fff; border-bottom: 1px solid var(--divider); scrollbar-width: none; }
+.chips button { flex: none; height: 34px; padding: 0 14px; border-radius: 17px; background: var(--selected); color: var(--text); font-size: 14px; white-space: nowrap; }
+.chips button.on { background: var(--accent); color: #fff; font-weight: 500; }
+.dmgbar { display: inline-flex; width: 64px; height: 8px; border-radius: 4px; background: #e6e6e6; overflow: hidden; vertical-align: middle; }
+.dmgbar i { display: block; height: 100%; background: var(--primary); }
+.li .rk { display: inline-block; min-width: 22px; margin-right: 6px; color: var(--text2); font-weight: 500; text-align: right; }

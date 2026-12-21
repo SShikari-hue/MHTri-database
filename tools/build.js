@@ -207,10 +207,13 @@ if (X.weapons) {
   DB.felyne = X.weapons.felyne;
   delete X.weapons;
 }
+// blademaster damage data (tools/disc/motions.js): motion values, cut/blunt rates, sharpness tables
+if (X.motions) { DB.motions = X.motions; delete X.motions; }
 // quests (tools/disc/quests.js) + monster ecology text
 if (X.quests) {
   const Q = X.quests;
   DB.maps = Q.maps; DB.hpScale = Q.hpScale; DB.quests = Q.quests;
+  DB.defScale = Q.defScale; DB.angerDef = Q.angerDef;
   // data00 block 5 table 0 order (checked against the texts)
   const ECO = ['Aptonoth', 'Kelbi', 'Epioth', 'Popo', 'Bnahabra', 'Altaroth', 'Felyne', 'Melynx', 'Fish', 'Giggi', 'Jaggi', 'Jaggia', 'Baggi',
     'Ludroth', 'Uroktor', 'Delex', 'Rhenoplos', 'Great Jaggi', 'Great Baggi', 'Barroth', 'Uragaan', 'Qurupeco', 'Rathian', 'Rathalos', 'Diablos',

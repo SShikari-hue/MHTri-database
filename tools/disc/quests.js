@@ -114,16 +114,22 @@ for (const u of URGENT) {
 const em = readRso(path.join(disc, 'files/01/em_data.rso'));
 const nando = em.exports.em_nando_tbl;
 const tables = [0, 1, 2, 3, 4].map(i => em.ptr(nando + i * 4));
-const hpScale = {};
+// The same 0x1C-byte rank record (EmRankRecord, em_rank_rec_get) holds at +0x08 the damage rate em_damage_bonus_apply
+// multiplies every hit by (the quest's "defense"); in the anger mode em_shell_rate_init scales it by the anger table's
+// rate (EnemyExtraData +0x28 -> EmAngerTable +0x0C).
+const hpScale = {}, defScale = {}, angerDef = {};
 for (const id of new Set(quests.flatMap(q => q.mons.map(m => m.em)))) {
   const e = em.exports[`em${String(id).padStart(3, '0')}_data`];
   if (e == null) continue;
   const t = tables[em.b[e + 0x0E]];
   hpScale[id] = Array.from({ length: 61 }, (_, l) => em.b.readFloatBE(t + l * 0x1C)); // exact f32 values
+  defScale[id] = Array.from({ length: 61 }, (_, l) => +em.b.readFloatBE(t + l * 0x1C + 8).toFixed(4));
+  const x = em.ptr(e + 0xA0), a = x != null ? em.ptr(x + 0x28) : null;
+  if (a != null) angerDef[id] = +em.b.readFloatBE(a + 0x0C).toFixed(4);
 }
 
 writeJson('quests', {
   maps: tbl(4, 11), monNames: tbl(4, 64), classes: tbl(4, 65), ecology: tbl(5, 0).map(o => Object.fromEntries(Object.entries(o).map(([l, s]) => [l, s.replace(/-\n/g, '').replace(/\s*\n\s*/g, ' ')]))),
-  hpScale, quests,
+  hpScale, defScale, angerDef, quests,
 });
 console.log('quests', quests.length, Object.fromEntries(FILES.map(([, r]) => [r, quests.filter(q => q.reg === r).length])));

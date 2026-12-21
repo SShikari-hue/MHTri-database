@@ -188,6 +188,11 @@ const T = {
   shotNote: 'Values of the shot\'s attack record on the disc (damage per hit before the attack and hitzone multipliers; element and status per hit). Hits of the piercing shots and pellets of Pellet S come from the shot\'s flight parameters; the blasts of Crag and Clust S, the cut of Slicing S and the two forms of Sub S are built by the shot\'s code (read from its disassembly). Pellet S carries a water value: the shot code scales it with the distance band like the damage, and the hit adds it through the water hitzone, so the pellets do deal water damage.',
   shotFixed: 'fixed, no hitzone', blast: 'Blast', bomblets: 'bomblets', stunV: 'Stun', exhaustV: 'Exhaust', cutHit: 'Cut', fuse: 'after', frames: 'frames',
   subLand: 'On land', subWater: 'Underwater', shotBuff: 'Raises the attack (Demon S) or defense (Armor S) of the hunters it hits: no damage', shotBand: 'by distance',
+  bestW: 'Best weapons', bwPart: 'Part', bwMove: 'Move', bwQuest: 'Quest', bwNoQuest: 'No quest (defense ×1)', bwRage: 'Enraged', bwAlt: n => `Hitzones: ${n}`,
+  bwPhial: 'Sword mode (phial active)', bwSpirit: 'Spirit gauge', bwSpiritN: ['Empty', 'White', 'Yellow', 'Red'], bwAvg: 'Affinity as an average', bwDraw: 'Draw attack',
+  bwAtkSkill: 'Attack', bwCrit: 'Critical Eye', bwElSkill: 'Element Atk', bwHealth: 'Low health', bwFort: 'Fortify (faints)', bwDrug: 'Demondrug', bwSeed: 'Might Seed / Pill',
+  bwItems: 'Items', bwSkills: 'Skills', bwNone: 'None', bwDef: 'Monster defense', bwRes: 'Damage per hit', bwPhys: 'Raw', bwEl: 'Elem.', bwKo: 'KO',
+  bwNote: 'Damage of one hit of the chosen move with every weapon of the type, worked out as the game does (hit_damage_em, Pl_attack_set_sub, em_damage_bonus_apply): (true attack + items and skills) / 100 × motion value × sharpness × the larger of cut hitzone × cut rate and impact hitzone × impact rate, plus element × elemental sharpness × elemental hitzone, then × the quest level\'s defense (× the anger rate when enraged). With the affinity as an average, a critical counts the motion value ×1.25 (×0.75 when negative); blue, white and purple sharpness add 5, 10 and 15 to a positive affinity. Motion values, cut / impact rates, KO values and sharpness tables are read from the PAL main.dol; move names describe the move, they are not official. Not counted: the start and end of a swing at red to yellow sharpness (×0.4 / ×0.5), the sweet spot of some swings (×1.05), sleep (×3), traps (×1.1).',
   dmgCalc: 'Damage estimate', dmgMon: 'Monster', dmgAmmo: 'Ammo', dmgBand: 'Distance', dmgUw: 'Underwater', dmgZone: 'Part', dmgRaw: 'Raw', dmgEl: 'Elem.', dmgHit: 'Per hit', dmgShot: 'Per shot',
   dmgNoAmmo: 'This bowgun loads no ammo that deals damage.', felyne: 'Felyne skills', bandN: n => `band ${n}`,
   dmgNote: 'Per hit = shot value × true attack / 100 (with the skills below), capped at 255, × the part\'s Shot hitzone / 100, plus the element × the part\'s elemental hitzone / 100; the average with the affinity counts a critical shot as ×1.25 (×0.5 when the affinity is negative) on the raw part only. Per shot multiplies by the hits of piercing shots or the pellets of Pellet S, and adds the Crag S blast or the Clust S bomblets, whose damage is fixed. As in the game\'s code (quest_data.rso shot set-up): Normal / Pierce / Pellet S Up ×1.1 / ×1.1 / ×1.3, Felyne Sharpshooter ×1.1 on Normal S, Felyne Temper ×1.05 on every shot but Wyvernfire, Element Atk ×1.2 / ×0.85 on Flaming, Water, Thunder and Freeze S, Felyne Bombardier ×1.5 on the Crag S blast. Rapid fire and the quest\'s damage modifiers are not counted.',
@@ -231,12 +236,16 @@ const T = {
 };
 // in-game vocabulary, shown in the game-data language like every other game name
 const GAME_TERMS = {
-  it: { ph: ['','Potere','Elemento','Paralisi','Drago'], st: ['','Veleno','Paralisi','Sonno'], sh: ['Rosso','Arancione','Giallo','Verde','Blu','Bianco'], pit: 'Trappola a fossa', shock: 'Trappola shock', stun: 'Stordimento', exhaust: 'Sfinimento', elders: 'Draghi anziani' },
-  en: { ph: ['','Power','Element','Paralysis','Dragon'], st: ['','Poison','Paralysis','Sleep'], sh: ['Red','Orange','Yellow','Green','Blue','White'], pit: 'Pitfall Trap', shock: 'Shock Trap', stun: 'Stun', exhaust: 'Exhaust', elders: 'Elder Dragons' },
-  fr: { ph: ['','Puissance','Élément','Paralysie','Dragon'], st: ['','Poison','Paralysie','Sommeil'], sh: ['Rouge','Orange','Jaune','Vert','Bleu','Blanc'], pit: 'Piège-trappe', shock: 'Piège électrique', stun: 'Étourdissement', exhaust: 'Épuisement', elders: 'Dragons anciens' },
-  es: { ph: ['','Fuerza','Elemento','Parálisis','Dragón'], st: ['','Veneno','Parálisis','Sueño'], sh: ['Rojo','Naranja','Amarillo','Verde','Azul','Blanco'], pit: 'Trampa de foso', shock: 'Trampa eléctrica', stun: 'Aturdimiento', exhaust: 'Agotamiento', elders: 'Dragones ancianos' },
-  de: { ph: ['','Kraft','Element','Lähmung','Drache'], st: ['','Gift','Lähmung','Schlaf'], sh: ['Rot','Orange','Gelb','Grün','Blau','Weiß'], pit: 'Fallgrube', shock: 'Schockfalle', stun: 'Betäubung', exhaust: 'Erschöpfung', elders: 'Ältere Drachen' },
+  it: { ph: ['','Potere','Elemento','Paralisi','Drago'], st: ['','Veleno','Paralisi','Sonno'], sh: ['Rosso','Arancione','Giallo','Verde','Blu','Bianco','Viola'], pit: 'Trappola a fossa', shock: 'Trappola shock', stun: 'Stordimento', exhaust: 'Sfinimento', elders: 'Draghi anziani' },
+  en: { ph: ['','Power','Element','Paralysis','Dragon'], st: ['','Poison','Paralysis','Sleep'], sh: ['Red','Orange','Yellow','Green','Blue','White','Purple'], pit: 'Pitfall Trap', shock: 'Shock Trap', stun: 'Stun', exhaust: 'Exhaust', elders: 'Elder Dragons' },
+  fr: { ph: ['','Puissance','Élément','Paralysie','Dragon'], st: ['','Poison','Paralysie','Sommeil'], sh: ['Rouge','Orange','Jaune','Vert','Bleu','Blanc','Violet'], pit: 'Piège-trappe', shock: 'Piège électrique', stun: 'Étourdissement', exhaust: 'Épuisement', elders: 'Dragons anciens' },
+  es: { ph: ['','Fuerza','Elemento','Parálisis','Dragón'], st: ['','Veneno','Parálisis','Sueño'], sh: ['Rojo','Naranja','Amarillo','Verde','Azul','Blanco','Morado'], pit: 'Trampa de foso', shock: 'Trampa eléctrica', stun: 'Aturdimiento', exhaust: 'Agotamiento', elders: 'Dragones ancianos' },
+  de: { ph: ['','Kraft','Element','Lähmung','Drache'], st: ['','Gift','Lähmung','Schlaf'], sh: ['Rot','Orange','Gelb','Grün','Blau','Weiß','Lila'], pit: 'Fallgrube', shock: 'Schockfalle', stun: 'Betäubung', exhaust: 'Erschöpfung', elders: 'Ältere Drachen' },
 };
+
+// Best weapons tab: names of the moves (they describe the move, from the act handlers; not official names) and the
+// Classic Controller inputs, as on MHTri-weakness
+const MOVE_TERMS = {"it":{"mv":{"vslash":"Fendente","combo":"Colpo della combo","follow":"Colpo successivo","charged2":"Colpo caricato (2ª carica)","shield":"Colpo di scudo","second":"Secondo colpo","double":"Doppio colpo (per colpo)","spin":"Colpo rotante","single":"Colpo singolo","finish":"Colpo finale","rising":"Colpo ascendente","charge":"Colpo caricato","super1":"Carica liv. 3 da fermo (1° colpo)","chargem":"Colpo caricato in movimento","spinhit":"Carica liv. 3 in movimento (ogni giro)","spinend":"Carica liv. 3 in movimento (colpo finale)","afterspin":"Colpo dopo la rotazione","mid":"Affondo medio","high":"Affondo alto","sweep":"Spazzata","counter":"Contrattacco","thrust":"Affondo","spirit":"Lama spirito","spirit3":"Lama spirito 3","round":"Taglio rotante spirito","fade":"Taglio in ritirata","spiritx":"Lama spirito (colpo senza consumo)","three":"Colpo in tre fasi","morph":"Colpo con trasformazione","charged":"Colpo caricato"},"seq":{"h":" (tieni)","r":"rilascia","s":" + stick","b":" + stick indietro","m":"muovi lo stick"},"lv":" liv. {n}","hit":[""," (1° colpo)"," (2° colpo)"," (3° colpo)"],"land":"A terra","water":"Sott'acqua","keys":"Tasti del Classic Controller con gli attacchi sui tasti. Su un controller in stile PlayStation: X = △, A = ○, Y = □, B = ✕. Per le cariche, il livello dipende da quanto tieni premuto."},"en":{"mv":{"vslash":"Vertical slash","combo":"Combo hit","follow":"Follow-up strike","charged2":"Charged attack (2nd charge)","shield":"Shield bash","second":"Second strike","double":"Double strike (per hit)","spin":"Spinning slash","single":"Single strike","finish":"Finisher","rising":"Rising strike","charge":"Charged attack","super1":"Lv3 charge standing (1st hit)","chargem":"Charged attack while moving","spinhit":"Lv3 charge moving (per spin)","spinend":"Lv3 charge moving (finisher)","afterspin":"Strike after the spin","mid":"Mid thrust","high":"High thrust","sweep":"Sweep","counter":"Counter","thrust":"Thrust","spirit":"Spirit blade","spirit3":"Spirit blade 3","round":"Spirit roundslash","fade":"Fade slash","spiritx":"Spirit blade (no gauge cost)","three":"Three-stage strike","morph":"Morph strike","charged":"Charged strike"},"seq":{"h":" (hold)","r":"release","s":" + stick","b":" + stick back","m":"move the stick"},"lv":" lv {n}","hit":[""," (hit 1)"," (hit 2)"," (hit 3)"],"land":"On land","water":"Underwater","keys":"Classic Controller buttons, with attacks on the buttons. On a PlayStation-style pad: X = △, A = ○, Y = □, B = ✕. For charges, the level depends on how long you hold."},"fr":{"mv":{"vslash":"Coup vertical","combo":"Coup de combo","follow":"Coup enchaîné","charged2":"Coup chargé (2e charge)","shield":"Coup de bouclier","second":"Deuxième coup","double":"Double coup (par coup)","spin":"Coup tournoyant","single":"Coup simple","finish":"Coup final","rising":"Coup ascendant","charge":"Coup chargé","super1":"Charge niv. 3 à l'arrêt (1er coup)","chargem":"Coup chargé en mouvement","spinhit":"Charge niv. 3 en mouvement (par tour)","spinend":"Charge niv. 3 en mouvement (coup final)","afterspin":"Coup après la rotation","mid":"Estoc moyen","high":"Estoc haut","sweep":"Balayage","counter":"Contre-attaque","thrust":"Estoc","spirit":"Lame spirituelle","spirit3":"Lame spirituelle 3","round":"Coup circulaire spirituel","fade":"Coup en retrait","spiritx":"Lame spirituelle (sans jauge)","three":"Coup en trois temps","morph":"Coup de transformation","charged":"Coup chargé"},"seq":{"h":" (maintenir)","r":"relâcher","s":" + stick","b":" + stick arrière","m":"bouger le stick"},"lv":" niv. {n}","hit":[""," (1er coup)"," (2e coup)"," (3e coup)"],"land":"Sur terre","water":"Sous l'eau","keys":"Boutons de la Manette Classique, attaques sur les boutons. Sur une manette type PlayStation : X = △, A = ○, Y = □, B = ✕. Pour les charges, le niveau dépend de la durée de pression."},"es":{"mv":{"vslash":"Tajo vertical","combo":"Golpe de combo","follow":"Golpe siguiente","charged2":"Ataque cargado (2.ª carga)","shield":"Golpe de escudo","second":"Segundo golpe","double":"Golpe doble (por golpe)","spin":"Golpe giratorio","single":"Golpe simple","finish":"Golpe final","rising":"Golpe ascendente","charge":"Ataque cargado","super1":"Carga nv. 3 parado (1.er golpe)","chargem":"Ataque cargado en movimiento","spinhit":"Carga nv. 3 en movimiento (por giro)","spinend":"Carga nv. 3 en movimiento (golpe final)","afterspin":"Golpe tras el giro","mid":"Estocada media","high":"Estocada alta","sweep":"Barrido","counter":"Contraataque","thrust":"Estocada","spirit":"Hoja espiritual","spirit3":"Hoja espiritual 3","round":"Tajo giratorio espiritual","fade":"Tajo en retirada","spiritx":"Hoja espiritual (sin gasto)","three":"Golpe en tres fases","morph":"Golpe con transformación","charged":"Golpe cargado"},"seq":{"h":" (mantén)","r":"suelta","s":" + stick","b":" + stick atrás","m":"mueve el stick"},"lv":" nv. {n}","hit":[""," (1.º golpe)"," (2.º golpe)"," (3.º golpe)"],"land":"En tierra","water":"Bajo el agua","keys":"Botones del Mando Clásico, con los ataques en los botones. En un mando tipo PlayStation: X = △, A = ○, Y = □, B = ✕. En las cargas, el nivel depende de cuánto mantengas pulsado."},"de":{"mv":{"vslash":"Vertikalhieb","combo":"Kombo-Treffer","follow":"Folgeschlag","charged2":"Aufgeladener Angriff (2. Ladung)","shield":"Schildschlag","second":"Zweiter Schlag","double":"Doppelschlag (pro Treffer)","spin":"Drehhieb","single":"Einzelschlag","finish":"Abschlussschlag","rising":"Aufwärtsschlag","charge":"Aufgeladener Angriff","super1":"Ladung St. 3 im Stand (1. Treffer)","chargem":"Aufgeladener Angriff in Bewegung","spinhit":"Ladung St. 3 in Bewegung (pro Drehung)","spinend":"Ladung St. 3 in Bewegung (Abschluss)","afterspin":"Schlag nach der Drehung","mid":"Mittlerer Stich","high":"Hoher Stich","sweep":"Fegen","counter":"Konter","thrust":"Stich","spirit":"Geistklinge","spirit3":"Geistklinge 3","round":"Geist-Rundumhieb","fade":"Rückzugshieb","spiritx":"Geistklinge (ohne Verbrauch)","three":"Dreistufiger Schlag","morph":"Morph-Schlag","charged":"Aufgeladener Schlag"},"seq":{"h":" (halten)","r":"loslassen","s":" + Stick","b":" + Stick zurück","m":"Stick bewegen"},"lv":" St. {n}","hit":[""," (1. Treffer)"," (2. Treffer)"," (3. Treffer)"],"land":"An Land","water":"Unter Wasser","keys":"Tasten des Classic Controllers, Angriffe auf den Tasten. Auf einem PlayStation-Pad: X = △, A = ○, Y = □, B = ✕. Bei Ladungen hängt die Stufe davon ab, wie lange du hältst."}};
 
 // ---------------------------------------------------------------- state & helpers
 let lang = localStorage.getItem('mhtri-db-lang');
@@ -632,6 +641,122 @@ function wireZones(m) {
   }));
   draw(null);
 }
+// ----- Best weapons tab: one hit of a chosen move with every weapon of a type against one part, ranked
+// Formula of hit_damage_em (Pl/pl_hit.cpp), Pl_attack_set_sub and fn_80270018 (Pl/pl_act.cpp), em_damage_bonus_apply
+// (enemy): numbers in DB.motions (tools/disc/motions.js) and DB.defScale / DB.angerDef (tools/disc/quests.js).
+const BW_KEY = 'mhtri-db-bestw';
+const bwDefault = () => ({ k: 'GS', mv: 0, zi: {}, alt: false, q: '', rage: false, up: false, awk: true, avg: true, draw: false, atk: 0, ce: 0, el: 0, hp: 0, fort: 0, charm: false, talon: false, drug: 0, seed: 0, sp: 0, ph: true, dcrit: false, pdraw: false });
+const bwLoad = () => { try { return Object.assign(bwDefault(), JSON.parse(localStorage.getItem(BW_KEY)) || {}); } catch { return bwDefault(); } };
+// top sharpness colour of a weapon (segments red..purple from the disc, else the stored top colour)
+const bwSharp = (w, up) => { const a = w.d && (up ? w.d.sharpUp : w.d.sharp); if (a) { let t = 0; a.forEach((v, i) => { if (v > 0) t = i; }); return t; } return up ? w.s.sh1 : w.s.sh; };
+// the levels a quest may spawn the monster at (roll 1: ±2, roll 2: ±1) and their defense rates
+function bwQuestDef(em, qs) {
+  const D = DB.defScale && DB.defScale[em]; if (!D || !qs) return null;
+  const d = qs.roll === 1 ? [-2, -1, 0, 1, 2] : qs.roll === 2 ? [-1, 0, 1] : [0];
+  const v = d.map(x => D[Math.min(60, Math.max(0, qs.lv + x))]);
+  return { def: D[Math.min(60, Math.max(0, qs.lv))], lo: Math.min(...v), hi: Math.max(...v) };
+}
+function bwHit(c, w, mvE, hz, def) {
+  const M = DB.motions, C = M.classes[w.k], K = M.consts, s = w.s, tr = Math.trunc;
+  const [name, lv, mv, , , blunt, ko0, withEl] = mvE;
+  const sh = bwSharp(w, c.up);
+  // fn_80270018: items and skills on the true attack, cap 700, / 100
+  let a = w.d.raw + (c.charm ? 6 : 0) + (c.talon ? 9 : 0) + [0, 3, 5][c.drug] + [0, 10, 25][c.seed] + [0, 10, 15, 20, -5, -10, -15][c.atk];
+  if (c.hp === 1) a = tr(a * K.adrenaline); else if (c.hp === 2) a = tr(a * K.worry);
+  if (c.fort) a = tr(a * K.fortify[c.fort]);
+  const rate = Math.max(1, Math.min(700, a)) / 100;
+  // Pl_attack_set_sub: spirit gauge, power phial, then the critical
+  let life = mv;
+  if (w.k === 'LS' && c.sp) life = tr(life * K.spirit[c.sp]);
+  const ph = w.k === 'SwAxe' && c.ph ? s.ph : 0;
+  if (ph === 1) life = tr(life * K.phial);
+  let eb = tr((s.ev || 0) / 10);
+  if (c.el === 1) eb = tr(eb * 1.2); else if (c.el === 2) eb = tr(eb * 0.85);
+  if (ph === 2) eb = tr(eb * K.phial);
+  const el = ph === 4 ? 5 : s.el, elOn = !!el && (!s.ehid || c.awk || ph === 2 || ph === 4);
+  let aff = s.aff + [0, 10, 20, 30, -5, -10, -15][c.ce] + (s.aff > 0 ? M.sharpAff[sh] : 0);
+  const draw = c.draw && ko0 < 0; // the draw-attack records carry a negative stun value
+  if (draw && c.dcrit) aff = 100;
+  aff = Math.max(-100, Math.min(100, aff)); if (sh < 1 || !c.avg) aff = 0;
+  // hit_part_rate_get: the larger of cut hitzone × cut rate and impact hitzone × impact rate (blunt-only moves 0 / 100,
+  // Great Sword charges their charge rate)
+  const cr = blunt ? 0 : (w.k === 'GS' && (name === 'vslash' || name === 'charged2') ? M.charge[lv] : C.cut), br = blunt ? 100 : C.blunt;
+  const part = Math.max(cr / 100 * hz[0] / 100, br / 100 * hz[1] / 100);
+  const cut = M.sharpRaw[sh] * part, e = elOn && withEl ? M.sharpEl[sh] * eb * hz[2 + el] / 100 : 0;
+  const one = L => { const p = rate * L * cut, x = p + e; let t = x > 0 && x < 1 ? 1 : tr(x); if (t > 0) { t = tr(t * def); if (t < 1) t = 1; } return { p: p * def, t }; };
+  const n = one(life), k = aff > 0 ? one(tr(life * K.crit)) : aff < 0 ? one(Math.max(1, tr(life * K.critNeg))) : n, pr = Math.abs(aff) / 100;
+  const koV = ko0 > 0 ? ko0 : draw && c.pdraw ? -ko0 : 0;
+  return { tot: n.t * (1 - pr) + k.t * pr, p: n.p * (1 - pr) + k.p * pr, e: e * def, ko: tr(koV * M.sharpSt[sh]), sh, elOn, el };
+}
+function viewBestWeapons(m) {
+  const c = bwLoad(), M = DB.motions, MT = MOVE_TERMS[lang] || MOVE_TERMS.en;
+  if (!M.classes[c.k]) c.k = 'GS';
+  const moves = M.classes[c.k].moves; if (!moves[c.mv]) c.mv = 0;
+  const zi = Math.min(c.zi[m.id] || 0, m.zones.length - 1), z = m.zones[zi];
+  const useAlt = c.alt && m.altn && z.alt, hz = useAlt ? z.alt : z.v;
+  // quests with this monster: value "<quest id>:<index in q.mons>"
+  const qs = [];
+  for (const q of (DB.quests || []).slice().sort((a, b) => 'vcae'.indexOf(a.reg) - 'vcae'.indexOf(b.reg) || a.rank - b.rank || a.star - b.star))
+    q.mons.forEach((x, i) => { if (x.em === m.id) qs.push({ v: q.id + ':' + i, q, x }); });
+  const qSel = qs.find(o => o.v === c.q), qd = qSel ? bwQuestDef(m.id, qSel.x) : null;
+  const anger = (DB.angerDef || {})[m.id] || 1;
+  const def = (qd ? qd.def : 1) * (c.rage ? anger : 1);
+  const mvName = mvE => { const [n, lv, mv, uw, seq] = mvE; const nm = MT.mv[n] + (lv ? (n === 'spirit3' ? MT.hit[lv] : n === 'spirit' ? ' ' + lv : MT.lv.replace('{n}', lv)) : '');
+    return `${seq.replace(/\{(\w)\}/g, (_, k) => MT.seq[k])} — ${nm}${uw ? ' · ' + MT.water : ''} (${mv})`; };
+  const f2 = v => v.toLocaleString(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const f1 = v => (Math.round(v * 10) / 10).toLocaleString(lang, { maximumFractionDigits: 1 });
+  const opt = (v, l, cur) => `<option value="${esc(String(v))}" ${String(cur) === String(v) ? 'selected' : ''}>${esc(l)}</option>`;
+  const selRow = (key, label, opts, icon = svg('filter')) => `<label class="li dense"><span class="ic">${icon}</span><div class="tx"><div class="nm">${esc(label)}</div></div><select class="bg-sel" data-bw="${key}">${opts.map(([v, l]) => opt(v, l, c[key])).join('')}</select></label>`;
+  const chk = (key, label) => `<label class="li dense"><span class="ic">${svg('filter')}</span><div class="tx"><div class="nm">${esc(label)}</div></div><input type="checkbox" data-bw="${key}" ${c[key] ? 'checked' : ''}></label>`;
+  const A = i => esc(N(Object.fromEntries(LANGS.map(l => [l, (DB.actn[l] || DB.actn.en)[i]]))));
+  const I = id => DB.items[id] ? N(DB.items[id].n) : '#' + id;
+  const hasDraw = moves[c.mv][6] < 0;
+  let h = '<div class="chips">' + m.zones.map((x, i) => `<button data-bwz="${i}" class="${i === zi ? 'on' : ''}">${esc(N(x.n))}</button>`).join('') + '</div>'
+    + `<div class="note">${[[T.cut, hz[0]], [T.impact, hz[1]], ...[1, 2, 3, 4, 5].map(i => [elName(i), hz[2 + i]]), [T.ko, hz[8]]].map(([k, v]) => `${esc(k)} <b>${v}</b>`).join(' · ')}</div>`
+    + '<div class="list asb">'
+    + (m.altn && m.zones.some(x => x.alt) ? chk('alt', T.bwAlt(N(m.altn))) : '')
+    + selRow('k', T.weapon, WF_KINDS.map(k => [k, kindName(k)]), eqIcon(c.k, 6))
+    + selRow('mv', T.bwMove, moves.map((x, i) => [i, mvName(x)]))
+    + (c.k === 'LS' ? selRow('sp', T.bwSpirit, T.bwSpiritN.map((n, i) => [i, n])) : '')
+    + (c.k === 'SwAxe' ? chk('ph', T.bwPhial) : '')
+    + (hasDraw ? chk('draw', T.bwDraw) : '')
+    + `<label class="li dense"><span class="ic">${gi('quest')}</span><div class="tx"><div class="nm">${esc(T.bwQuest)}</div></div><select class="bg-sel" data-bw="q">${opt('', T.bwNoQuest, c.q)}${qs.map(o => opt(o.v, `${qRank(o.q)} ${stars(o.q.star)} ${N(o.q.n)}`, c.q)).join('')}</select></label>`
+    + chk('rage', T.bwRage + (anger !== 1 ? ` (×${f2(anger)})` : ''))
+    + chk('up', A(23)) + chk('awk', A(201)) + chk('avg', T.bwAvg)
+    + '</div>' + secH(T.bwSkills) + '<div class="list asb">'
+    + selRow('atk', T.bwAtkSkill, [[0, T.bwNone], ...[74, 75, 76, 77, 78, 79].map((id, i) => [i + 1, N(Object.fromEntries(LANGS.map(l => [l, (DB.actn[l] || DB.actn.en)[id]])))])])
+    + selRow('ce', T.bwCrit, [[0, T.bwNone], ...[25, 26, 27, 28, 29, 30].map((id, i) => [i + 1, N(Object.fromEntries(LANGS.map(l => [l, (DB.actn[l] || DB.actn.en)[id]])))])])
+    + selRow('el', T.bwElSkill, [[0, T.bwNone], [1, N(Object.fromEntries(LANGS.map(l => [l, (DB.actn[l] || DB.actn.en)[65]])))], [2, N(Object.fromEntries(LANGS.map(l => [l, (DB.actn[l] || DB.actn.en)[66]])))]])
+    + selRow('hp', T.bwHealth, [[0, T.bwNone], [1, N(Object.fromEntries(LANGS.map(l => [l, (DB.actn[l] || DB.actn.en)[164]])))], [2, N(Object.fromEntries(LANGS.map(l => [l, (DB.actn[l] || DB.actn.en)[165]])))]])
+    + selRow('fort', A(202), [[0, T.bwNone], [1, `1 · ×${f2(DB.motions.consts.fortify[1])}`], [2, `2 · ×${f2(DB.motions.consts.fortify[2])}`]])
+    + (hasDraw ? chk('dcrit', A(183)) + chk('pdraw', A(199)) : '')
+    + '</div>' + secH(T.bwItems) + '<div class="list asb">'
+    + chk('charm', I(596) + ' (+6)') + chk('talon', I(597) + ' (+9)')
+    + selRow('drug', I(18), [[0, T.bwNone], [1, I(18) + ' (+3)'], [2, I(19) + ' (+5)']], itemIcon(18))
+    + selRow('seed', I(134), [[0, T.bwNone], [1, I(134) + ' (+10)'], [2, I(20) + ' (+25)']], itemIcon(134))
+    + '</div>';
+  const ws = DB.weapons.filter(w => w.k === c.k && w.s && w.d && w.d.raw);
+  const res = ws.map(w => ({ w, r: bwHit(c, w, moves[c.mv], hz, def) })).sort((a, b) => b.r.tot - a.r.tot || b.r.p - a.r.p);
+  const max = Math.max(1e-9, ...res.map(x => x.r.p + x.r.e));
+  const defTxt = qd ? (qd.lo !== qd.hi ? `×${f2(qd.lo)}–${f2(qd.hi)} (${T.level} ${qSel.x.lv}: ×${f2(qd.def)})` : `×${f2(qd.def)}`) : '×' + f2(1);
+  h += secH(T.bwRes, `${esc(T.bwDef)} ${defTxt}${c.rage && anger !== 1 ? ' · ' + esc(T.bwRage) + ' ×' + f2(anger) : ''}`)
+    + '<div class="list">' + res.map(({ w, r }, i) => {
+      const bar = `<span class="dmgbar"><i style="width:${(r.p / max * 100).toFixed(1)}%"></i><i class="e" style="width:${(r.e / max * 100).toFixed(1)}%;background:var(--el${r.el})"></i></span>`;
+      const sub = `${sharpSeg(c.up ? w.d.sharpUp : w.d.sharp)} ${bar} <small>${esc(T.bwPhys)} ${f1(r.p)}${r.e ? ` + ${esc(T.bwEl)} ${f1(r.e)}` : ''}${r.ko ? ` · ${esc(T.bwKo)} ${r.ko}` : ''}</small>`;
+      return row({ h: href('weapon', w.id), icon: wIcon(w), nm: `<span class="rk">${i + 1}</span>${esc(N(w.n))}`, sub, val: f1(r.tot) });
+    }).join('') + '</div>'
+    + `<div class="note">${esc(MT.keys)}</div><div class="note">${esc(T.bwNote)}</div>`;
+  render(h);
+  function redo() { const y = window.scrollY; route(); window.scrollTo(0, y); }
+  const save = () => { localStorage.setItem(BW_KEY, JSON.stringify(c)); redo(); };
+  V.querySelectorAll('[data-bwz]').forEach(b => b.onclick = () => { c.zi[m.id] = +b.dataset.bwz; save(); });
+  V.querySelectorAll('[data-bw]').forEach(el => el.onchange = () => {
+    const k = el.dataset.bw;
+    c[k] = el.type === 'checkbox' ? el.checked : ['k', 'q'].includes(k) ? el.value : +el.value;
+    if (k === 'k') c.mv = 0;
+    save();
+  });
+}
 // GHS-style rank tab: one section per way of getting items, rows = item, ×count, chance
 // quest rewards (norm): the game draws a number below the sum of the row weights (quest_lot_pick in
 // quest/quest_entry.cpp), so a row's chance is its weight over that sum, not the weight, when a table does not add up to 100
@@ -665,7 +790,7 @@ function viewMonster(id, tab) {
   const m = MON[id]; if (!m) return notFound();
   const hasLR = m.rew ? !!m.rew.lr : Object.values(DB.items).some(it => it.r === 'LR' && it.mon.includes(m.id));
   const hasHR = m.rew ? !!m.rew.hr : Object.values(DB.items).some(it => it.r === 'HR' && it.mon.includes(m.id));
-  const tabs = m.small ? [['summary', T.summary]] : [['summary', T.summary], ['damage', T.damage]];
+  const tabs = m.small ? [['summary', T.summary]] : [['summary', T.summary], ['damage', T.damage]].concat(DB.motions ? [['best', T.bestW]] : []);
   if (hasLR) tabs.push(['lr', T.lr]);
   if (hasHR) tabs.push(['hr', T.hr]);
   const mq = (DB.quests || []).filter(q => q.mons.some(x => x.em === m.id));
@@ -688,6 +813,7 @@ function viewMonster(id, tab) {
   if (tab === 'summary') render(`<div class="titlebar"><img class="ic" src="${m.icon}" alt=""><div><div class="nm">${esc(N(m.n))}</div></div></div>`
     + (m.img ? `<div class="hero"><img src="${m.img}" alt=""></div>` : '') + (m.eco ? `<div class="desc">${esc(N(m.eco))}</div>` : '') + (m.small ? '' : hpBlock(m) + ailBlock(m)) + trapBlock(m) + breakBlock(m));
   else if (tab === 'damage') { render(dmgBlock(m)); wireZones(m); }
+  else if (tab === 'best') viewBestWeapons(m);
   else render(m.rew ? monRewards(m, tab) : monMaterials(m, tab === 'lr' ? 'LR' : 'HR'));
 }
 
