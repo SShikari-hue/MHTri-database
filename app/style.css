@@ -156,6 +156,10 @@ table.dmg td:first-child, table.dmg th:first-child { text-align: left; padding-l
 table.dmg td { min-width: 34px; }                                                            /* damage_table_value_width 34dp */
 table.dmg td.hi { font-weight: 700; color: #c62828; }
 table.dmg td small { color: var(--text2); font-size: 12px; }
+table.dmg.fc th:not(:first-child) { white-space: normal; width: 64px; line-height: 18px; }
+table.dmg.fc td:last-child, table.dmg.fc th:last-child { padding-right: 16px; }
+table.dmg.fc .ef { text-align: left; white-space: normal; font-size: 13px; color: var(--text2); width: 36%; padding-left: 8px; }
+table.dmg.fc td:first-child, table.dmg.fc th:first-child { width: 40%; min-width: 0; }
 table.dmg td.mid { font-weight: 500; color: #ef6c00; }
 table.dmg td.lo { color: var(--text-na); }
 table.dmg tr.alt td { color: var(--light-primary); font-size: 12px; height: 20px; }
