@@ -65,7 +65,7 @@ for (const f of fs.readdirSync(EV).filter(f => f.endsWith('.json') && !SKIP.has(
   ['subquest_1', 'subquest_2'].forEach((k, i) => { const s = od[k];
     if (s && s.description && s.description !== 'None') { q[i ? 'subB' : 'subA'] = txt(s.description); q.subRw[i] = s.zenny_reward; q.rows[i + 1] = rows(s.rewards_row_1); } });
   const gk = m.type & 0xFF;
-  if (gk === 2) q.tgt = { it: m.objective_type }; else if (gk & 1) q.tgt = { em: m.objective_type };
+  if (gk === 2) q.tgt = { it: m.objective_type }; else if (gk & 1) q.tgt = gk & 0x80 ? { em: m.objective_type, cap: 1 } : { em: m.objective_type };
   if (qi.hrp_restriction && RESTR[qi.hrp_restriction]) q.restr = RESTR[qi.hrp_restriction];
   if (qi.supply_set_number) { const s = supplyOf(qi.supply_set_number, q.rank); if (s.length) q.sup = s; }
   quests.push(q);

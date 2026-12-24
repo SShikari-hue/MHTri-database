@@ -125,7 +125,7 @@ const T = {
   argTradeNote: 'Trade: pay with the goods of the Goods tab. An offer costs its base price (shown) at a rate rolled for every offer at each visit: 80 %, 100 % or 120 % (usually 10, 80 and 10 in a hundred; in three visits out of ten 30, 60 and 10). One to four goods are wanted at each visit and count 150 %.',
   argRareNote: 'Rare Trade: fixed prices, paid with the rare goods of the Goods tab. The rows marked “%u” are not items: the trade unlocks them once (fleet boats, pig costumes, Smithy codices, Cha-Cha tomes, dances, a mask).',
   argGoodsNote: 'What each good is worth when you pay with it. From the Argosy tables in the PAL main.dol (lb_barter_* in the decompilation).',
-  mw: 'Moga Woods', mwHunted: 'Hunted', mwCaptured: 'Captured', mwKilled: 'Killed', mwVariant: 'Rare variant', mwPay: 'Hunt pay', rolls: n => n === 1 ? '1 roll' : `${n} rolls`,
+  mw: 'Moga Woods', mwHunted: 'Hunted', mwCaptured: 'Captured', mwKilled: 'Killed', mwVariant: 'Rare variant', mwPay: 'Hunt pay', mwDrops: 'Sent to the village', rolls: n => n === 1 ? '1 roll' : `${n} rolls`,
   mwNote: 'Each kill in a Moga Woods free hunt rolls the monster\'s table into the hunt\'s reward box, which you take in the village: a large monster 2 times when hunted and 4 times, on its capture table, when captured; a small monster once, on a second table for its rare variant (rolled when it appears). The chance is per roll; the rest of the table gives nothing, and nothing is rolled once the monster\'s count passes 99. From em_set_kill_record in the decompilation and the PAL main.dol.',
   resUnit: 'Res', events: 'Events', eventQ: 'Event quest', onlineArena: 'Online Arena', mainRewards2: 'Main rewards, second row', evRestr: 'Requirement', evNoChance: 'event',
   evNote: 'Event quests and the online Arena quests (Grudge Match) were downloaded from Capcom\'s servers and are not on the disc. These are the reconstructions of the MH3SP fan server project, rebuilt from videos of the original events: names, texts, monsters, maps and reward items are what the videos show, but the reward chances are not known (the game never shows them), so none is given here, and some requirements may differ from the originals. In English only. The supply box comes from the disc\'s supply lists.',
@@ -258,7 +258,7 @@ const T = {
   reload: 'Reload',
   range: 'Range',
   quests: 'Quests',
-  keyQ: 'Key', urgentQ: 'Urgent', unlockedBy: 'Unlocked by', keyFor: 'Key quest for', hrNeeded: 'Hunter Rank %d or higher', anyOf: 'Any %d of these %n', storyEvent: 'A village story scene also has to play on the way.',
+  keyQ: 'Key', urgentQ: 'Urgent', qk_kill: 'Slay / hunt quest', qk_capture: 'Capture quest', qk_gather: 'Gathering / delivery quest', unlockedBy: 'Unlocked by', keyFor: 'Key quest for', hrNeeded: 'Hunter Rank %d or higher', anyOf: 'Any %d of these %n', storyEvent: 'A village story scene also has to play on the way.',
   village: 'Village',
   city: 'City',
   arena: 'Arena',
@@ -1214,14 +1214,18 @@ const mapName = i => DB.maps ? N(DB.maps[i]) : '';
 const stars = n => '★'.repeat(n);
 const qRank = q => q.reg === 'a' || q.rank === 2 ? T.arena : q.rank === 1 ? T.hr : T.lr;
 const qRegion = q => q.reg === 'v' ? T.village : q.reg === 'c' ? T.city : q.reg === 'e' ? (q.kind === 'arena' ? T.onlineArena : T.eventQ) : T.arena;
-// the first target: a large monster, else the quest's first goal (tools/disc/quests.js tgt: item to deliver or monster
-// to slay; Bnahabra 37-39 are colour variants of 36)
+// quest kind from the first goal (tools/disc/quests.js tgt: it = item to deliver, em = monster, cap 1 = capture): the
+// quest parchment with its seal red (slay / hunt), yellow (capture) or green (gather / deliver), tools/disc/menuicons.js
+const qKind = q => { const t = q.tgt || {}; return t.it ? 'gather' : t.cap ? 'capture' : 'kill'; };
+const Q_MARK = { kill: 'questKill', capture: 'questCap', gather: 'questGather' };
+const qMark = q => MI[Q_MARK[qKind(q)]] ? `<img class="ic px" src="${MI[Q_MARK[qKind(q)]]}" alt="" title="${esc(T['qk_' + qKind(q)])}">` : gi('quest');
+// the quest icon: its mark, then the large monsters of the quest side by side (none: the first goal, a small monster
+// to slay or the item to deliver; Bnahabra 37-39 are colour variants of 36)
 const questIcon = q => {
-  if (q.mons.length && MON[q.mons[0].em]) return monIcon(MON[q.mons[0].em]);
-  const t = q.tgt || {}, em = t.em >= 37 && t.em <= 39 ? 36 : t.em;
-  if (em && MON[em]) return monIcon(MON[em]);
-  if (t.it && DB.items[t.it]) return itemIcon(t.it);
-  return gi('quest');
+  let side = q.mons.filter(m => MON[m.em]).map(m => monIcon(MON[m.em]));
+  if (!side.length) { const t = q.tgt || {}, em = t.em >= 37 && t.em <= 39 ? 36 : t.em;
+    if (em && MON[em]) side = [monIcon(MON[em])]; else if (t.it && DB.items[t.it]) side = [itemIcon(t.it)]; }
+  return `<span class="qic">${qMark(q)}${side.join('')}</span>`;
 };
 function hpRange(em, lv, roll) {
   const m = MON[em], sc = DB.hpScale && DB.hpScale[em];
@@ -1808,12 +1812,20 @@ function viewMoga(tab) {
   const tabs = [['large', T.large], ['small', T.small]];
   if (!tabs.some(t => t[0] === tab)) tab = 'large';
   chrome({ title: T.moga, top: true, tabs, tab, base: '#/moga', active: 'moga' });
-  const drops = d => d ? [[0, d.row], [1, d.alt || []]].filter(([, l]) => l.length).map(([k, l]) => `<div class="sec mini">${esc(mwHow(d.large, k))}</div><div class="list">`
-    + l.map(([it, ch]) => row({ h: href('item', it), icon: itemIcon(it), nm: iName(it), val: ch + '%', cls: 'dense' })).join('') + '</div>').join('') : '';
+  // one card per monster: its pay in the header, then one table of what its kills roll, an item per line and one
+  // column per way it can end (hunted / captured, killed / variant), so every chance sits under its monster
+  const drops = d => {
+    if (!d) return '';
+    const cols = [[0, d.row], [1, d.alt || []]].filter(([, l]) => l.length), ids = [...new Set(cols.flatMap(([, l]) => l.map(x => x[0])))];
+    const pct = (l, it) => { const t = l.filter(x => x[0] === it).reduce((a, x) => a + x[1], 0); return t ? t + '%' : '<small>–</small>'; };
+    return '<table class="dmg mw"><tr><th>' + esc(T.mwDrops) + '</th>' + cols.map(([k]) => { const [w, r] = mwHow(d.large, k).split(' · '); return `<th>${esc(w)}<br><small>${esc(r)}</small></th>`; }).join('') + '</tr>'
+      + ids.map(it => `<tr><td><a href="${href('item', it)}">${itemIcon(it)}${iName(it)}</a></td>` + cols.map(([, l]) => `<td>${pct(l, it)}</td>`).join('') + '</tr>').join('') + '</table>';
+  };
+  const card = (id, sub, val) => `<div class="mw-card"><div class="list">` + row({ h: href('monster', id, 'moga'), icon: monIcon(MON[id]), nm: esc(N(MON[id].n)), sub, val }) + '</div>' + drops(mwDrop(id)) + '</div>';
   const H = SH.huntPay;
   const body = tab === 'large'
-    ? H.large.map(([id, a, b]) => MON[id] ? '<div class="list">' + row({ h: href('monster', id, 'moga'), icon: monIcon(MON[id]), nm: esc(N(MON[id].n)), sub: `${T.hunted} ${fmt(a)} · ${T.captured} ${fmt(b)}`, val: `${fmt(a)} / ${fmt(b)}<small>${T.resUnit}</small>` }) + '</div>' + drops(mwDrop(id)) : '').join('')
-    : H.small.map(([id, z, c]) => MON[id] ? '<div class="list">' + row({ h: href('monster', id, 'moga'), icon: monIcon(MON[id]), nm: esc(N(MON[id].n)), sub: c ? esc(condText(c)) : esc(T.condStart || ''), val: `${fmt(z)}<small>${T.resUnit} ${T.perKill}</small>` }) + '</div>' + drops(mwDrop(id)) : '').join('');
+    ? H.large.map(([id, a, b]) => MON[id] ? card(id, `${T.mwPay}: ${T.hunted} ${fmt(a)} · ${T.captured} ${fmt(b)} ${T.resUnit}`, `${fmt(a)} / ${fmt(b)}<small>${T.resUnit}</small>`) : '').join('')
+    : H.small.map(([id, z, c]) => MON[id] ? card(id, c ? esc(condText(c)) : esc(T.condStart || ''), `${fmt(z)}<small>${T.resUnit} ${T.perKill}</small>`) : '').join('');
   render(`<div class="note">${T.mogaNote}</div>${body}`);
 }
 function mwBlockFor(it) {

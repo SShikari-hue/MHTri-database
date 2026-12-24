@@ -19,7 +19,10 @@
 //   hit: the damage kinds of the monster hitzone tables, icon01's top row of weapon-kind cells (atlas_icon_uv_get:
 //     20px, v 0): cut = column 1 (long sword), impact = column 4 (hammer), shot = column 7 (bowgun)
 //   quest: icon01 20px status cell 40 (atlas_cell20_uv_get: 12 a row from v 20), the parchment with the red seal,
-//     the icon the user picked for quests
+//     the icon the user picked for quests. questKill / questCap / questGather: the same parchment for the quest lists,
+//     its red seal kept (slay / hunt) or recoloured yellow (capture) or green (gather / deliver) with the three colours
+//     of MH3U's quest mark (npc_statusicon 255,255,102 / 105,191,132): Tri has no quest mark per kind, the colours are
+//     the app's, to match the MH3U Database
 //   layout sprites come from com_data.rso lsp_data: 0x24-byte _SPR_DATA_ records, +0x12 texture slot, +0x14/+0x18 uv, +0x1C RGBA tint).
 //     Texture slots follow main.dol's name list: 0 icon, 1 icon01, 2 icon_m, 3-6 waku00-03, 7-9 menu00-02; the
 //     award icons' sprite 0xB5C (slot 1, v 160) and the active-skill diamond 0x623 (slot 7, menu00) check the order.
@@ -56,6 +59,22 @@ const cell20 = (c, name = 'icon01') => {
   for (let y = 0; y < 20; y++) t.px.copy(px, y * 80, ((v0 + y) * t.w + u0) * 4, ((v0 + y) * t.w + u0 + 20) * 4);
   return 'data:image/png;base64,' + png(20, 20, px).toString('base64');
 };
+// recolour the red pixels of a cell (the seal: red well above green and blue) to colour c, keeping their shading
+const reseal = (uri, c) => {
+  const { inflateSync } = require('zlib'), b = Buffer.from(uri.split(',')[1], 'base64');
+  let o = 8, idat = [], w = 0, h = 0;
+  while (o < b.length) { const n = b.readUInt32BE(o), t = b.toString('latin1', o + 4, o + 8), d = b.subarray(o + 8, o + 8 + n);
+    if (t === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); if (d[8] !== 8 || d[9] !== 6) throw new Error('reseal: RGBA8 only'); }
+    if (t === 'IDAT') idat.push(d); o += 12 + n; }
+  const raw = inflateSync(Buffer.concat(idat)), px = Buffer.alloc(w * h * 4), st = w * 4;
+  for (let y = 0; y < h; y++) { const f = raw[y * (st + 1)];
+    for (let x = 0; x < st; x++) { const v = raw[y * (st + 1) + 1 + x], a = x >= 4 ? px[y * st + x - 4] : 0, up = y ? px[(y - 1) * st + x] : 0, ul = y && x >= 4 ? px[(y - 1) * st + x - 4] : 0;
+      const pa = Math.abs(up - ul), pb = Math.abs(a - ul), pc = Math.abs(a + up - 2 * ul);
+      px[y * st + x] = (v + [0, a, up, (a + up) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? up : ul][f]) & 255; } }
+  for (let i = 0; i < px.length; i += 4) { const [r, g, bl] = px.subarray(i, i + 3);
+    if (px[i + 3] && r > 100 && r - g > 70 && r - bl > 70) { const l = r / 255; for (let k = 0; k < 3; k++) px[i + k] = Math.round(c[k] * l); } }
+  return 'data:image/png;base64,' + png(w, h, px).toString('base64');
+};
 const fsx = require('fs');
 const dol = fsx.readFileSync(path.join(disc, 'sys/main.dol'));
 let st = null;
@@ -77,6 +96,7 @@ const out = {
   el: [0, 1, 2, 4, 3].map(t => cell20(st.e[t])),
   ail: { poison: cell20(st.a[0]), para: cell20(st.a[1]), sleep: cell20(st.a[2]), stun: cell20(7), exhaust: cell20(42) },
   quest: cell20(40),
+  questKill: cell20(40), questCap: reseal(cell20(40), [255, 255, 102]), questGather: reseal(cell20(40), [105, 191, 132]),
   slot: sprite(0x8B8), slotFull: sprite(0x8BC), slotNone: sprite(0x8C2),
   fleet: crop('v_c8_00', 873, 199, 62, 56),
   farm: crop('v_c8_00', 939, 200, 65, 54),

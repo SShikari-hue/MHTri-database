@@ -326,3 +326,19 @@ table.dmg.ks td.ef, table.dmg.ks th.ef { text-align: left; white-space: normal; 
 table.dmg.ks th:not(.ef) { white-space: normal; line-height: 18px; }
 table.dmg.ks td:last-child, table.dmg.ks th:last-child { padding-right: 16px; }
 table.dmg.ks td small { display: block; font-size: 11px; color: var(--text2); white-space: normal; line-height: 14px; }
+/* Moga Woods: one card per monster, its pay in the header and its kill drops in a table under it */
+.mw-card { margin: 10px 8px; background: #fff; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.25); overflow: hidden; }
+.mw-card > .list { margin: 0; box-shadow: none; }
+.mw-card > .list .li { border-bottom: 0; background: #f3f5fa; }
+table.dmg.mw th { position: static; line-height: 16px; }
+table.dmg.mw th small { font-weight: 400; }
+table.dmg.mw td:first-child a { color: inherit; text-decoration: none; display: flex; align-items: center; }
+table.dmg.mw td:not(:first-child), table.dmg.mw th:not(:first-child) { width: 76px; }
+table.dmg.mw tr:last-child td { border-bottom: 0; }
+/* quest icon: the parchment, its seal red (slay), yellow (capture) or green (gather), with the quest's large monsters beside it */
+.li .qic { display: flex; align-items: center; flex: none; margin-right: 16px; }
+.li .qic .ic { margin-right: 2px; }
+.li .qic img.px { width: 22px; height: 22px; margin-right: 4px; }
+.titlebar .qic { display: flex; align-items: center; flex: none; margin-right: 16px; }
+.titlebar .qic .ic { width: 40px; height: 40px; margin-right: 2px; }
+.titlebar .qic img.px { width: 30px; height: 30px; margin-right: 6px; }

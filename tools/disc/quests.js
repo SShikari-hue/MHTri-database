@@ -6,7 +6,7 @@
 //     +0x08C sub A goal  +0x0B5 sub B goal  +0x0DE sub condition  +0x13A s16 time (min)  +0x13C fail text
 //     +0x19A client  +0x1C9 description  +0x314 3 monster slots (u8 em, -, -, u8 count, u8 level, u8 level roll)
 //     +0x330 3 goals (u32 kind, u16 target, u16 count; kind & 0xFF: 2 deliver item target, 1 hunt/slay em target,
-//            0x81 capture; the first goal gives the quest's icon target `tgt`)  +0x348 fee  +0x34C reward  +0x350/+0x354 sub rewards
+//            0x81 capture; the first goal gives the quest's icon target `tgt`, cap 1 = capture)  +0x348 fee  +0x34C reward  +0x350/+0x354 sub rewards
 //     +0x358 faint penalty  +0x35C HRP  +0x36C u16 rank (0 low, 1 high, 2 arena)
 //     +0x394 3 reward rows of 0x60: 8-byte goal copy, then {u16 item, u8 count, u8 chance} until item 0
 //   em_data.rso em_nando_tbl: 5 tables of 61 levels x 0x1C (f32 HP scale at +0), table picked by emXXX_data+0x0E
@@ -78,7 +78,7 @@ for (const [file, region] of FILES) {
     const sid = b.readUInt16BE(o + 0x372), skind = b.readUInt16BE(o + 0x374);
     if (sid) { q.sup = supplyOf(sid, skind, q.rank); if (!q.sup.length) delete q.sup; }
     const gk = b.readUInt32BE(o + 0x330) & 0xFF, gt = b.readUInt16BE(o + 0x334);
-    if (gt && gk === 2) q.tgt = { it: gt }; else if (gt && gk & 1) q.tgt = { em: gt };
+    if (gt && gk === 2) q.tgt = { it: gt }; else if (gt && gk & 1) q.tgt = gk & 0x80 ? { em: gt, cap: 1 } : { em: gt };
     if (!q.subA.en) { delete q.subA; }
     if (!q.subB.en) { delete q.subB; }
     quests.push(q);
