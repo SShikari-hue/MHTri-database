@@ -261,6 +261,7 @@ const T = {
   reload: 'Reload',
   range: 'Range',
   quests: 'Quests',
+  skHow: 'Skill points add up from the armor, the decorations and the talisman you wear. When the total reaches the points of an activation below (or drops to a negative one), that skill is active; of one tree only the furthest activation reached counts.',
   keyQ: 'Key', urgentQ: 'Urgent', qk_kill: 'Slay / hunt quest', qk_capture: 'Capture quest', qk_gather: 'Gathering / delivery quest', unlockedBy: 'Unlocked by', keyFor: 'Key quest for', hrNeeded: 'Hunter Rank %d or higher', anyOf: 'Any %d of these %n', storyEvent: 'A village story scene also has to play on the way.',
   village: 'Village',
   city: 'City',
@@ -1087,6 +1088,12 @@ function viewDeco(id) {
 }
 
 // ----- skills
+// the game's own texts (MH3U Skill_Exp / Skill_Type_Exp, MHTri data00 block 4 tables 394 / 393): what each activation
+// does and what the tree is about, shown as a card on the tree's page
+const SKT = DB.skilltext || DB;
+const actD = i => (SKT.actd && SKT.actd[lang] && SKT.actd[lang][i]) || '';
+const treeD = t => (SKT.treed && SKT.treed[lang] && SKT.treed[lang][t]) || '';
+const skCard = t => `<div class="sk-card">${treeD(t) ? `<div class="sk-d">${esc(treeD(t))}</div>` : ''}<div class="sk-how">${T.skHow}</div></div>`;
 const treeName = t => DB.skills[lang][t];
 function viewSkills() {
   chrome({ title: T.skills, top: true, active: 'skills' });
@@ -1101,7 +1108,7 @@ function viewSkill(t) {
   const tab = tabs.some(x => x[0] === route.tab) ? route.tab : 'act';
   if (tab === 'act') {
     const acts = DB.acts.filter(a => a[0] === t).sort((a, b) => b[1] - a[1]);
-    render(acts.length ? '<div class="list">' + acts.map(a => row({ nm: esc(DB.actn[lang][a[2]]), val: `<span class="pts ${a[1] < 0 ? 'neg' : 'pos'}">${a[1] > 0 ? '+' : ''}${a[1]}</span>` })).join('') + '</div>' : `<div class="empty">${t === 1 ? T.torsoNote : T.noData}</div>`);
+    render(skCard(t) + (acts.length ? '<div class="list">' + acts.map(a => row({ nm: esc(DB.actn[lang][a[2]]), sub: esc(actD(a[2])), val: `<span class="pts ${a[1] < 0 ? 'neg' : 'pos'}">${a[1] > 0 ? '+' : ''}${a[1]}</span>` })).join('') + '</div>' : `<div class="empty">${t === 1 ? T.torsoNote : T.noData}</div>`));
   } else if (tab === 'armor') {
     const ps = DB.armor.map(a => [a, (a.sk.find(s => s[0] === t) || [])[1]]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
     render(ps.length ? '<div class="list">' + ps.map(([a, p]) => row({ h: href('armor-piece', a.id), icon: eqIcon(a.k, a.rar), nm: esc(N(a.n)), sub: esc(N(DB.terms[a.k])) + ' · ' + (a.hr ? 'HR' : 'LR'), val: `<span class="pts ${p < 0 ? 'neg' : 'pos'}">${p > 0 ? '+' : ''}${p}</span>` })).join('') + '</div>' : `<div class="empty">${T.noData}</div>`);
