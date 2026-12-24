@@ -366,9 +366,9 @@ const images = new Set();
 (function externalize(o) {
   for (const [k, v] of Object.entries(o)) {
     if (typeof v === 'string' && v.startsWith('data:image/') && v.length > 4000 && o !== DB.itemIcons) {
-      const m = v.match(/^data:image\/(png|jpeg|webp|gif);base64,(.*)$/); if (!m) continue;
+      const m = v.match(/^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,(.*)$/); if (!m) continue;
       const bin = Buffer.from(m[2], 'base64');
-      const name = crypto.createHash('sha1').update(bin).digest('hex').slice(0, 12) + '.' + (m[1] === 'jpeg' ? 'jpg' : m[1]);
+      const name = crypto.createHash('sha1').update(bin).digest('hex').slice(0, 12) + '.' + ({ jpeg: 'jpg', 'svg+xml': 'svg' }[m[1]] || m[1]);
       fs.writeFileSync(path.join(IMG, name), bin);
       images.add('img/' + name);
       o[k] = 'img/' + name;
