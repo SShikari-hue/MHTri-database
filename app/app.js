@@ -2485,13 +2485,16 @@ window.addEventListener('popstate', e => {
 
 // navigation: direction from a counter kept in history.state, used for the slide direction
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const GECKO = typeof CSS !== 'undefined' && CSS.supports('-moz-appearance', 'none');
 function onNav() {
   const st = history.state;
   let dir = navKind; navKind = null;
   if (st && st.n != null) { if (!dir) dir = st.n < navN ? 'back' : 'fwd'; navN = st.n; }
   else { navN = navTop = Math.max(navTop, navN) + 1; history.replaceState({ n: navN }, ''); dir = dir || 'fwd'; }
   try { sessionStorage.setItem('mhtri-db-n', navTop); } catch { /* ignore */ }
-  if (!document.startViewTransition || reduceMotion.matches || !lastHash) return route();
+  // Gecko (Firefox, Zen) snapshots the whole page for a view transition, long lists included: every navigation stutters
+  // there, so it changes pages without the animation
+  if (!document.startViewTransition || reduceMotion.matches || !lastHash || GECKO) return route();
   const h = document.documentElement;
   h.classList.toggle('vt-back', dir === 'back'); h.classList.toggle('vt-tab', dir === 'tab');
   document.startViewTransition(() => route());
