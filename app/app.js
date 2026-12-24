@@ -141,6 +141,9 @@ const T = {
   kitchen: 'Felyne Skills', ksCourse: n => `Course ${n}`, ksExtra: 'Extra course', ksRolls: 'How a meal gives them', ksMeal: 'Meal',
   ksRoll: n => `Skill ${n}`, ksRare: n => n ? `${n} rare ingredient${n > 1 ? 's' : ''}` : 'No rare ingredient', ksOffline: 'Offline', ksOnline: 'Online', ksNever: 'never',
   ksAlt: n => `if no extra: ${n}% for one more course`,
+  ksWhat: 'What it does', ksWhen: 'When it can be drawn', ksHowGet: 'How a meal gives it', ksIfMenu: 'If on today’s menu', ksAny: n => `Over any menu (1 in ${n})`,
+  ksMenu: (l, n) => `Before each meal the kitchen draws one skill from each list; this one belongs to the ${l} list of ${n} skills, so it is on the menu about 1 time in ${n} (more often while some skills of the list cannot be drawn yet). The table gives the chance the meal activates it, once it is on the menu and over any menu.`,
+  ksDetNote: 'Courses: each successful skill roll takes one of the four courses still left at random, so a course on the menu is activated with the sum of the roll chances divided by 4. Extra course: the extra roll’s chance. Effects from the code that checks the skill.',
   ksNote: 'The skills the Felyne cook adds to a meal, up to four. The game has no text for what they do: each effect below is read from the code that checks the skill. Before each meal the kitchen draws one skill from each of the four course lists and one from the extra list (with the seed kept in the save file, drawn again after every meal); the meal then rolls up to three of the four courses and the extra one, with the chances of the table. Food effects wear off when you faint. Durations are given at the game’s 30 frames per second.',
   ksTblNote: 'Each skill roll takes one of the courses still left; a 0 % roll is skipped. The rare ingredients are those of the pair you pick.',
   ksEff: {
@@ -1901,8 +1904,9 @@ function viewFleet(tab) {
     `<div id="voyage-${v.id}">` + secH(N(v.n), `${v.days} ${T.days} · ${fmt(v.cost)} ${T.resources}`) + `<div class="desc">${esc(N(v.d))}</div><div class="list">` + lotRows(v.lot) + '</div></div>').join(''));
 }
 // ----- Felyne kitchen skills (tools/disc/kitchen.js; effects from the code that checks each skill, T.ksEff)
-function viewKitchen() {
+function viewKitchen(a) {
   const K = DB.kitchen; if (!K) return notFound();
+  if (/^\d+$/.test(a || '')) return viewKitchenSkill(+a);
   chrome({ title: T.kitchen, top: true, active: 'kitchen' });
   const av = (a, on) => a === 1 ? '' : a === 0 ? T.ksNever : condText(a) || '#' + a;
   const avText = s => s.av ? [[T.ksOffline, s.av[0]], [T.ksOnline, s.av[1]]].map(([k, a]) => `${k}: ${a === 1 ? '✓' : esc(av(a))}`).join(' · ') : '';
@@ -1914,10 +1918,29 @@ function viewKitchen() {
     const sk = K.skills.filter(s => s.g === g);
     return `<div id="ks-g${g}">` + secH(g < 4 ? T.ksCourse(g + 1) : T.ksExtra, sk.length) + '<div class="list">' + sk.map(s => {
       const a = avText(s);
-      return `<div class="li ks" id="ks-${s.id}"><div class="tx"><div class="nm">${esc(N(s.n))}</div><div class="sub">${esc(T.ksEff[s.id] || '')}</div>${a ? `<div class="sub ks-av">${a}</div>` : ''}</div></div>`;
+      return `<a class="li ks" id="ks-${s.id}" href="#/kitchen/${s.id}"><div class="tx"><div class="nm">${esc(N(s.n))}</div><div class="sub">${esc(T.ksEff[s.id] || '')}</div>${a ? `<div class="sub ks-av">${a}</div>` : ''}</div></a>`;
     }).join('') + '</div></div>';
   }).join('');
   render(`<div class="note">${T.ksNote}</div>` + secH(T.ksRolls) + tbl + `<div class="note">${T.ksTblNote}</div>` + groups);
+}
+// one Felyne skill: what it does, the list it is drawn from and the chance a meal activates it (lb_kitchen_courses_roll
+// draws one available skill of each list; each successful bonus roll takes one of the courses still left, so a course
+// on the menu is activated with E[successful rolls] / 4; the extra course with the extra roll's chance)
+function viewKitchenSkill(id) {
+  const K = DB.kitchen, s = K.skills.find(x => x.id === id); if (!s) return notFound();
+  chrome({ title: N(s.n), back: true, active: 'kitchen' });
+  const n = K.skills.filter(x => x.g === s.g).length, pct = v => v >= 99.95 ? '100%' : v < 0.05 ? '–' : (Math.round(v * 10) / 10) + '%';
+  const rollName = r => typeof r.k === 'number' ? iName(r.k) : esc(T.ksRare(+r.k.slice(4)));
+  const act = r => s.g === 4 ? r.x : (r.c.reduce((a, b) => a + b, 0) + (r.alt ? (100 - r.x) * r.alt / 100 : 0)) / 4;
+  const av = a => a === 1 ? '✓' : a === 0 ? T.ksNever : condText(a) || '#' + a;
+  let h = `<div class="titlebar"><div><div class="nm">${esc(N(s.n))}</div><div class="sub">${esc(s.g < 4 ? T.ksCourse(s.g + 1) : T.ksExtra)}</div></div></div>`
+    + secH(T.ksWhat) + `<div class="desc">${esc(T.ksEff[s.id] || '')}</div>`;
+  if (s.av) h += secH(T.ksWhen) + '<div class="props">' + prop(T.ksOffline, esc(av(s.av[0]))) + prop(T.ksOnline, esc(av(s.av[1]))) + '</div>';
+  h += secH(T.ksHowGet) + `<div class="note">${T.ksMenu(s.g < 4 ? T.ksCourse(s.g + 1) : T.ksExtra, n)}</div>`
+    + `<div class="tbl"><table class="dmg ks"><thead><tr><th class="ef">${T.ksMeal}</th><th>${T.ksIfMenu}</th><th>${T.ksAny(n)}</th></tr></thead><tbody>`
+    + K.rolls.map(r => `<tr><td class="ef">${rollName(r)}</td><td>${pct(act(r))}</td><td>${pct(act(r) / n)}</td></tr>`).join('') + '</tbody></table></div>'
+    + `<div class="note">${T.ksDetNote}</div>`;
+  render(h);
 }
 // ----- farm (village)
 function viewFarm(tab) {
@@ -2296,7 +2319,7 @@ function route() {
     case 'decor': viewDecor(a); break;
     case 'fleet': viewFleet(a); break;
     case 'farm': viewFarm(a); break;
-    case 'kitchen': viewKitchen(); break;
+    case 'kitchen': viewKitchen(a); break;
     case 'shops': viewShops(a); break;
     case 'argosy': viewArgosy(a); break;
     case 'moga': viewMoga(a); break;
