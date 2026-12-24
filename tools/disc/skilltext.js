@@ -9,7 +9,7 @@
 const { textTable, discDir, writeJson } = require('./lib');
 
 const disc = discDir();
-const flat = s => s.split('\n').map(x => x.trim()).filter(Boolean).join(' ');
+const flat = s => s.replace(/%%/g, '%').split('\n').map(x => x.trim()).filter(Boolean).join(' '); // the texts are printf formats: %% is one %
 const per = (rows, lead) => Object.fromEntries(Object.keys(rows[0]).map(l => [l, [lead, ...rows.map(r => flat(r[l]))]]));
 const names = textTable(disc, 'data00', 4, 2), trees = textTable(disc, 'data00', 4, 3);
 const act = textTable(disc, 'data00', 4, 394), tree = textTable(disc, 'data00', 4, 393);
