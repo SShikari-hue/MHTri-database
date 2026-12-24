@@ -317,3 +317,12 @@ html.vt-tab::view-transition-old(page) { animation: .12s ease both vt-fade-out; 
 .dmgbar { display: inline-flex; width: 64px; height: 8px; border-radius: 4px; background: #e6e6e6; overflow: hidden; vertical-align: middle; }
 .dmgbar i { display: block; height: 100%; background: var(--primary); }
 .li .rk { display: inline-block; min-width: 22px; margin-right: 6px; color: var(--text2); font-weight: 500; text-align: right; }
+/* Felyne skills: the effect text wraps; the roll table's first column names the meal */
+.li.ks { align-items: flex-start; cursor: default; }
+.li.ks .tx { padding: 8px 0; }
+.li.ks .sub { font-size: 13px; line-height: 18px; margin-top: 2px; }
+.li.ks .ks-av { color: var(--accent, #b06000); }
+table.dmg.ks td.ef, table.dmg.ks th.ef { text-align: left; white-space: normal; padding-left: 16px; width: 40%; }
+table.dmg.ks th:not(.ef) { white-space: normal; line-height: 18px; }
+table.dmg.ks td:last-child, table.dmg.ks th:last-child { padding-right: 16px; }
+table.dmg.ks td small { display: block; font-size: 11px; color: var(--text2); white-space: normal; line-height: 14px; }

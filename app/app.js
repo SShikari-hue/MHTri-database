@@ -138,6 +138,63 @@ const T = {
   supNote: 'From the quest\'s supply list in the PAL main.dol (quest_entry_setup in the decompilation). In the city the box holds a share for every hunter, summed here; the supply drops arrive during the quest (timed, or late in it).',
   hunted: 'Hunted', captured: 'Captured', perKill: 'per kill', shopSold: 'Sold in shops',
   vbuy: 'Resource value', breakSrc: 'Part break', farm: 'Farm', farmGoods: 'Goods', farmBoost: 'Boost items', farmNote: 'The goods of each farm section with their cost in Resources, once the section is open, and the items that boost it.',
+  kitchen: 'Felyne Skills', ksCourse: n => `Course ${n}`, ksExtra: 'Extra course', ksRolls: 'How a meal gives them', ksMeal: 'Meal',
+  ksRoll: n => `Skill ${n}`, ksRare: n => n ? `${n} rare ingredient${n > 1 ? 's' : ''}` : 'No rare ingredient', ksOffline: 'Offline', ksOnline: 'Online', ksNever: 'never',
+  ksAlt: n => `if no extra: ${n}% for one more course`,
+  ksNote: 'The skills the Felyne cook adds to a meal, up to four. The game has no text for what they do: each effect below is read from the code that checks the skill. Before each meal the kitchen draws one skill from each of the four course lists and one from the extra list (with the seed kept in the save file, drawn again after every meal); the meal then rolls up to three of the four courses and the extra one, with the chances of the table. Food effects wear off when you faint. Durations are given at the game’s 30 frames per second.',
+  ksTblNote: 'Each skill roll takes one of the courses still left; a 0 % roll is skipped. The rare ingredients are those of the pair you pick.',
+  ksEff: {
+    1: 'Each carve point of a monster has a 50 % chance of one more carve (not added to Carving Master’s own 50 %).',
+    2: 'Each carve point of a monster has a 25 % chance of one more carve.',
+    3: 'Every heal +10 % (items, healing shots and the heals other hunters give you), with Recovery Up on top. Antidote Herb and Bitterbug eaten raw always cure poison (otherwise only half of the time).',
+    4: 'Stamina used ×0.75. With Constitution +1 ×0.5, with Constitution −1 ×0.9 instead of ×1.2, with Constitution −2 ×1.01 instead of ×1.35; nothing more with Constitution +2.',
+    5: 'Barrel Bomb S, Barrel Bomb L and Bounce Bomb blow up as their + versions (Barrel Bomb S+, Barrel Bomb L+, Bounce Bomb+).',
+    6: 'Status build-up ×1.125, as Status Atk Up: on melee weapons the two do not add up; on Poison, Sleep, Paralysis and Tranq Knives they do. Bowgun status shots ×1.125.',
+    7: 'Each hit you take has a 1 in 4 chance to deal ×0.7 damage.',
+    8: 'Each hit you take has a 1 in 8 chance to deal ×0.7 damage.',
+    9: 'When a horn (Health, Antidote, Demon or Armor Horn) would break, it has a 50 % chance not to.',
+    10: 'When a Pickaxe or Bug Net would break, it has a 25 % chance not to.',
+    11: 'The Veggie Elder you can talk to on some quests (item swaps and gifts) always keeps talking, up to seven talks; without it, from the third talk the chance he goes on falls to 50, 30, 15 and 5 %.',
+    12: 'Combination success +20 % (on top of the Combination skills).',
+    13: 'Combination success +10 % (on top of the Combination skills).',
+    14: 'Gathering points run dry less often: past their sure gathers, each gather empties the point with a 2/32 chance instead of 5/32 (1/32 with Gathering +1 or +2, 6/32 with Gathering −1).',
+    15: 'Normal S damage ×1.1.',
+    16: 'Quest rewards: once the second Extra reward comes out, the third is sure (instead of the Luck chance, 22/32 without Luck skills).',
+    17: 'Ultra Lucky Cat half of the time (one coin flip per reward roll).',
+    18: 'With 10 health or less (10 % of the base 100): attack ×1.35 and defense ×1.5.',
+    19: 'Hits that bounce off use half the sharpness (1 point instead of 2).',
+    20: 'Sprinting uses half the stamina: 30 per second instead of 60 (Marathon Runner halves it again).',
+    21: 'Thrown items fly 1.5 times as fast and deal double damage: Stones, Paintballs, Flash, Sonic and Tranq Bombs and the Throwing Knives (Dung Bombs: double damage only). Dung Bombs always combine.',
+    22: 'You no longer flinch in surprise when a monster spots you.',
+    23: 'While you carry an egg or a heavy item: sprinting uses half the stamina (a quarter with Marathon Runner), and the light hit reactions no longer make you drop it.',
+    24: 'While you carry an egg or a heavy item, the light hit reactions no longer make you drop it.',
+    25: 'The large monsters of the quest roll weaker levels (the level sets their health, attack and defense): the roll that is normally −2 to +2 (5, 15, 50, 20, 10 %) becomes −2, −1 or 0 (20, 30, 50 %), and the one of −1 to +1 (25, 50, 25 %) becomes −1 or 0 (50 %). Offline quests only.',
+    26: 'In the quests with a random start, you always start in the same area: Deserted Island area 4, Sandy Plains 11, Flooded Forest 8, Tundra 1, Volcano 10.',
+    27: 'Quest points ×1.5 (main goal and subquests).',
+    28: 'After you get up from a knock-back, a flinch, a fall or paralysis, 0.6 s without being hit instead of 0.2 s.',
+    29: 'After you get up from a knock-back, a flinch, a fall or paralysis, 0.4 s without being hit instead of 0.2 s.',
+    30: 'Bowgun shots ×1.05 damage (all but Wyvernfire), but deviation one level worse: Steadiness +1 only cancels it, Steadiness +2 works as +1, with Steadiness −1 deviation goes to the worst level.',
+    31: 'Kicks deal five times the damage.',
+    32: 'The hits of the Shadowbox gesture deal five times the damage.',
+    33: 'Climbing: the quick climb uses half the stamina, and the light hit reactions no longer knock you off.',
+    34: 'Climbing: the light hit reactions no longer knock you off.',
+    35: 'Carving: the light hit reactions no longer stop you (as Carving Pro and Carving Master).',
+    36: 'No hard landing after a long fall or jump: you land on your feet.',
+    37: 'After 5 seconds in the Kick Back gesture (sitting on the ground): attack +15 for 30 seconds, once per rest.',
+    38: 'When one of your hits bounces, the attack you follow up with from the recoil is stronger: each bounce followed up in a row raises the cut and impact rate ×1.05 (×1.05, ×1.1025…), as a sharper edge would. On the Great Sword (charged slash from the recoil) the first follow-up already counts; on the other weapons the rate is set as the move starts, so the bonus begins with the second one in a row. Any other move starts the count again.',
+    39: 'The meal’s own bonuses (health, stamina, attack, defense and the others) stay after you faint; without it they stop.',
+    40: 'KO (stun) value of your hits ×1.1, Exhaust S included.',
+    41: 'Quest reward money ×2 (main goal and subquests).',
+    42: 'Felvine Bombs always combine, and their blast value goes from 100 to 150: the Melynxes it hits stay drunk (and stop stealing) for 4 minutes instead of 2.',
+    43: 'Crag S blast: damage and fire ×1.5. Ballista and cannon shots ×1.1.',
+    44: 'Once per quest, a hit that would make you faint when you have 64 health or more leaves you at 1 health instead.',
+    45: 'Dung Bombs always combine, and their dung value becomes 150 (180 with Dung Bomb Expert alone, 200 with both).',
+    46: 'Lowered elemental resistance (−30 to one element) lasts 1 minute instead of 2, lowered defense (−20 %) 90 seconds instead of 3 minutes.',
+    47: 'Burning ground no longer hurts you (normally 1 health every 8 frames, about 4 per second).',
+    48: 'When a large monster pins you down, each step of the struggle to break free needs half the presses: 6 or 8 instead of 12 or 16.',
+    49: 'The large monsters show on the map for the first 30 seconds of the quest, as with a Psychoserum.',
+    50: 'Sharpening takes 1, 2 or 3 strokes (chances 1/8, 2/8, 5/8) instead of 4; Speed Sharpening still sharpens in one.',
+  },
   fleet: 'Fishing Fleet', fleetFish: 'Fishing', fleetTreasure: 'Treasure', fleetHunt: 'Hunting', days: 'days', resources: 'Resources', fleetNote: 'Each voyage brings back four draws from its table (the forecast of the day it sets out can change that: see Forecasts); the chance is per draw. Voyage Aids (%a): the first three add draws from the fishing, treasure or hunting table, three on a voyage of their own kind and one on a voyage of another kind. The table is that of the highest voyage of the aid’s kind, at or below the voyage’s level, that the fleet can pick on the day the boat comes back. The level 3 voyages open only on a “We made a few upgrades” day, so on any other day %{234} on %{v3} draws from %{v2} and %{235} on %{v7} from %{v6}; hunting has no level 3 and also skips the hunting voyages not unlocked yet.',
   fleetForecast: 'Forecasts', fcBoats3: '3 boats', fcBoats12: '1–2 boats', fcRegion: '(destination)', fcSaid: 'Forecast', fcEffectH: 'Effect', fcNote: 'Every day each boat draws one of these forecasts, with the chances of the column for the size of the fleet, and the fishermen say it. The (destination) is drawn too, among the fishing and treasure voyages the fleet can pick. The draws of a voyage depend on the forecast of the day it sets out; the level +1 also counts on the day it comes back (Voyage Aids).',
   fcEffect: ['Always 5 draws instead of 4 on a voyage to that destination', 'On a voyage to that destination: 6 draws or 3, 50% each', 'On a voyage to that destination: 20% chance of 5 draws', 'Boat level +1: the level 3 voyages (%{v3}, %{v7}) can be picked', 'The voyage takes one day less (at least one)', 'Any voyage: 20% chance of 5 draws', 'Nothing special', 'The hunting voyages can be picked'],
@@ -345,6 +402,7 @@ const GI = {
   weapon: c => eqIcon('GS', 0, c), armor: c => eqIcon('Body', 0, c), asb: c => eqIcon('Helm', 0, c), bowgun: c => eqIcon('Frame', 0, c),
   talisman: c => itemIcon(440, c), award: c => DB.awards && DB.awards[22] ? awIcon(DB.awards[22], c) : svg('award', c),
   fleet: c => MI.fleet ? `<img class="${c} glyph" src="${MI.fleet}" alt="">` : svg('map', c),
+  kitchen: c => itemIcon(432, c),
   farm: c => MI.farm ? `<img class="${c} glyph" src="${MI.farm}" alt="">` : svg('bag', c),
   hr: c => MI.star ? `<img class="${c}" src="${MI.star}" alt="">` : svg('star', c),
 };
@@ -373,7 +431,7 @@ const ARMOR_SER = {}; for (const s of DB.series) for (const p of s.p) ARMOR_SER[
 
 // ---------------------------------------------------------------- chrome: toolbar, drawer, tabs
 const NAV = [
-  ['monsters', 'mon'], ['weapons', 'g:weapon'], ['armor', 'g:armor'], ...(DB.quests ? [['quests', 'g:quest']] : []), ['items', 'g:item'], ...(DB.combos ? [['combos', 'g:combo']] : []), ...(DB.gathering ? [['locations', 'g:map']] : []), ['decos', 'g:deco'], ['skills', 'g:skill'], ['asb', 'g:asb'], ['setsearch', 'search'], ...(DB.charms ? [['talismans', 'g:talisman']] : []), ...(DB.decor ? [['decor', 'g:decor']] : []), ...(DB.fleet ? [['fleet', 'g:fleet']] : []), ...(DB.farm ? [['farm', 'g:farm']] : []), ...(DB.shops ? [['shops', 'g:item']] : []), ...(DB.argosy ? [['argosy', 'g:fleet']] : []), ...(DB.awards ? [['awards', 'g:award']] : []), ['bowgun', 'g:bowgun'], ['wishlists', 'bookmark'],
+  ['monsters', 'mon'], ['weapons', 'g:weapon'], ['armor', 'g:armor'], ...(DB.quests ? [['quests', 'g:quest']] : []), ['items', 'g:item'], ...(DB.combos ? [['combos', 'g:combo']] : []), ...(DB.gathering ? [['locations', 'g:map']] : []), ['decos', 'g:deco'], ['skills', 'g:skill'], ['asb', 'g:asb'], ['setsearch', 'search'], ...(DB.charms ? [['talismans', 'g:talisman']] : []), ...(DB.decor ? [['decor', 'g:decor']] : []), ...(DB.fleet ? [['fleet', 'g:fleet']] : []), ...(DB.farm ? [['farm', 'g:farm']] : []), ...(DB.kitchen ? [['kitchen', 'g:kitchen']] : []), ...(DB.shops ? [['shops', 'g:item']] : []), ...(DB.argosy ? [['argosy', 'g:fleet']] : []), ...(DB.awards ? [['awards', 'g:award']] : []), ['bowgun', 'g:bowgun'], ['wishlists', 'bookmark'],
   '-', ['settings', 'tune'], ['about', 'info'],
 ];
 function drawerIcon(k) {
@@ -1425,8 +1483,11 @@ function bgStats(s) {
   const wt = sum('wt');
   const rating = BG_DEV_RATING[f.dev] - (b ? BG_BARREL_DEV[b.devRed] : 0); // gun_recoil_level_get
   let devLv = rating <= 5 ? 0 : rating < 16 ? 1 : 2;
-  const devFx = add('dev');
-  devLv = devFx === -2 ? 0 : clamp(devLv + devFx, 0, 2);
+  const devFx = add('dev'), temper = s.cat && s.cat.temper; // Get_Shell_bure_type: Steadiness +2/+1/-1, Felyne Temper
+  if (devFx === -2) devLv = temper ? Math.max(0, devLv - 1) : 0;
+  else if (devFx === -1) devLv = temper ? devLv : Math.max(0, devLv - 1);
+  else if (devFx === 1) devLv = temper ? 2 : Math.min(2, devLv + 1);
+  else if (temper) devLv = Math.min(2, devLv + 1);
   const ammo = {}, base = {};
   for (const d of parts) for (const [sh, n] of Object.entries(d.ammo || {})) ammo[sh] = (ammo[sh] || 0) + n;
   for (const sh in ammo) base[sh] = ammo[sh];
@@ -1800,6 +1861,25 @@ function viewFleet(tab) {
   const aids = F.aids.filter(i => DB.items[i]).map(i => iName(i)).join(', ');
   render(`<div class="note">${nm(T.fleetNote.replace('%a', aids))}</div>` + F.voyages.filter(v => v.kind === tab).map(v =>
     `<div id="voyage-${v.id}">` + secH(N(v.n), `${v.days} ${T.days} · ${fmt(v.cost)} ${T.resources}`) + `<div class="desc">${esc(N(v.d))}</div><div class="list">` + lotRows(v.lot) + '</div></div>').join(''));
+}
+// ----- Felyne kitchen skills (tools/disc/kitchen.js; effects from the code that checks each skill, T.ksEff)
+function viewKitchen() {
+  const K = DB.kitchen; if (!K) return notFound();
+  chrome({ title: T.kitchen, top: true, active: 'kitchen' });
+  const av = (a, on) => a === 1 ? '' : a === 0 ? T.ksNever : condText(a) || '#' + a;
+  const avText = s => s.av ? [[T.ksOffline, s.av[0]], [T.ksOnline, s.av[1]]].map(([k, a]) => `${k}: ${a === 1 ? '✓' : esc(av(a))}`).join(' · ') : '';
+  const pct = v => v ? v + '%' : '—';
+  const rollName = r => typeof r.k === 'number' ? iName(r.k) : esc(T.ksRare(+r.k.slice(4)));
+  const tbl = `<div class="tbl"><table class="dmg ks"><thead><tr><th class="ef">${T.ksMeal}</th>${[1, 2, 3].map(n => `<th>${T.ksRoll(n)}</th>`).join('')}<th>${T.ksExtra}</th></tr></thead><tbody>`
+    + K.rolls.map(r => `<tr><td class="ef">${rollName(r)}</td>${r.c.map(c => `<td>${pct(c)}</td>`).join('')}<td>${pct(r.x)}${r.alt ? `<small>${esc(T.ksAlt(r.alt))}</small>` : ''}</td></tr>`).join('') + '</tbody></table></div>';
+  const groups = [0, 1, 2, 3, 4].map(g => {
+    const sk = K.skills.filter(s => s.g === g);
+    return `<div id="ks-g${g}">` + secH(g < 4 ? T.ksCourse(g + 1) : T.ksExtra, sk.length) + '<div class="list">' + sk.map(s => {
+      const a = avText(s);
+      return `<div class="li ks" id="ks-${s.id}"><div class="tx"><div class="nm">${esc(N(s.n))}</div><div class="sub">${esc(T.ksEff[s.id] || '')}</div>${a ? `<div class="sub ks-av">${a}</div>` : ''}</div></div>`;
+    }).join('') + '</div></div>';
+  }).join('');
+  render(`<div class="note">${T.ksNote}</div>` + secH(T.ksRolls) + tbl + `<div class="note">${T.ksTblNote}</div>` + groups);
 }
 // ----- farm (village)
 function viewFarm(tab) {
@@ -2178,6 +2258,7 @@ function route() {
     case 'decor': viewDecor(a); break;
     case 'fleet': viewFleet(a); break;
     case 'farm': viewFarm(a); break;
+    case 'kitchen': viewKitchen(); break;
     case 'shops': viewShops(a); break;
     case 'argosy': viewArgosy(a); break;
     case 'awards': viewAwards(); break;
