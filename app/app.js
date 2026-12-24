@@ -138,6 +138,64 @@ const T = {
   supNote: 'From the quest\'s supply list in the PAL main.dol (quest_entry_setup in the decompilation). In the city the box holds a share for every hunter, summed here; the supply drops arrive during the quest (timed, or late in it).',
   hunted: 'Hunted', captured: 'Captured', perKill: 'per kill', shopSold: 'Sold in shops',
   vbuy: 'Resource value', breakSrc: 'Part break', farm: 'Farm', farmGoods: 'Goods', farmBoost: 'Boost items', farmNote: 'The goods of each farm section with their cost in Resources, once the section is open, and the items that boost it.',
+  chacha: 'Cha-Cha', ccInfo: 'Overview', ccMasks: 'Masks', ccAbilities: 'Abilities', ccDances: 'Dances',
+  ccNote: 'Cha-Cha, the Shakalaka who follows you on village quests: how he joins, grows, eats, and how his Masks, Abilities and Dances work. Every number comes from the game’s tables and from the code that uses them (durations at the game’s 30 frames per second).',
+  ccHowJoin: 'How he joins', ccJoin: 'After this urgent quest Cha-Cha becomes your companion; talk to him in the village to take him on a quest or leave him at home.',
+  ccGame: 'The game’s own help', ccGrow: 'Level, Valor and Mastery',
+  ccGrowNote: 'After every quest he took part in and that you did not fail, Cha-Cha gains experience (his Level: attack, defense and new Abilities) and Valor (his stamina, and less fear of monsters), and the Mask he wore gains Mastery. Experience comes from the monsters slain or captured on the quest, whoever dealt the last blow; Valor from the time the quest lasted. Feeding him during the quest adds a bonus to both.',
+  ccLevels: 'Levels', ccLevel: 'Level', ccExp: 'Exp', ccAtk: 'Attack', ccDef: 'Defense', ccLearns: 'Learns',
+  ccValor: 'Valor', ccValorLv: 'Valor level', ccStamina: 'Stamina', ccValorNote: 'Stamina is what his Dances use; it comes back with time. Feeding can raise it past the table, up to 150.',
+  ccValorTime: 'Valor per quest', ccMinutes: 'Quest length (minutes)', ccValorGain: 'Valor',
+  ccExpMon: 'Experience per monster', ccExpNote: 'Each monster slain or captured on the quest adds this much experience (every one of a kind counts). Monsters not listed give none.',
+  ccFeed: 'Feeding him', ccFeedNote: 'Hand him food during a quest: it heals him and adds an experience and Valor bonus to the quest’s result, at most +100 experience and +10 Valor per quest. Max health and max stamina stop at 150.',
+  ccMaxHp: 'Max health', ccHp: 'Health', ccMaxSta: 'Max stamina', ccFull: 'full',
+  ccBadMeat: l => `${l}: he eats them too, angrily (anger +50, experience +10, Valor +1), and the poison, paralysis or sleep works on him (Antidotal stops the poison). Any other item you hand him goes into his pouch.`,
+  ccBehave: 'How he behaves',
+  ccBehaveNote: 'When his health runs out he goes down and gets back up after 2 minutes (1 with Speedy Recovery; never with Last Stand). Damage fills his anger gauge (twice as fast with Rage); when it is full he gets angry and stops listening. The worn Mask decides how often he gathers, how he fights and when he runs, and gives its special power when you send him the signal. With your weapon sheathed he does not attack.',
+  ccMasksNote: 'Cha-Cha wears one Mask at a time: it changes his stats and behaviour, has a special power, and holds the Abilities (sigils) you draw on it. Each Mask has its own Mastery, which rises while he wears it and gives more Ability slots and stronger effects.',
+  ccMastery: 'Mastery', ccMasteryLv: 'Mastery', ccMasteryPts: 'Points', ccMasteryNote: 'After each quest the worn Mask gains Mastery points equal to the Valor the quest gave, times the Mask’s rate (shown on its page).',
+  ccHowGet: 'How to get it', ccWhat: 'What it does', ccByMastery: 'By Mastery level', ccSlots: 'Ability slots',
+  ccGather: 'Chance to gather when near a gathering point', ccGain: 'Mastery rate',
+  ccMod: ['Attack', 'Defense', 'Stamina recovery', 'Max health'],
+  ccLampTime: 'Fire', ccAirOn: 'Air', ccMarkOn: 'Monster marks', ccRest: 'Rest before next use', ccGrillWait: 'Wait before the next roast', ccPotStage: 'Highest list reached',
+  ccStart: 'from the start', ccStory: 'story', ccRequest: 'Villager Request',
+  ccStartMask: 'Cha-Cha wears it when he joins.',
+  ccStoryMask: 'Story: after Cha-Cha tells you about the giant sea dragon, the Village Chief has the Wyverian Artisan restore the mask of the old statue, and Cha-Cha gets it. You need it underwater for the last part of the story.',
+  ccArgosyMask: 'A one-time unlock of the Argosy’s Rare Trade.',
+  ccReq: 'A Villager Request: talk to the Chief’s Son, then deliver these with Villager Requests.',
+  ccPotReq: 'Deliver this Villager Request for the farm (talk to the Chief’s Son first); the Head Farmer then gives Cha-Cha the Mask when you talk to him.',
+  ccAfterReq: 'It appears only after this earlier request:', ccAvail: 'Available',
+  ccSpecialShort: ['No special power', 'Lights a fire', 'Air underwater', 'Transforms items', 'Roasts meat', 'Marks large monsters', 'Attacks with bombs'],
+  ccSpecial: [
+    'No special power. He gathers a lot (half the times he passes a gathering point) and fights in melee.',
+    'Give the signal and he lights a fire (the time grows with Mastery), which also scares monsters; then a new signal lights it again. With this Mask he keeps attacking small monsters. Gathers rarely.',
+    'Give the signal underwater and he releases a stream of air: stay near him and your Oxygen fills up. The air lasts and rests as shown; it gets longer, and the rest shorter, with Mastery.',
+    'Hand him an item of the first list: every 30 seconds it turns into an item of the next list, in one of five kinds chosen at random (a kind just chosen is less likely to come again), one of the two items of that kind. Give the signal to take the item out. Mastery decides how far up the lists the pot can go. He fights from a distance.',
+    'Hand him Raw Meat and he roasts it for you: the result depends on the chances below; after a roast he waits before the next. He stays at the back and throws his boomerang.',
+    'Give the signal and he marks the large monsters on your map for a few seconds, then rests. He never attacks with this Mask, except when he gets angry: then he throws Dung Bombs.',
+    'Every attack of his becomes a bomb, like a Felyne’s (stronger with Bombardier).',
+  ],
+  ccPotChain: 'Item lists', ccPotIn: 'List 1 (what you can hand him)', ccPotStageN: n => `List ${n}`, ccPotCat: n => `Kind ${n}`,
+  ccPotNote: 'Each step takes an item of a list to the next list, in the kind rolled for that step; items of list 2 and later can go on, as far as the Mastery allows (table above). An item in none of the lists stays as it is.',
+  ccAbilNote: 'Abilities are the sigils drawn on a Mask: each Mask has 0 to 3 slots by its Mastery. Cha-Cha learns them by levelling up, by being on quests where certain monsters are slain or captured, and from the Argosy’s tomes; the four element sigils he knows from the start.',
+  ccAbilRules: 'Slot rules', ccRules: 'Only one element or status sigil (Fire, Water, Ice, Thunder, Dragon, Poison, Paralysis, Sleep) per Mask. Element Atk Up needs an element sigil on the same Mask, Ailment Atk Up a status one. Hunter and Gatherer exclude each other, and so do Seven Lives and Last Stand.',
+  ccLearn: 'Learned', ccSlay: m => `${m} slain or captured`,
+  ccEff: {
+    1: 'Sets a Shock Trap, once per quest. The chance he does it when he can depends on the time left: 100 % with more than 25 minutes, 75 % over 20, 50 % over 15, 25 % over 10, 5 % below.',
+    2: 'His hits deal fire. Any element or status sigil halves his normal attack and adds element or status worth a quarter of his attack.', 3: 'His hits deal water (attack halved, see Fire Attack).', 4: 'His hits deal ice (attack halved, see Fire Attack).', 5: 'His hits deal thunder (attack halved, see Fire Attack).', 6: 'His hits deal dragon (attack halved, see Fire Attack).',
+    7: 'Element damage ×1.3.', 8: 'One hit in three poisons (attack halved, see Fire Attack).', 9: 'One hit in three paralyses (attack halved).', 10: 'One hit in three puts to sleep (attack halved).', 11: 'Status ×1.3.',
+    12: 'Stun (KO) value of his hits ×1.2.', 13: '20 % of his hits are critical: damage ×1.25.', 14: 'Attack +20 %.', 15: 'Defense +20 %.', 16: 'Chance to block an attack 40 % instead of 10 %.',
+    17: 'Runs 20 % faster (on land).', 18: 'Gets back up after 1 minute instead of 2.', 19: 'Never gathers; attack and defense +20 %, stamina ×1.2.', 20: 'Notices gathering points from 1.5× farther and gathers 20 points more often.',
+    21: 'Each time he gets back up, attack and defense ×1.06, up to 7 times.', 22: 'Does not get back up once down; attack and defense +50 %, stamina ×1.5.', 23: 'Anger builds twice as fast.',
+    24: 'Roars do not stop him.', 25: 'Wind pressure and tremors do not stop him.', 26: 'Never poisoned.', 27: 'Stronger bombs when he attacks like a Felyne (False Felyne Mask).',
+  },
+  ccDanceNote: 'Cha-Cha dances when you do a Gesture near him, and on his own. He keeps two Dances (chosen in his menu once he knows three); every dance is a sequence of two of them, and each of the four sequences has its own effect, for the hunters in his area and often for himself. Each effect uses stamina.',
+  ccCombos: 'Dance combinations', ccCombosNote: 'Row: first dance, column: second dance. With Dances A and B he can perform A+A, A+B, B+B and B+A.', ccFirst: '1st', ccSecond: '2nd', ccSta: 'stamina', ccEffects: 'Effects',
+  ccDanceEff: [
+    'Draws the monsters’ attention to Cha-Cha for 30 s.', 'Attack +3 for 3 min (Cha-Cha +3 %).', 'Attack +5 for 3 min (Cha-Cha +5 %).', 'Defense +10 for 3 min (Cha-Cha too).', 'Defense +20 for 3 min (Cha-Cha too).',
+    'Cures poison (Cha-Cha too).', 'Health +20 (Cha-Cha too).', 'Health +50 (Cha-Cha too).', 'In a hot or cold area: the matching drink effect for 5 min.', 'Weatherbreaker for 3 min (Cha-Cha too).',
+    'Stamina does not drop for 3 min.', 'A flash, like a Flash Bomb.', 'A sonic blast, like a Sonic Bomb.', 'Cures every status and blocks them for 3 min.',
+  ],
   kitchen: 'Felyne Skills', ksCourse: n => `Course ${n}`, ksExtra: 'Extra course', ksRolls: 'How a meal gives them', ksMeal: 'Meal',
   ksRoll: n => `Skill ${n}`, ksRare: n => n ? `${n} rare ingredient${n > 1 ? 's' : ''}` : 'No rare ingredient', ksOffline: 'Offline', ksOnline: 'Online', ksNever: 'never',
   ksAlt: n => `if no extra: ${n}% for one more course`,
@@ -539,6 +597,7 @@ const GI = {
   talisman: c => itemIcon(440, c), award: c => DB.awards && DB.awards[22] ? awIcon(DB.awards[22], c) : svg('award', c),
   fleet: c => MI.fleet ? `<img class="${c} glyph" src="${MI.fleet}" alt="">` : svg('map', c),
   kitchen: c => itemIcon(432, c),
+  chacha: c => itemIcon(438, c),
   farm: c => MI.farm ? `<img class="${c} glyph" src="${MI.farm}" alt="">` : svg('bag', c),
   hr: c => MI.star ? `<img class="${c}" src="${MI.star}" alt="">` : svg('star', c),
 };
@@ -567,7 +626,7 @@ const ARMOR_SER = {}; for (const s of DB.series) for (const p of s.p) ARMOR_SER[
 
 // ---------------------------------------------------------------- chrome: toolbar, drawer, tabs
 const NAV = [
-  ['monsters', 'mon'], ['weapons', 'g:weapon'], ['armor', 'g:armor'], ...(DB.quests ? [['quests', 'g:quest']] : []), ['items', 'g:item'], ...(DB.combos ? [['combos', 'g:combo']] : []), ...(DB.gathering ? [['locations', 'g:map']] : []), ['decos', 'g:deco'], ['skills', 'g:skill'], ['asb', 'g:asb'], ['setsearch', 'search'], ...(DB.charms ? [['talismans', 'g:talisman']] : []), ...(DB.decor ? [['decor', 'g:decor']] : []), ...(DB.fleet ? [['fleet', 'g:fleet']] : []), ...(DB.farm ? [['farm', 'g:farm']] : []), ...(DB.kitchen ? [['kitchen', 'g:kitchen']] : []), ...(DB.shops ? [['shops', 'g:item']] : []), ...(DB.argosy ? [['argosy', 'g:fleet']] : []), ...(DB.shops && DB.shops.huntPay ? [['moga', 'g:map']] : []), ...(DB.awards ? [['awards', 'g:award']] : []), ['bowgun', 'g:bowgun'], ['wishlists', 'bookmark'],
+  ['monsters', 'mon'], ['weapons', 'g:weapon'], ['armor', 'g:armor'], ...(DB.quests ? [['quests', 'g:quest']] : []), ['items', 'g:item'], ...(DB.combos ? [['combos', 'g:combo']] : []), ...(DB.gathering ? [['locations', 'g:map']] : []), ['decos', 'g:deco'], ['skills', 'g:skill'], ['asb', 'g:asb'], ['setsearch', 'search'], ...(DB.charms ? [['talismans', 'g:talisman']] : []), ...(DB.decor ? [['decor', 'g:decor']] : []), ...(DB.fleet ? [['fleet', 'g:fleet']] : []), ...(DB.farm ? [['farm', 'g:farm']] : []), ...(DB.kitchen ? [['kitchen', 'g:kitchen']] : []), ...(DB.chacha ? [['chacha', 'g:chacha']] : []), ...(DB.shops ? [['shops', 'g:item']] : []), ...(DB.argosy ? [['argosy', 'g:fleet']] : []), ...(DB.shops && DB.shops.huntPay ? [['moga', 'g:map']] : []), ...(DB.awards ? [['awards', 'g:award']] : []), ['bowgun', 'g:bowgun'], ['wishlists', 'bookmark'],
   '-', ['settings', 'tune'], ['about', 'info'],
 ];
 function drawerIcon(k) {
@@ -2078,6 +2137,109 @@ function viewKitchenSkill(id) {
     + `<div class="note">${T.ksDetNote}</div>`;
   render(h);
 }
+// ----- Cha-Cha, the Shakalaka companion (tools/disc/chacha.js; effects from the code that checks each Ability, T.ccEff)
+function viewChacha(tab, sub) {
+  const C = DB.chacha; if (!C) return notFound();
+  if (tab === 'mask' && /^\d+$/.test(sub || '')) return viewChachaMask(+sub);
+  const tabs = [['info', T.ccInfo], ['masks', T.ccMasks], ['abilities', T.ccAbilities], ['dances', T.ccDances]];
+  if (!tabs.some(t => t[0] === tab)) tab = 'info';
+  chrome({ title: T.chacha, top: true, tabs, tab, base: '#/chacha', active: 'chacha' });
+  const monName = id => MON[id] ? N(MON[id].n) : N(C.monNames[id]) || '#' + id;
+  const tbl = (head, rows) => `<div class="tbl"><table class="dmg cc"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>`
+    + rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('') + '</tbody></table></div>';
+  if (tab === 'masks') return render(`<div class="note">${T.ccMasksNote}</div>` + '<div class="list">' + C.masks.map((m, i) => row({
+    h: '#/chacha/mask/' + i, icon: ccIcon(), nm: esc(N(m.n)), sub: esc(T.ccSpecialShort[i]) + ' · ' + esc(ccUnlockShort(m)), cls: 'dense' })).join('') + '</div>'
+    + secH(T.ccMastery) + `<div class="note">${T.ccMasteryNote}</div>` + tbl([T.ccMasteryLv, T.ccMasteryPts], C.mastery.map((p, i) => [i + 1, fmt(p)])));
+  if (tab === 'abilities') {
+    const learn = s => s.learn.map(([k, a]) => k === 'start' ? T.ccStart : k === 'lv' ? `${T.ccLevel} ${a}`
+      : k === 'mon' ? `<a href="${href('monster', a)}">${esc(T.ccSlay(monName(a)))}</a>`
+      : `<a href="#/argosy/unlocks">${esc(DB.argosy && DB.argosy.unlocks[a] ? N(DB.argosy.unlocks[a].n) : '#' + a)}</a> (${esc(T.argosy)})`).join(' · ');
+    return render(`<div class="note">${T.ccAbilNote}</div>` + secH(T.ccAbilRules) + `<div class="note">${T.ccRules}</div>`
+      + secH(T.ccAbilities, C.sigils.length) + '<div class="list">' + C.sigils.map(s => `<div class="li cc-ab" id="cc-${s.id}"><div class="tx"><div class="nm">${esc(N(s.n))}</div>`
+        + `<div class="sub">${esc(T.ccEff[s.id] || '')}</div><div class="sub cc-desc">${esc(N(s.d).replace(/-\n/g, '').replace(/\s*\n\s*/g, ' '))}</div><div class="sub cc-learn">${T.ccLearn}: ${learn(s)}</div></div></div>`).join('') + '</div>');
+  }
+  if (tab === 'dances') {
+    const dn = i => esc(N(C.dances[i])), en = e => esc(N(C.effects[e].n));
+    const arg = i => (C.argosyDances.find(d => d[0] === i) || [])[1];
+    const how = i => C.startDances.includes(i) ? esc(T.ccStart) : `${esc(T.argosy)} · ${esc(argUnlockWhere(arg(i)))}`;
+    const cell = e => `${en(e)}<small>${C.effects[e].cost} ${T.ccSta}</small>`;
+    return render(`<div class="note">${T.ccDanceNote}</div>` + '<div class="list">' + C.dances.map((d, i) => row({ h: arg(i) != null ? '#/argosy/unlocks' : '', icon: ccIcon(), nm: dn(i), sub: how(i), cls: 'dense' })).join('') + '</div>'
+      + secH(T.ccCombos) + `<div class="note">${T.ccCombosNote}</div>`
+      + `<div class="tbl"><table class="dmg cc cc-mx"><thead><tr><th class="ef">${T.ccFirst} \\ ${T.ccSecond}</th>${C.dances.map((d, i) => `<th>${dn(i)}</th>`).join('')}</tr></thead><tbody>`
+      + C.dances.map((d, a) => `<tr><td class="ef">${dn(a)}</td>${C.dances.map((e, b) => `<td>${cell(C.combo[a * 4 + b])}</td>`).join('')}</tr>`).join('') + '</tbody></table></div>'
+      + secH(T.ccEffects, C.effects.length) + '<div class="list">' + C.effects.map((e, i) => row({ nm: en(i), sub: esc(T.ccDanceEff[i]), val: `${e.cost}<small>${T.ccSta}</small>`, cls: 'dense' })).join('') + '</div>');
+  }
+  // overview: how he joins, grows and eats
+  const lv = C.levels.map((r, i) => [i + 1, fmt(r[0]), r[1], r[2], r[3] ? `<a href="#/chacha/abilities">${esc(N(C.sigils[r[3] - 1].n))}</a>` : '']);
+  const exp = C.expW.map((w, id) => [id, w]).filter(([id, w]) => id && w).sort((a, b) => b[1] - a[1]);
+  const val = v => v === 'full' ? T.ccFull : v ? '+' + v : '—';
+  render(`<div class="note">${T.ccNote}</div>`
+    + secH(T.ccHowJoin) + '<div class="list">' + (QST[2001] ? row({ h: href('quest', 2001), icon: gi('quest'), nm: esc(N(QST[2001].n)), sub: esc(T.ccJoin), cls: 'dense' }) : '') + '</div>'
+    + secH(T.ccGame) + C.help.map(p => `<div class="desc">${p.map(t => esc(N(t).replace(/\s*\n\s*/g, ' '))).join(' ')}</div>`).join('')
+    + secH(T.ccGrow) + `<div class="note">${T.ccGrowNote}</div>`
+    + secH(T.ccLevels) + tbl([T.ccLevel, T.ccExp, T.ccAtk, T.ccDef, T.ccLearns], lv)
+    + secH(T.ccValor) + `<div class="note">${T.ccValorNote}</div>` + tbl([T.ccValorLv, T.ccValor, T.ccStamina], C.valor.map((r, i) => [i + 1, fmt(r[0]), r[1]]))
+    + secH(T.ccValorTime) + tbl([T.ccMinutes, T.ccValorGain], C.valorTime.map(([m, v], i) => [i + 1 < C.valorTime.length ? `${m}–${C.valorTime[i + 1][0] - 1}` : `${m}+`, '+' + v]))
+    + secH(T.ccExpMon) + `<div class="note">${T.ccExpNote}</div>` + '<div class="list">' + exp.map(([id, w]) => row({ h: MON[id] ? href('monster', id) : '', icon: MON[id] && MON[id].icon ? `<img class="ic" src="${MON[id].icon}" alt="">` : '', nm: esc(monName(id)), val: fmt(w) + `<small>${T.ccExp}</small>`, cls: 'dense' })).join('') + '</div>'
+    + secH(T.ccFeed) + `<div class="note">${T.ccFeedNote}</div>`
+    + tbl(['Item', T.ccMaxHp, T.ccHp, T.ccMaxSta, T.ccStamina, T.ccExp, T.ccValor], C.feed.map(([it, ...v]) => [`<a href="${href('item', it)}">${iName(it)}</a>`, ...v.map(val)]))
+    + `<div class="note">${T.ccBadMeat(C.badMeat.map(iName).join(', '))}</div>`
+    + secH(T.ccBehave) + `<div class="note">${T.ccBehaveNote}</div>`);
+}
+const ccIcon = () => gi('chacha');
+// where the Argosy offers a one-time unlock: land, price, condition
+function argUnlockWhere(u) {
+  if (!DB.argosy) return '';
+  for (let land = 0; land < DB.argosy.rare.length; land++) {
+    const r = DB.argosy.rare[land].find(x => !Array.isArray(x) && x.u === u);
+    if (r) return [N(DB.argosy.lands[land].n), `${r.price} pt`, condText(r.c)].filter(Boolean).join(' · ');
+  }
+  return '';
+}
+function ccUnlockShort(m) {
+  const u = m.unlock;
+  if (u.start) return T.ccStart;
+  if (u.story) return T.ccStory;
+  if (u.argosy) return T.argosy;
+  return T.ccRequest + ' · ' + condText(u.req.c);
+}
+function ccUnlock(m) {
+  const C = DB.chacha, u = m.unlock;
+  if (u.start) return `<div class="note">${T.ccStartMask}</div>`;
+  if (u.story) return `<div class="note">${T.ccStoryMask}</div>`;
+  if (u.argosy) return `<div class="note">${T.ccArgosyMask}</div><div class="list">` + row({ h: '#/argosy/unlocks', icon: unlockIcon(), nm: esc(DB.argosy && DB.argosy.unlocks[u.argosy] ? N(DB.argosy.unlocks[u.argosy].n) : ''), sub: esc(argUnlockWhere(u.argosy)), cls: 'dense' }) + '</div>';
+  const reqRows = r => '<div class="list">' + (r.res ? row({ icon: gi('item'), nm: esc(T.resources), val: fmt(r.res), cls: 'dense' }) : '')
+    + r.items.map(([it, n]) => row({ h: href('item', it), icon: itemIcon(it), nm: iName(it), val: '×' + n, cls: 'dense' })).join('') + '</div>';
+  const r = u.req;
+  const avail = c => `<div class="list">` + row({ icon: gi('quest'), nm: esc(T.ccAvail), sub: esc(condText(c)), cls: 'dense' }) + '</div>';
+  let h = `<div class="note">${u.npc ? T.ccPotReq : T.ccReq}</div>` + avail(r.c) + reqRows(r);
+  for (const k of r.after) { const p = C.requests[k]; h += `<div class="note">${T.ccAfterReq}</div>` + avail(p.c) + reqRows(p); }
+  return h;
+}
+function viewChachaMask(i) {
+  const C = DB.chacha, m = C.masks[i]; if (!m) return notFound();
+  chrome({ title: N(m.n), back: true, active: 'chacha' });
+  const lvs = [0, 1, 2, 3, 4, 5], sgn = v => v > 0 ? '+' + v : v < 0 ? '−' + (-v) : '0';
+  const modRow = ([k, v]) => [T.ccMod[k], ...v.map(x => k === 2 ? sgn(Math.round(x * 5)) + '%' : k === 3 ? sgn(x) : sgn(x) + '%')];
+  const rows = [[T.ccMasteryPts, ...C.mastery.map(fmt)], [T.ccSlots, ...m.slots], ...m.mods.map(modRow)];
+  if (i === 1) rows.push([T.ccLampTime, ...C.lamp.map(s => s + ' s')]);
+  if (i === 2) rows.push([T.ccAirOn, ...C.ancient.map(p => p[0] + ' s')], [T.ccRest, ...C.ancient.map(p => p[1] + ' s')]);
+  if (i === 4) rows.push([iName(26), ...C.grill.map(g => g[0] + '%')], [iName(27), ...C.grill.map(g => g[1] + '%')], [iName(28), ...C.grill.map(g => g[2] + '%')], [T.ccGrillWait, ...C.grill.map(g => g[3] + ' min')]);
+  if (i === 5) rows.push([T.ccMarkOn, ...C.fluffy.map(p => p[0] + ' s')], [T.ccRest, ...C.fluffy.map(p => p[1] + ' s')]);
+  if (i === 3) rows.push([T.ccPotStage, ...lvs.map(l => Math.min(l + 1, 4) + 2)]); // fn_802D89D4: lists 0..min(level+1, 4) go on to the next
+  let h = `<div class="titlebar"><div><div class="nm">${esc(N(m.n))}</div><div class="sub">${esc(T.ccSpecialShort[i])}</div></div></div>`
+    + `<div class="desc">${esc(N(m.d).replace(/-\n/g, '').replace(/\s*\n\s*/g, ' '))}</div>`
+    + secH(T.ccHowGet) + ccUnlock(m)
+    + secH(T.ccWhat) + `<div class="note">${T.ccSpecial[i]}</div>`
+    + '<div class="props">' + prop(T.ccGather, m.gather + '%') + prop(T.ccGain, '×' + m.gain) + '</div>'
+    + secH(T.ccByMastery) + `<div class="tbl"><table class="dmg cc"><thead><tr><th class="ef">${T.ccMasteryLv}</th>${lvs.map(l => `<th>${l + 1}</th>`).join('')}</tr></thead><tbody>`
+    + rows.map(([k, ...v]) => `<tr><td class="ef">${k}</td>${v.map(x => `<td>${x}</td>`).join('')}</tr>`).join('') + '</tbody></table></div>';
+  if (i === 3) h += secH(T.ccPotChain) + `<div class="note">${T.ccPotNote}</div>` + secH(T.ccPotIn, C.pot[0].length) + '<div class="list">'
+    + C.pot[0].map(it => row({ h: href('item', it), icon: itemIcon(it), nm: iName(it), cls: 'dense' })).join('') + '</div>'
+    + C.pot.slice(1).map((l, k) => secH(T.ccPotStageN(k + 2)) + '<div class="list">' + [0, 1, 2, 3, 4].map(c => row({ icon: itemIcon(l[c * 2]),
+      nm: [l[c * 2], l[c * 2 + 1]].map(it => `<a href="${href('item', it)}">${iName(it)}</a>`).join(' / '), sub: esc(T.ccPotCat(c + 1)), cls: 'dense' })).join('') + '</div>').join('');
+  render(h);
+}
 // ----- farm (village)
 function viewFarm(tab) {
   const F = DB.farm; if (!F) return notFound();
@@ -2456,6 +2618,7 @@ function route() {
     case 'fleet': viewFleet(a); break;
     case 'farm': viewFarm(a); break;
     case 'kitchen': viewKitchen(a); break;
+    case 'chacha': viewChacha(a, b); break;
     case 'shops': viewShops(a); break;
     case 'argosy': viewArgosy(a); break;
     case 'moga': viewMoga(a); break;
