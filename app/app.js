@@ -396,6 +396,9 @@ const KIND_ICON = { GS: 'sword', LS: 'sword', SnS: 'sword', Hammer: 'sword', Lan
 // or a village menu glyph (tools/disc/menuicons.js)
 const cellIcon = (ic, col, cls = 'ic') => { const u = iconURL(ic, col); return u ? `<img class="${cls}" src="${u}" alt="">` : `<img class="${cls}" src="${BLANK}" data-ic="${ic}:${col}" alt="">`; };
 const MI = DB.menuicons || {};
+// the Argosy's one-time unlocks: lb_barter_row_draw draws a once row with lb_item_cell_draw_layout8 and flags 0xC1, and
+// flag 1 makes lb_item_cell_draw_layout draw icon 0x22 of the item icon sheet (the "?" cell 34) in the menu colour, white
+const unlockIcon = (c = 'ic') => cellIcon(34, '#ffffff', c);
 const GI = {
   map: c => itemIcon(42, c), combo: c => itemIcon(575, c), item: c => itemIcon(13, c), quest: c => MI.quest ? `<img class="${c} px" src="${MI.quest}" alt="">` : itemIcon(109, c),
   decor: c => itemIcon(513, c), deco: c => itemIcon(447, c), skill: c => cellIcon(DB.items[174].ic, 0, c),
@@ -1859,7 +1862,7 @@ function viewArgosy(tab) {
     AR.lands.forEach((land, i) => {
       const L = AR.rare[i].filter(r => !Array.isArray(r)); if (!L.length) return;
       u += secH(N(land.n), L.length) + '<div class="list">' + L.map(r => { const x = AR.unlocks[r.u], need = r.need != null && AR.unlocks[r.need];
-        return row({ icon: gi('combo'), nm: esc(N(x.n)), sub: [esc(N(x.d).replace(/\n/g, ' ').replace(/- /g, '')), need ? `${T.argNeeds} ${esc(N(need.n))}` : '', esc(condText(r.c))].filter(Boolean).join(' · '), val: argPrice(1, r.price) }); }).join('') + '</div>';
+        return row({ icon: unlockIcon(), nm: esc(N(x.n)), sub: [esc(N(x.d).replace(/\n/g, ' ').replace(/- /g, '')), need ? `${T.argNeeds} ${esc(N(need.n))}` : '', esc(condText(r.c))].filter(Boolean).join(' · '), val: argPrice(1, r.price) }); }).join('') + '</div>';
     });
     return render(u);
   }
@@ -1872,7 +1875,7 @@ function viewArgosy(tab) {
       if (Array.isArray(r)) { const [id, a, b, c] = r, n = k ? a : 1, price = k ? b : a, cond = k ? c : b;
         h += row({ h: href('item', id), icon: itemIcon(id), nm: iName(id) + (n > 1 ? ` <small class="cnt">×${n}</small>` : ''), sub: sub(cond), val: argPrice(k, price), cls: 'dense' }); }
       else { const u = AR.unlocks[r.u], need = r.need != null && AR.unlocks[r.need];
-        h += row({ icon: gi('combo'), nm: `${esc(N(u.n))} <span class="badge">${esc(T.argUnlock)}</span>`,
+        h += row({ icon: unlockIcon(), nm: `${esc(N(u.n))} <span class="badge">${esc(T.argUnlock)}</span>`,
           sub: [esc(N(u.d).replace(/\n/g, ' ').replace(/- /g, '')), need ? `${T.argNeeds} ${esc(N(need.n))}` : '', sub(r.c)].filter(Boolean).join(' · '), val: argPrice(1, r.price) }); }
     }
     h += '</div>';
