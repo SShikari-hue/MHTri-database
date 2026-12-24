@@ -120,7 +120,7 @@ const T = {
   condStart: 'From the start', condCityStart: 'From the first visit', condCityEarly: 'Early in the city', condStory: 'Village story', condStoryEarly: n => `Village story, opening (stage ${n} of 6)`, condAfter: 'After', condAnyOf: (n, l) => `Any ${n} of: ${l}`,
   shopsNote: 'What each shop sells and when: the unlock condition of every row, from the game\'s shop tables. A condition is a set of progress flags; the quests that raise them come from the game\'s progression code (village: clearing key and urgent quests and some story scenes, city: the key quests of each band, its urgent quest and the hunter rank). In the city the weapons and armor are those of the Armory Clerk (online), in the village those of the Outfitter.',
   huntNote: 'After a free hunt in Moga Woods the monsters hunted and captured there are counted, and when you report the village pays Resources for them (the counts stop at 99). Large monsters pay one amount when hunted and another when captured; small monsters pay per kill. Tap a monster for what it drops there.',
-  argosy: 'Argosy', argGoods: 'Goods', argPayTrade: 'Trade value', argPayRare: 'Rare Trade value', argWantable: 'can be wanted (×1.5)', argUnlock: 'Unlocks once', argNeeds: 'needs',
+  argosy: 'Argosy', argGoods: 'Goods', argPayTrade: 'Trade value', argPayRare: 'Rare Trade value', argWantable: 'can be wanted (×1.5)', argUnlock: 'Unlocks once', argUnlocks: 'Unlocks', moga: 'Moga Woods', mogaNote: 'Moga Woods free hunt: what the village pays in Resources for each monster hunted there (large monsters one amount when hunted, another when captured; small monsters per kill, the counts stopping at 99) and what each kill rolls there, sent to the village with the hunt\'s spoils. Small monsters marked with a condition join the pay list only from that point of the story (the shops\' progress flags, named here by the quests that raise them). Hunt pay: lb_goods_sale_list_build; drops: em_set_kill_record (tools/disc/shops.js, argosy.js).', argUnlocksNote: 'Everything the Rare Trade unlocks once instead of selling an item: each one is bought a single time, then it leaves the list. With the land that offers it, its price in Rare Trade commodities, when it appears and the unlock it needs first.', argNeeds: 'needs',
   argNote: 'The Argosy stays in the village 4 days, then sails for 4–5, 5–7 or 6–9 days when it stops in one, two or three lands; a Voyage Aid handed over shortens the absence (%a). Request Stopovers picks the lands; each one opens with the progress shown under its name. Each land has its own offers in both trades.',
   argTradeNote: 'Trade: pay with the goods of the Goods tab. An offer costs its base price (shown) at a rate rolled for every offer at each visit: 80 %, 100 % or 120 % (usually 10, 80 and 10 in a hundred; in three visits out of ten 30, 60 and 10). One to four goods are wanted at each visit and count 150 %.',
   argRareNote: 'Rare Trade: fixed prices, paid with the rare goods of the Goods tab. The rows marked “%u” are not items: the trade unlocks them once (fleet boats, pig costumes, Smithy codices, Cha-Cha tomes, dances, a mask).',
@@ -431,7 +431,7 @@ const ARMOR_SER = {}; for (const s of DB.series) for (const p of s.p) ARMOR_SER[
 
 // ---------------------------------------------------------------- chrome: toolbar, drawer, tabs
 const NAV = [
-  ['monsters', 'mon'], ['weapons', 'g:weapon'], ['armor', 'g:armor'], ...(DB.quests ? [['quests', 'g:quest']] : []), ['items', 'g:item'], ...(DB.combos ? [['combos', 'g:combo']] : []), ...(DB.gathering ? [['locations', 'g:map']] : []), ['decos', 'g:deco'], ['skills', 'g:skill'], ['asb', 'g:asb'], ['setsearch', 'search'], ...(DB.charms ? [['talismans', 'g:talisman']] : []), ...(DB.decor ? [['decor', 'g:decor']] : []), ...(DB.fleet ? [['fleet', 'g:fleet']] : []), ...(DB.farm ? [['farm', 'g:farm']] : []), ...(DB.kitchen ? [['kitchen', 'g:kitchen']] : []), ...(DB.shops ? [['shops', 'g:item']] : []), ...(DB.argosy ? [['argosy', 'g:fleet']] : []), ...(DB.awards ? [['awards', 'g:award']] : []), ['bowgun', 'g:bowgun'], ['wishlists', 'bookmark'],
+  ['monsters', 'mon'], ['weapons', 'g:weapon'], ['armor', 'g:armor'], ...(DB.quests ? [['quests', 'g:quest']] : []), ['items', 'g:item'], ...(DB.combos ? [['combos', 'g:combo']] : []), ...(DB.gathering ? [['locations', 'g:map']] : []), ['decos', 'g:deco'], ['skills', 'g:skill'], ['asb', 'g:asb'], ['setsearch', 'search'], ...(DB.charms ? [['talismans', 'g:talisman']] : []), ...(DB.decor ? [['decor', 'g:decor']] : []), ...(DB.fleet ? [['fleet', 'g:fleet']] : []), ...(DB.farm ? [['farm', 'g:farm']] : []), ...(DB.kitchen ? [['kitchen', 'g:kitchen']] : []), ...(DB.shops ? [['shops', 'g:item']] : []), ...(DB.argosy ? [['argosy', 'g:fleet']] : []), ...(DB.shops && DB.shops.huntPay ? [['moga', 'g:map']] : []), ...(DB.awards ? [['awards', 'g:award']] : []), ['bowgun', 'g:bowgun'], ['wishlists', 'bookmark'],
   '-', ['settings', 'tune'], ['about', 'info'],
 ];
 function drawerIcon(k) {
@@ -1802,6 +1802,20 @@ function mwBlock(m) {
     h += secH(mwHow(d.large, k)) + '<div class="list">' + list.map(([it, ch]) => row({ h: href('item', it), icon: itemIcon(it), nm: iName(it), val: ch + '%', cls: 'dense' })).join('') + '</div>';
   return h;
 }
+// ----- Moga Woods section: hunt pay and kill drops of every target, as the 3U database shows its Moga Woods
+function viewMoga(tab) {
+  if (!SH || !SH.huntPay) return notFound();
+  const tabs = [['large', T.large], ['small', T.small]];
+  if (!tabs.some(t => t[0] === tab)) tab = 'large';
+  chrome({ title: T.moga, top: true, tabs, tab, base: '#/moga', active: 'moga' });
+  const drops = d => d ? [[0, d.row], [1, d.alt || []]].filter(([, l]) => l.length).map(([k, l]) => `<div class="sec mini">${esc(mwHow(d.large, k))}</div><div class="list">`
+    + l.map(([it, ch]) => row({ h: href('item', it), icon: itemIcon(it), nm: iName(it), val: ch + '%', cls: 'dense' })).join('') + '</div>').join('') : '';
+  const H = SH.huntPay;
+  const body = tab === 'large'
+    ? H.large.map(([id, a, b]) => MON[id] ? '<div class="list">' + row({ h: href('monster', id, 'moga'), icon: monIcon(MON[id]), nm: esc(N(MON[id].n)), sub: `${T.hunted} ${fmt(a)} · ${T.captured} ${fmt(b)}`, val: `${fmt(a)} / ${fmt(b)}<small>${T.resUnit}</small>` }) + '</div>' + drops(mwDrop(id)) : '').join('')
+    : H.small.map(([id, z, c]) => MON[id] ? '<div class="list">' + row({ h: href('monster', id, 'moga'), icon: monIcon(MON[id]), nm: esc(N(MON[id].n)), sub: c ? esc(condText(c)) : esc(T.condStart || ''), val: `${fmt(z)}<small>${T.resUnit} ${T.perKill}</small>` }) + '</div>' + drops(mwDrop(id)) : '').join('');
+  render(`<div class="note">${T.mogaNote}</div>${body}`);
+}
 function mwBlockFor(it) {
   if (!it.mw || !AR) return '';
   const seen = new Set(), rows = [];
@@ -1821,13 +1835,22 @@ function argosyBlockFor(it) {
 }
 function viewArgosy(tab) {
   if (!AR) return notFound();
-  const tabs = [['trade', N(AR.trades[0])], ['rare', N(AR.trades[1])], ['goods', T.argGoods]];
+  const tabs = [['trade', N(AR.trades[0])], ['rare', N(AR.trades[1])], ['unlocks', T.argUnlocks], ['goods', T.argGoods]];
   if (!tabs.some(t => t[0] === tab)) tab = 'trade';
   chrome({ title: T.argosy, top: true, tabs, tab, base: '#/argosy', active: 'argosy' });
   const aids = AR.aids.map(([id, d]) => `${iName(id)} −${d} ${d > 1 ? T.days : T.days.replace(/s$/, '')}`).join(', ');
   if (tab === 'goods') return render(`<div class="note">${T.argGoodsNote}</div>`
     + secH(`${T.argGoods} · ${N(AR.trades[0])}`) + '<div class="list">' + AR.payTrade.map(([id, v, w]) => row({ h: href('item', id), icon: itemIcon(id), nm: iName(id), sub: w ? esc(T.argWantable) : '', val: v + '<small>pt</small>', cls: 'dense' })).join('') + '</div>'
     + secH(`${T.argGoods} · ${N(AR.trades[1])}`) + '<div class="list">' + AR.payRare.map(([id, v]) => row({ h: href('item', id), icon: itemIcon(id), nm: iName(id), val: argPrice(1, v), cls: 'dense' })).join('') + '</div>');
+  if (tab === 'unlocks') { // the "once" rows of the Rare Trade lists, by land
+    let u = `<div class="note">${T.argUnlocksNote}</div>`;
+    AR.lands.forEach((land, i) => {
+      const L = AR.rare[i].filter(r => !Array.isArray(r)); if (!L.length) return;
+      u += secH(N(land.n), L.length) + '<div class="list">' + L.map(r => { const x = AR.unlocks[r.u], need = r.need != null && AR.unlocks[r.need];
+        return row({ icon: gi('combo'), nm: esc(N(x.n)), sub: [esc(N(x.d).replace(/\n/g, ' ').replace(/- /g, '')), need ? `${T.argNeeds} ${esc(N(need.n))}` : '', esc(condText(r.c))].filter(Boolean).join(' · '), val: argPrice(1, r.price) }); }).join('') + '</div>';
+    });
+    return render(u);
+  }
   const k = tab === 'rare' ? 1 : 0;
   let h = `<div class="note">${T.argNote.replace('%a', aids)}</div><div class="note">${k ? T.argRareNote.replace('%u', T.argUnlock) : T.argTradeNote}</div>`;
   AR.lands.forEach((land, i) => {
@@ -2261,6 +2284,7 @@ function route() {
     case 'kitchen': viewKitchen(); break;
     case 'shops': viewShops(a); break;
     case 'argosy': viewArgosy(a); break;
+    case 'moga': viewMoga(a); break;
     case 'awards': viewAwards(); break;
     case 'award': viewAward(a); break;
     case 'wishlists': viewWishlists(); break;
