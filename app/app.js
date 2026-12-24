@@ -597,7 +597,7 @@ const GI = {
   talisman: c => itemIcon(440, c), award: c => DB.awards && DB.awards[22] ? awIcon(DB.awards[22], c) : svg('award', c),
   fleet: c => MI.fleet ? `<img class="${c} glyph" src="${MI.fleet}" alt="">` : svg('map', c),
   kitchen: c => itemIcon(432, c),
-  chacha: c => itemIcon(438, c),
+  chacha: c => DB.maskicons ? `<img class="${c}" src="${DB.maskicons.icon}" alt="">` : itemIcon(438, c),
   farm: c => MI.farm ? `<img class="${c} glyph" src="${MI.farm}" alt="">` : svg('bag', c),
   hr: c => MI.star ? `<img class="${c}" src="${MI.star}" alt="">` : svg('star', c),
 };
@@ -2148,7 +2148,7 @@ function viewChacha(tab, sub) {
   const tbl = (head, rows) => `<div class="tbl"><table class="dmg cc"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>`
     + rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('') + '</tbody></table></div>';
   if (tab === 'masks') return render(`<div class="note">${T.ccMasksNote}</div>` + '<div class="list">' + C.masks.map((m, i) => row({
-    h: '#/chacha/mask/' + i, icon: ccIcon(), nm: esc(N(m.n)), sub: esc(T.ccSpecialShort[i]) + ' · ' + esc(ccUnlockShort(m)), cls: 'dense' })).join('') + '</div>'
+    h: '#/chacha/mask/' + i, icon: ccIcon(i), nm: esc(N(m.n)), sub: esc(T.ccSpecialShort[i]) + ' · ' + esc(ccUnlockShort(m)), large: true })).join('') + '</div>'
     + secH(T.ccMastery) + `<div class="note">${T.ccMasteryNote}</div>` + tbl([T.ccMasteryLv, T.ccMasteryPts], C.mastery.map((p, i) => [i + 1, fmt(p)])));
   if (tab === 'abilities') {
     const learn = s => s.learn.map(([k, a]) => k === 'start' ? T.ccStart : k === 'lv' ? `${T.ccLevel} ${a}`
@@ -2186,7 +2186,8 @@ function viewChacha(tab, sub) {
     + `<div class="note">${T.ccBadMeat(C.badMeat.map(iName).join(', '))}</div>`
     + secH(T.ccBehave) + `<div class="note">${T.ccBehaveNote}</div>`);
 }
-const ccIcon = () => gi('chacha');
+// each Mask drawn from its own model (tools/disc/maskicons.js); the menu entry and the Dances show the Acorn Mask, Cha-Cha's own
+const ccIcon = (i, c = 'ic') => DB.maskicons && i != null ? `<img class="${c}" src="${DB.maskicons.masks[i]}" alt="">` : gi('chacha', c);
 // where the Argosy offers a one-time unlock: land, price, condition
 function argUnlockWhere(u) {
   if (!DB.argosy) return '';
@@ -2227,7 +2228,7 @@ function viewChachaMask(i) {
   if (i === 4) rows.push([iName(26), ...C.grill.map(g => g[0] + '%')], [iName(27), ...C.grill.map(g => g[1] + '%')], [iName(28), ...C.grill.map(g => g[2] + '%')], [T.ccGrillWait, ...C.grill.map(g => g[3] + ' min')]);
   if (i === 5) rows.push([T.ccMarkOn, ...C.fluffy.map(p => p[0] + ' s')], [T.ccRest, ...C.fluffy.map(p => p[1] + ' s')]);
   if (i === 3) rows.push([T.ccPotStage, ...lvs.map(l => Math.min(l + 1, 4) + 2)]); // fn_802D89D4: lists 0..min(level+1, 4) go on to the next
-  let h = `<div class="titlebar"><div><div class="nm">${esc(N(m.n))}</div><div class="sub">${esc(T.ccSpecialShort[i])}</div></div></div>`
+  let h = `<div class="titlebar">${ccIcon(i, 'ic cc-mask')}<div><div class="nm">${esc(N(m.n))}</div><div class="sub">${esc(T.ccSpecialShort[i])}</div></div></div>`
     + `<div class="desc">${esc(N(m.d).replace(/-\n/g, '').replace(/\s*\n\s*/g, ' '))}</div>`
     + secH(T.ccHowGet) + ccUnlock(m)
     + secH(T.ccWhat) + `<div class="note">${T.ccSpecial[i]}</div>`

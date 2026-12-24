@@ -357,3 +357,4 @@ table.dmg.cc-mx td small { display: block; color: var(--text2); font-size: 11px;
 .li.cc-ab { padding: 8px 16px; }
 .li.cc-ab .cc-desc { font-style: italic; }
 .li.cc-ab .cc-learn a { color: inherit; }
+.titlebar .ic.cc-mask { width: 96px; height: 96px; }
