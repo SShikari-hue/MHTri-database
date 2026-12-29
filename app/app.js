@@ -2425,6 +2425,8 @@ function renderSearch(q) {
   if (aws.length) res.push(secH(T.awards) + aws.map(x => row({ h: href('award', x.id), icon: awIcon(x), nm: esc(N(x.n)), sub: esc(awCond(x)) })).join(''));
   const sk = DB.skills[lang].map((n, i) => [i, n]).filter(([i]) => i > 0 && LANGS.some(l => (DB.skills[l][i] || '').toLowerCase().includes(q)));
   if (sk.length) res.push(secH(T.skills) + sk.map(([i, n]) => row({ h: href('skill', i), nm: esc(n) })).join(''));
+  const ks = DB.kitchen ? DB.kitchen.skills.filter(s => hit(s.n)) : [];
+  if (ks.length) res.push(secH(T.kitchen) + ks.map(s => row({ h: '#/kitchen/' + s.id, icon: GI.kitchen('ic'), nm: esc(N(s.n)), sub: esc(T.ksEff[s.id] || '') })).join(''));
   render(res.length ? '<div class="list">' + res.join('') + '</div>' : `<div class="empty">${T.noResults}</div>`);
 }
 function viewSearch() {
