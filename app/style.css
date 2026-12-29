@@ -63,8 +63,10 @@ img { image-rendering: auto; }
 /* ---------- drawer (NavigationView) ---------- */
 #scrim { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 40; }
 #drawer { position: fixed; top: 0; bottom: 0; left: 0; width: min(304px, 84vw); z-index: 41; background: #fff; overflow-y: auto;
-  transform: translateX(-105%); transition: transform .22s ease; box-shadow: 0 0 16px rgba(0,0,0,.35); }
+  transform: translateX(-105%); transition: transform .22s ease, visibility 0s .22s; box-shadow: 0 0 16px rgba(0,0,0,.35);
+  visibility: hidden; } /* hidden when closed: away from the left edge (wide screens) it would still show */
 #drawer.open { transform: none; }
+#drawer.open, #drawer.drag { visibility: visible; transition: transform .22s ease; }
 #drawer-head { height: calc(160px + var(--sat)); position: relative; overflow: hidden; background: linear-gradient(160deg, var(--light-primary), var(--primary) 55%, var(--primary-dark)); }
 #drawer-head img { position: absolute; right: -40px; bottom: -6px; height: 150px; opacity: .9; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
 #drawer-head .t { position: absolute; left: 16px; bottom: 14px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
@@ -266,11 +268,13 @@ input, select, textarea { font-size: max(16px, 1em); } /* iOS zooms into inputs 
 @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
   html, body { background: var(--bg); }
   #app { max-width: none; box-shadow: none; }
+  #drawer { left: 0; }
   #fab { right: calc(16px + var(--sar)); }
   #snack { max-width: calc(100% - 32px); }
 }
 html.standalone, html.standalone body { background: var(--bg); }
 html.standalone #app { max-width: none; box-shadow: none; }
+html.standalone #drawer { left: 0; }
 
 /* touch ripple (Material) */
 .rip-host { position: relative; overflow: hidden; }
