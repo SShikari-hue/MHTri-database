@@ -214,6 +214,7 @@ if (X.quests) {
   const Q = X.quests;
   DB.maps = Q.maps; DB.hpScale = Q.hpScale; DB.quests = Q.quests;
   DB.defScale = Q.defScale; DB.angerDef = Q.angerDef;
+  for (const m of DB.monsters) if (Q.weakHP && Q.weakHP[m.id]) m.weak = Q.weakHP[m.id];  // [weak %, capture %]
   // data00 block 5 table 0 order (checked against the texts)
   const ECO = ['Aptonoth', 'Kelbi', 'Epioth', 'Popo', 'Bnahabra', 'Altaroth', 'Felyne', 'Melynx', 'Fish', 'Giggi', 'Jaggi', 'Jaggia', 'Baggi',
     'Ludroth', 'Uroktor', 'Delex', 'Rhenoplos', 'Great Jaggi', 'Great Baggi', 'Barroth', 'Uragaan', 'Qurupeco', 'Rathian', 'Rathalos', 'Diablos',

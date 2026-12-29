@@ -28,7 +28,7 @@ const T = {
   lr: 'Low Rank',
   hr: 'High Rank',
   status: 'Status',
-  traps: 'Traps',
+  traps: 'Traps', capAt: 'Capturable at Health', weakAt: 'Limps at Health', weakNote: 'Share of the monster\'s maximum Health, the same in every quest: at or below the first value it can be captured in a trap or while paralysed, and Capture Guru makes its map icon flash (em_motion_window_ck); at or below the second it turns weak, limps, loses stamina half as fast and heads off to rest (em_mot_finished_ck, em_area_break_ck). The game sets them by the monster\'s class (emXXX_data +0x0D): 30 % / 40 %, 20 % / 25 %, 18 % / 23 % or 15 % / 20 %.',
   breaks: 'Breakable parts',
   hp: 'HP',
   hpBase: 'Base HP',
@@ -435,7 +435,7 @@ const T = {
     186: 'Stamina spent on evading, guarding and so on ×0.5.',
     187: 'Stamina spent ×1.2 (×0.9 with Felyne Black Belt).', 188: 'Stamina spent ×1.35 (×1.01 with Felyne Black Belt).',
     189: 'Capture rewards: 3 rows instead of 2 (one more with two monsters).',
-    190: 'The monster\'s icon on the map flashes when it can be captured.',
+    190: 'The monster\'s icon on the map flashes when it can be captured, that is when its Health is at or below its capture share (the Capturable row on the monster pages; em_motion_window_ck).',
     191: 'Gauges fill 20 % faster (Long Sword spirit, Switch Axe phial) and charges take 20 % fewer frames.',
     192: 'Gauges fill 20 % slower and charges take 20 % more frames.',
     193: 'Underwater the oxygen gauge drops every 256 frames instead of every 128 (half as fast).',
@@ -796,6 +796,10 @@ function ailBlock(m) {
   }
   return secH(T.status) + h + '</tbody></table></div>';
 }
+function weakBlock(m) {
+  if (!m.weak) return '';
+  return `<div class="props">${prop(T.capAt, m.weak[1] + '%')}${prop(T.weakAt, m.weak[0] + '%')}</div><div class="note">${T.weakNote}</div>`;
+}
 function trapBlock(m) {
   const TR = m.traps;
   if (!TR || (!TR.pit && !TR.shock)) return '';
@@ -1064,7 +1068,7 @@ function viewMonster(id, tab) {
   }
   chrome({ title: N(m.n), tabs, tab, base: href('monster', id), active: 'monsters' });
   if (tab === 'summary') render(`<div class="titlebar"><img class="ic" src="${m.icon}" alt=""><div><div class="nm">${esc(N(m.n))}</div></div></div>`
-    + (m.img ? `<div class="hero"><img src="${m.img}" alt=""></div>` : '') + (m.eco ? `<div class="desc">${esc(N(m.eco))}</div>` : '') + (m.small ? '' : hpBlock(m) + ailBlock(m)) + trapBlock(m) + breakBlock(m));
+    + (m.img ? `<div class="hero"><img src="${m.img}" alt=""></div>` : '') + (m.eco ? `<div class="desc">${esc(N(m.eco))}</div>` : '') + (m.small ? '' : hpBlock(m) + ailBlock(m)) + trapBlock(m) + weakBlock(m) + breakBlock(m));
   else if (tab === 'damage') { render(dmgBlock(m)); wireZones(m); }
   else if (tab === 'best') viewBestWeapons(m);
   else render(m.rew ? monRewards(m, tab) : monMaterials(m, tab === 'lr' ? 'LR' : 'HR'));

@@ -117,7 +117,7 @@ const tables = [0, 1, 2, 3, 4].map(i => em.ptr(nando + i * 4));
 // The same 0x1C-byte rank record (EmRankRecord, em_rank_rec_get) holds at +0x08 the damage rate em_damage_bonus_apply
 // multiplies every hit by (the quest's "defense"); in the anger mode em_shell_rate_init scales it by the anger table's
 // rate (EnemyExtraData +0x28 -> EmAngerTable +0x0C).
-const hpScale = {}, defScale = {}, angerDef = {};
+const hpScale = {}, defScale = {}, angerDef = {}, weakHP = {};
 for (const id of new Set(quests.flatMap(q => q.mons.map(m => m.em)))) {
   const e = em.exports[`em${String(id).padStart(3, '0')}_data`];
   if (e == null) continue;
@@ -126,10 +126,20 @@ for (const id of new Set(quests.flatMap(q => q.mons.map(m => m.em)))) {
   defScale[id] = Array.from({ length: 61 }, (_, l) => +em.b.readFloatBE(t + l * 0x1C + 8).toFixed(4));
   const x = em.ptr(e + 0xA0), a = x != null ? em.ptr(x + 0x28) : null;
   if (a != null) angerDef[id] = +em.b.readFloatBE(a + 0x0C).toFixed(4);
+  // Weak and capture Health share (em_common.cpp): em_mot_finished_ck = "Health <= base" (the monster turns weak:
+  // half stamina loss, em_area_break_ck sends it to its rest area), em_motion_window_ck = "Health <= base + pad" with a
+  // tranquilizer limit (EnemyExtraData +0x48, 150) - the check behind Capture Guru's flashing icon and, through
+  // em_ailment8_window_ck, the capture in a trap or paralysis. base by the monster's class byte emXXX_data +0x0D
+  // (em_mot_window_base_get: <=1 0.3, 2 0.2, 3 0.18, else 0.15), pad 0.1 for class <= 1, else 0.05 (.sdata2).
+  const tq = x != null ? em.ptr(x + 0x48) : null;
+  if (tq != null && em.b.readInt16BE(tq) > 0) {
+    const c = em.b[e + 0x0D], base = c <= 1 ? 0.3 : c <= 2 ? 0.2 : c <= 3 ? 0.18 : 0.15;
+    weakHP[id] = [Math.round(base * 100), Math.round((base + (c <= 1 ? 0.1 : 0.05)) * 100)];
+  }
 }
 
 writeJson('quests', {
   maps: tbl(4, 11), monNames: tbl(4, 64), classes: tbl(4, 65), ecology: tbl(5, 0).map(o => Object.fromEntries(Object.entries(o).map(([l, s]) => [l, s.replace(/-\n/g, '').replace(/\s*\n\s*/g, ' ')]))),
-  hpScale, defScale, angerDef, quests,
+  hpScale, defScale, angerDef, weakHP, quests,
 });
 console.log('quests', quests.length, Object.fromEntries(FILES.map(([, r]) => [r, quests.filter(q => q.reg === r).length])));
