@@ -597,7 +597,7 @@ const GI = {
   talisman: c => itemIcon(440, c), award: c => DB.awards && DB.awards[22] ? awIcon(DB.awards[22], c) : svg('award', c),
   fleet: c => MI.fleet ? `<img class="${c} glyph" src="${MI.fleet}" alt="">` : svg('map', c),
   kitchen: c => itemIcon(432, c),
-  chacha: c => DB.maskicons ? `<img class="${c}" src="${DB.maskicons.icon}" alt="">` : itemIcon(438, c),
+  chacha: c => MI.chacha ? `<img class="${c}" src="${MI.chacha}" alt="">` : DB.maskicons ? `<img class="${c}" src="${DB.maskicons.icon}" alt="">` : itemIcon(438, c),
   farm: c => MI.farm ? `<img class="${c} glyph" src="${MI.farm}" alt="">` : svg('bag', c),
   hr: c => MI.star ? `<img class="${c}" src="${MI.star}" alt="">` : svg('star', c),
 };
@@ -2190,7 +2190,8 @@ function viewChacha(tab, sub) {
     + `<div class="note">${T.ccBadMeat(C.badMeat.map(iName).join(', '))}</div>`
     + secH(T.ccBehave) + `<div class="note">${T.ccBehaveNote}</div>`);
 }
-// each Mask drawn from its own model (tools/disc/maskicons.js); the menu entry and the Dances show the Acorn Mask, Cha-Cha's own
+// each Mask drawn from its own model (tools/disc/maskicons.js); the menu entry shows the game's 2D drawing of Cha-Cha
+// (tools/disc/menuicons.js, MI.chacha), the Dances the Acorn Mask, Cha-Cha's own
 const ccIcon = (i, c = 'ic') => DB.maskicons && i != null ? `<img class="${c}" src="${DB.maskicons.masks[i]}" alt="">` : gi('chacha', c);
 // where the Argosy offers a one-time unlock: land, price, condition
 function argUnlockWhere(u) {

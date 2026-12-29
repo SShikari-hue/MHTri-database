@@ -26,6 +26,9 @@
 //   layout sprites come from com_data.rso lsp_data: 0x24-byte _SPR_DATA_ records, +0x12 texture slot, +0x14/+0x18 uv, +0x1C RGBA tint).
 //     Texture slots follow main.dol's name list: 0 icon, 1 icon01, 2 icon_m, 3-6 waku00-03, 7-9 menu00-02; the
 //     award icons' sprite 0xB5C (slot 1, v 160) and the active-skill diamond 0x623 (slot 7, menu00) check the order.
+//   chacha: Cha-Cha with the Acorn Mask, the 2D drawing of the online waiting screen (files/00/ec.tpl image 4, 256x256
+//     RGB5A3, loaded by 01/net_data.rso): two dance frames among leaves and notes; the first frame's figure is cut out
+//     as the connected shape at the centre of its box (77,9)-(164,111), with its soft edge, on a square
 // Usage: node tools/disc/menuicons.js --disc <extracted disc DATA dir>
 'use strict';
 const path = require('path');
@@ -90,6 +93,27 @@ if (!st) throw new Error('status icon tables not found in main.dol');
 const row0 = c => { const t = decode(icon.b, texInfo(icon.b, icon.tex.icon01), pltColors(icon.b, icon.plt.icon01)), px = Buffer.alloc(1600);
   for (let y = 0; y < 20; y++) t.px.copy(px, y * 80, (y * t.w + c * 20) * 4, (y * t.w + c * 20 + 20) * 4);
   return 'data:image/png;base64,' + png(20, 20, px).toString('base64'); };
+// one image of a TPL file (no palette formats only)
+const tplImage = (file, i) => {
+  const b = fsx.readFileSync(file); if (b.readUInt32BE(0) !== 0x0020AF30) throw new Error('not a TPL: ' + file);
+  const io = b.readUInt32BE(b.readUInt32BE(8) + i * 8);
+  return decode(b, { h: b.readUInt16BE(io), w: b.readUInt16BE(io + 2), fmt: b.readUInt32BE(io + 4), data: b.readUInt32BE(io + 8) }, null);
+};
+// the connected shape (alpha > 25) nearest the centre of a box, with the soft pixels around it, on a transparent square
+const cutOut = (t, x0, y0, x1, y1) => {
+  const A = (x, y) => x >= 0 && y >= 0 && x < t.w && y < t.h ? t.px[(y * t.w + x) * 4 + 3] : 0, cx = (x0 + x1) >> 1, cy = (y0 + y1) >> 1;
+  let seed = null, best = Infinity;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (A(x, y) > 25 && (x - cx) ** 2 + (y - cy) ** 2 < best) { best = (x - cx) ** 2 + (y - cy) ** 2; seed = [x, y]; }
+  const on = new Uint8Array(t.w * t.h), st = [seed]; on[seed[1] * t.w + seed[0]] = 1;
+  while (st.length) { const [x, y] = st.pop(); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (A(X, Y) > 25 && !on[Y * t.w + X]) { on[Y * t.w + X] = 1; st.push([X, Y]); } } }
+  const keep = (x, y) => on[y * t.w + x] || (A(x, y) > 0 && [-1, 0, 1].some(dy => [-1, 0, 1].some(dx => on[(y + dy) * t.w + x + dx])));
+  let bx0 = t.w, by0 = t.h, bx1 = 0, by1 = 0;
+  for (let y = 0; y < t.h; y++) for (let x = 0; x < t.w; x++) if (on[y * t.w + x]) { bx0 = Math.min(bx0, x); by0 = Math.min(by0, y); bx1 = Math.max(bx1, x + 1); by1 = Math.max(by1, y + 1); }
+  bx0--; by0--; bx1++; by1++;
+  const w = bx1 - bx0, h = by1 - by0, s = Math.max(w, h), ox = (s - w) >> 1, oy = (s - h) >> 1, px = Buffer.alloc(s * s * 4);
+  for (let y = by0; y < by1; y++) for (let x = bx0; x < bx1; x++) if (x >= 0 && y >= 0 && keep(x, y)) t.px.copy(px, ((y - by0 + oy) * s + x - bx0 + ox) * 4, (y * t.w + x) * 4, (y * t.w + x) * 4 + 4);
+  return 'data:image/png;base64,' + png(s, s, px).toString('base64');
+};
 const out = {
   hit: [row0(1), row0(4), row0(7)],
   // app order: fire, water, thunder, ice, dragon (game types 1, 2, 3, 5, 4)
@@ -101,6 +125,7 @@ const out = {
   fleet: crop('v_c8_00', 873, 199, 62, 56),
   farm: crop('v_c8_00', 939, 200, 65, 54),
   star: crop('v_iro00', 1, 28, 26, 25),
+  chacha: cutOut(tplImage(path.join(disc, 'files/00/ec.tpl'), 4), 77, 9, 164, 111),
 };
 writeJson('menuicons', out);
 console.log('menu icons', Object.keys(out).join(', '));

@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Cha-Cha's Masks as pictures -> data/maskicons.json (SVG data URIs, by mask index; the build writes them to app/img)
-//   The game has no 2D art of the Masks (its Cha-Cha menu shows the 3D model), so each Mask is drawn here from its own
+//   The game has no 2D art of the Masks alone (its Cha-Cha menu shows the 3D model; the one 2D drawing, in 00/ec.tpl, is Cha-Cha wearing the Acorn Mask), so each Mask is drawn here from its own
 //   model on the disc: files/12/maskNN.brres (NN = the mask index of chacha.json: 00 Acorn ... 06 False Felyne), its
 //   MDL0 in bind pose with its base (_BM) texture, seen from the front and a little from the side, lit from the upper
 //   left, on a transparent ground, as flat-coloured triangles (see draw).
-//   icon: the same Acorn Mask (Cha-Cha's own, the one he starts with), for the Cha-Cha menu entry.
+//   icon: the same Acorn Mask (Cha-Cha's own, the one he starts with); the Cha-Cha menu entry uses it only when
+//   data/menuicons.json lacks the game's 2D drawing of Cha-Cha (menuicons.js, from 00/ec.tpl).
 // MDL0 v11 layout as in ~/Progetti/mhtri-hitzone/mesh.py: section offsets at +0x10 (0 defs, 1 bones, 2 positions, 5 uvs,
 //   8 materials, 10 polygons, 11 textures), polygon display lists with indexed attributes.
 // Usage: node tools/disc/maskicons.js --disc <extracted disc DATA dir>
