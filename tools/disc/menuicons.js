@@ -19,10 +19,10 @@
 //   hit: the damage kinds of the monster hitzone tables, icon01's top row of weapon-kind cells (atlas_icon_uv_get:
 //     20px, v 0): cut = column 1 (long sword), impact = column 4 (hammer), shot = column 7 (bowgun)
 //   quest: icon01 20px status cell 40 (atlas_cell20_uv_get: 12 a row from v 20), the parchment with the red seal,
-//     the icon the user picked for quests. questKill / questCap / questGather: the same parchment for the quest lists,
-//     its red seal kept (slay / hunt) or recoloured yellow (capture) or green (gather / deliver) with the three colours
-//     of MH3U's quest mark (npc_statusicon 255,255,102 / 105,191,132): Tri has no quest mark per kind, the colours are
-//     the app's, to match the MH3U Database
+//     the icon the user picked for quests. questKill / questGather: the same parchment for the quest lists, its red
+//     seal kept (slay / hunt) or recoloured green (gather / deliver, MH3U's quest mark colour npc_statusicon
+//     105,191,132; the colours are the app's). questCap: cell 29, the white sheet with the dashed tear line and the
+//     folded corner, the icon the game shows while a capture quest is taken (seen in game by the user)
 //   layout sprites come from com_data.rso lsp_data: 0x24-byte _SPR_DATA_ records, +0x12 texture slot, +0x14/+0x18 uv, +0x1C RGBA tint).
 //     Texture slots follow main.dol's name list: 0 icon, 1 icon01, 2 icon_m, 3-6 waku00-03, 7-9 menu00-02; the
 //     award icons' sprite 0xB5C (slot 1, v 160) and the active-skill diamond 0x623 (slot 7, menu00) check the order.
@@ -120,7 +120,7 @@ const out = {
   el: [0, 1, 2, 4, 3].map(t => cell20(st.e[t])),
   ail: { poison: cell20(st.a[0]), para: cell20(st.a[1]), sleep: cell20(st.a[2]), stun: cell20(7), exhaust: cell20(42) },
   quest: cell20(40),
-  questKill: cell20(40), questCap: reseal(cell20(40), [255, 255, 102]), questGather: reseal(cell20(40), [105, 191, 132]),
+  questKill: cell20(40), questCap: cell20(29), questGather: reseal(cell20(40), [105, 191, 132]),
   slot: sprite(0x8B8), slotFull: sprite(0x8BC), slotNone: sprite(0x8C2),
   fleet: crop('v_c8_00', 873, 199, 62, 56),
   farm: crop('v_c8_00', 939, 200, 65, 54),
