@@ -19,10 +19,11 @@
 //   hit: the damage kinds of the monster hitzone tables, icon01's top row of weapon-kind cells (atlas_icon_uv_get:
 //     20px, v 0): cut = column 1 (long sword), impact = column 4 (hammer), shot = column 7 (bowgun)
 //   quest: icon01 20px status cell 40 (atlas_cell20_uv_get: 12 a row from v 20), the parchment with the red seal,
-//     the icon the user picked for quests. questKill / questGather: the same parchment for the quest lists, its red
-//     seal kept (slay / hunt) or recoloured green (gather / deliver, MH3U's quest mark colour npc_statusicon
-//     105,191,132; the colours are the app's). questCap: cell 29, the white sheet with the dashed tear line and the
-//     folded corner, the icon the game shows while a capture quest is taken (seen in game by the user)
+//     the icon the user picked for quests. questKill / questCap / questGather: the quest mark the game draws over a
+//     hunter who has taken a quest (hud/lobby_hud.cpp move_work_draw): cell 29, the sheet with the dashed tear line
+//     and the folded corner (cell 30, the torn half, for a hunter who joined someone else's quest), tinted by the
+//     quest's mark (menu/menu_quest.cpp quest_board_accept, quests.js q.mark): F01010 red (slay / hunt), B4B4B4 grey
+//     (capture), 10F010 green (deliver); 4040F0 blue for arena challenges (flag 0x10, no disc quest has it)
 //   layout sprites come from com_data.rso lsp_data: 0x24-byte _SPR_DATA_ records, +0x12 texture slot, +0x14/+0x18 uv, +0x1C RGBA tint).
 //     Texture slots follow main.dol's name list: 0 icon, 1 icon01, 2 icon_m, 3-6 waku00-03, 7-9 menu00-02; the
 //     award icons' sprite 0xB5C (slot 1, v 160) and the active-skill diamond 0x623 (slot 7, menu00) check the order.
@@ -57,9 +58,10 @@ const sprite = id => {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const si = ((v0 + y) * t.w + u0 + x) * 4, di = (y * w + x) * 4; for (let k = 0; k < 3; k++) px[di + k] = t.px[si + k] * c[k] / 255; px[di + 3] = t.px[si + 3]; }
   return 'data:image/png;base64,' + png(w, h, px).toString('base64');
 };
-const cell20 = (c, name = 'icon01') => {
+const cell20 = (c, name = 'icon01', tint = null) => {   // tint: the vertex colour the game multiplies the cell by
   const t = decode(icon.b, texInfo(icon.b, icon.tex[name]), pltColors(icon.b, icon.plt[name])), u0 = (c % 12) * 20, v0 = (Math.floor(c / 12) + 1) * 20, px = Buffer.alloc(20 * 20 * 4);
   for (let y = 0; y < 20; y++) t.px.copy(px, y * 80, ((v0 + y) * t.w + u0) * 4, ((v0 + y) * t.w + u0 + 20) * 4);
+  if (tint) for (let i = 0; i < px.length; i += 4) for (let k = 0; k < 3; k++) px[i + k] = px[i + k] * tint[k] / 255;
   return 'data:image/png;base64,' + png(20, 20, px).toString('base64');
 };
 // recolour the red pixels of a cell (the seal: red well above green and blue) to colour c, keeping their shading
@@ -120,7 +122,8 @@ const out = {
   el: [0, 1, 2, 4, 3].map(t => cell20(st.e[t])),
   ail: { poison: cell20(st.a[0]), para: cell20(st.a[1]), sleep: cell20(st.a[2]), stun: cell20(7), exhaust: cell20(42) },
   quest: cell20(40),
-  questKill: cell20(40), questCap: cell20(29), questGather: reseal(cell20(40), [105, 191, 132]),
+  questKill: cell20(29, 'icon01', [0xF0, 0x10, 0x10]), questCap: cell20(29, 'icon01', [0xB4, 0xB4, 0xB4]),
+  questGather: cell20(29, 'icon01', [0x10, 0xF0, 0x10]),
   slot: sprite(0x8B8), slotFull: sprite(0x8BC), slotNone: sprite(0x8C2),
   fleet: crop('v_c8_00', 873, 199, 62, 56),
   farm: crop('v_c8_00', 939, 200, 65, 54),

@@ -1429,9 +1429,10 @@ const mapName = i => DB.maps ? N(DB.maps[i]) : '';
 const stars = n => '★'.repeat(n);
 const qRank = q => q.reg === 'a' || q.rank === 2 ? T.arena : q.rank === 1 ? T.hr : T.lr;
 const qRegion = q => q.reg === 'v' ? T.village : q.reg === 'c' ? T.city : q.reg === 'e' ? (q.kind === 'arena' ? T.onlineArena : T.eventQ) : T.arena;
-// quest kind from the first goal (tools/disc/quests.js tgt: it = item to deliver, em = monster, cap 1 = capture): the
-// quest parchment with its seal red (slay / hunt), yellow (capture) or green (gather / deliver), tools/disc/menuicons.js
-const qKind = q => { const t = q.tgt || {}; return t.it ? 'gather' : t.cap ? 'capture' : 'kill'; };
+// quest kind = the game's quest mark (tools/disc/quests.js q.mark, from menu_quest.cpp quest_board_accept: 1 deliver,
+// 2 capture, else slay / hunt), drawn as the game draws it over a hunter who took the quest: the sheet with the dashed
+// tear line in red, grey or green (tools/disc/menuicons.js)
+const qKind = q => q.mark === 1 ? 'gather' : q.mark === 2 ? 'capture' : 'kill';
 const Q_MARK = { kill: 'questKill', capture: 'questCap', gather: 'questGather' };
 const qMark = q => MI[Q_MARK[qKind(q)]] ? `<img class="ic px" src="${MI[Q_MARK[qKind(q)]]}" alt="" title="${esc(T['qk_' + qKind(q)])}">` : gi('quest');
 // the quest icon: its mark, then the large monsters of the quest side by side (none: the first goal, a small monster

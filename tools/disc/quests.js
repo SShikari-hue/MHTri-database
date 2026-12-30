@@ -7,6 +7,7 @@
 //     +0x19A client  +0x1C9 description  +0x314 3 monster slots (u8 em, -, -, u8 count, u8 level, u8 level roll)
 //     +0x330 3 goals (u32 kind, u16 target, u16 count; kind & 0xFF: 2 deliver item target, 1 hunt/slay em target,
 //            0x81 capture; the first goal gives the quest's icon target `tgt`, cap 1 = capture)  +0x348 fee  +0x34C reward  +0x350/+0x354 sub rewards
+//     +0x310 u32 flags (0x10 arena challenge; objective bits 2 deliver, 8, 1 slay, 4 capture: q.mark)
 //     +0x358 faint penalty  +0x35C HRP  +0x36C u16 rank (0 low, 1 high, 2 arena)
 //     +0x394 3 reward rows of 0x60: 8-byte goal copy, then {u16 item, u8 count, u8 chance} until item 0
 //   em_data.rso em_nando_tbl: 5 tables of 61 levels x 0x1C (f32 HP scale at +0), table picked by emXXX_data+0x0E
@@ -79,6 +80,10 @@ for (const [file, region] of FILES) {
     if (sid) { q.sup = supplyOf(sid, skind, q.rank); if (!q.sup.length) delete q.sup; }
     const gk = b.readUInt32BE(o + 0x330) & 0xFF, gt = b.readUInt16BE(o + 0x334);
     if (gt && gk === 2) q.tgt = { it: gt }; else if (gt && gk & 1) q.tgt = gk & 0x80 ? { em: gt, cap: 1 } : { em: gt };
+    // quest mark (menu/menu_quest.cpp quest_board_accept): flags +0x310 & 0x10 = arena challenge (mark 3, blue), else
+    // the objective code of quest_objective_get: & 2 deliver (1, green), & 8 (9), & 5 = 5 hunt (2), 1 slay (3), 4 capture
+    // only (4, grey); the mark is red for every code but 1 and 4
+    { const f = b.readUInt32BE(o + 0x310); q.mark = f & 0x10 ? 3 : f & 2 ? 1 : f & 8 ? 0 : (f & 5) === 4 ? 2 : 0; }
     if (!q.subA.en) { delete q.subA; }
     if (!q.subB.en) { delete q.subB; }
     quests.push(q);
