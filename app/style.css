@@ -67,11 +67,8 @@ img { image-rendering: auto; }
   visibility: hidden; } /* hidden when closed: away from the left edge (wide screens) it would still show */
 #drawer.open { transform: none; }
 #drawer.open, #drawer.drag { visibility: visible; transition: transform .22s ease; }
-#drawer-head { height: calc(160px + var(--sat)); position: relative; overflow: hidden; background: linear-gradient(160deg, var(--light-primary), var(--primary) 55%, var(--primary-dark)); }
-#drawer-head img { position: absolute; right: -40px; bottom: -6px; height: 150px; opacity: .9; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
-#drawer-head .t { position: absolute; left: 16px; bottom: 14px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
-#drawer-head .t b { display: block; font-size: 22px; font-weight: 500; }
-#drawer-head .t span { font-size: 13px; opacity: .85; }
+#drawer-head { padding: calc(16px + var(--sat)) 16px 16px; background: var(--primary-dark); }
+#drawer-head svg { display: block; width: 100%; height: auto; }
 #drawer-items { list-style: none; margin: 0; padding: 8px 0 calc(8px + var(--sab)); }
 #drawer-items li.sep { height: 1px; background: var(--divider); margin: 8px 0; }
 #drawer-items li.grp { height: 48px; line-height: 48px; padding: 0 16px; font-size: 14px; color: var(--text2); font-weight: 500; }
