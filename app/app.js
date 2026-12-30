@@ -98,6 +98,7 @@ const T = {
   sec: 's',
   every: 'every',
   aboutText: 'Unofficial offline database for Monster Hunter Tri (Wii, European release RMHP08). Every value comes from the PAL disc files, read with help from the community decompilation.',
+  repoText: 'Source code, data extraction tools and notes on how every value was found:', repoUrl: 'https://github.com/SShikari-hue/MHTri-database',
   styleText: 'Look and screen layout follow the Gathering Hall Studios apps (MHGU Database, MHWorld Database), open source projects under the MIT license.',
   legal: 'Fan project, not affiliated with Capcom. Monster Hunter and the monster names, icons and images are © CAPCOM.',
   dataVer: 'Data built on',
@@ -2463,7 +2464,9 @@ function viewSettings() {
 function viewAbout() {
   chrome({ title: T.about, top: true, active: 'about' });
   render(`<div class="titlebar"><img class="ic" src="icon.svg" alt=""><div><div class="nm">${T.app}</div><div class="sub">Monster Hunter Tri · RMHP08</div></div></div>`
-    + `<div class="desc">${esc(T.aboutText)}</div><div class="desc">${esc(T.styleText)}</div><div class="desc">${esc(T.legal)}</div>`
+    + `<div class="desc">${esc(T.aboutText)}</div>`
+    + `<div class="desc">${esc(T.repoText)} <a href="${T.repoUrl}" target="_blank" rel="noopener">${esc(T.repoUrl.replace('https://', ''))}</a></div>`
+    + `<div class="desc">${esc(T.styleText)}</div><div class="desc">${esc(T.legal)}</div>`
     + `<div class="note">${T.dataVer} ${DB.v}</div>`);
 }
 function setLang(l) {

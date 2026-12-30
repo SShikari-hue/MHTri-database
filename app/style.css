@@ -149,6 +149,7 @@ table.dmg tr.on td { background: #fff3e0; }
 .prop .v { font-size: 18px; color: var(--prop); margin-top: 2px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }  /* text_medium_value 18sp */
 .prop .v img { width: 20px; height: 20px; }
 .desc { background: #fff; padding: 12px 16px; font-size: 14px; line-height: 1.5; color: var(--text); border-bottom: 1px solid var(--divider); }
+.desc a { color: var(--light-primary); word-break: break-word; }
 
 /* ---------- tables (damage, ailments) ---------- */
 .tbl { overflow-x: auto; background: #fff; border-bottom: 1px solid var(--divider); }
