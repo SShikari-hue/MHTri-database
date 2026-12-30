@@ -362,3 +362,16 @@ table.dmg.cc-mx td small { display: block; color: var(--text2); font-size: 11px;
 .li.cc-ab .cc-desc { font-style: italic; }
 .li.cc-ab .cc-learn a { color: inherit; }
 .titlebar .ic.cc-mask { width: 96px; height: 96px; }
+
+/* ---------- wide screens: the drawer stays pinned on the left, the page fills the rest ---------- */
+@media (min-width: 960px) {
+  body { padding-left: 304px; }
+  #drawer, #drawer.open { left: 0; width: 304px; transform: none; visibility: visible; transition: none; box-shadow: none; border-right: 1px solid var(--divider); z-index: 30; }
+  #scrim { display: none; }
+  #fab { right: max(16px, calc((100vw - 304px) / 2 - 240px + 16px)); }
+  #snack { left: calc(50% + 152px); max-width: min(440px, calc(100% - 336px)); }
+}
+@media (min-width: 960px) and ((display-mode: standalone) or (display-mode: fullscreen) or (display-mode: minimal-ui)) {
+  #fab { right: calc(16px + var(--sar)); }
+}
+@media (min-width: 960px) { html.standalone #fab { right: calc(16px + var(--sar)); } }

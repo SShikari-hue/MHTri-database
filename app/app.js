@@ -641,6 +641,7 @@ function buildDrawer(active) {
     `<li><a href="#/${x[0]}" class="${x[0] === active ? 'on' : ''}"><span class="di">${drawerIcon(x[1])}</span>${T[x[0]]}</a></li>`).join('');
 }
 function openDrawer(open, fromBack) {
+  if (open && PINNED.matches) return;
   const was = $('#drawer').classList.contains('open');
   if (open && !was) overlayPush('drawer');
   if (!open && was && !fromBack) overlayPop();
@@ -669,6 +670,14 @@ function goBack() {
   navKind = 'back'; location.replace('#/' + (curActive || 'monsters'));
 }
 $('#nav-btn').onclick = () => isTop ? openDrawer(true) : goBack();
+// wide screens keep the drawer pinned on the left (style.css): no menu button on top-level pages, no edge drag
+const PINNED = matchMedia('(min-width: 960px)');
+function syncPinned() {
+  $('#nav-btn').hidden = isTop && PINNED.matches;
+  if (PINNED.matches && $('#drawer').classList.contains('open')) openDrawer(false);
+  $('#drawer').setAttribute('aria-hidden', String(!PINNED.matches && !$('#drawer').classList.contains('open')));
+}
+PINNED.addEventListener('change', syncPinned);
 $('#search-btn').onclick = () => { location.hash = '#/search'; };
 $('#search-close').onclick = () => goBack();
 let searchTimer;
@@ -683,6 +692,7 @@ function chrome({ title, top = false, tabs = null, tab = null, base = '', active
   fb.hidden = !fab;
   if (fab) { fb.innerHTML = svg(fab.icon); fb.onclick = fab.run; }
   $('#nav-btn').innerHTML = svg(top ? 'menu' : 'back');
+  syncPinned();
   $('#tb-title').textContent = title;
   document.title = title === T.app ? T.app : `${title} · ${T.app}`;
   const tb = $('#tabs');
@@ -2546,7 +2556,7 @@ document.addEventListener('touchmove', e => {
   if (!tx.mode) {
     if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
     if (Math.abs(dy) > Math.abs(dx)) { tx = null; return; }
-    tx.mode = tx.inDrawer ? 'close' : tx.edge && isTop ? 'open' : tx.edge && IOS && STANDALONE ? 'back' : tx.tabs ? 'tab' : null;
+    tx.mode = tx.inDrawer ? 'close' : tx.edge && isTop && !PINNED.matches ? 'open' : tx.edge && IOS && STANDALONE ? 'back' : tx.tabs ? 'tab' : null;
     if (!tx.mode) { tx = null; return; }
     if (tx.mode !== 'tab' && tx.mode !== 'back') { DRAWER.classList.add('drag'); $('#scrim').hidden = false; }
   }
