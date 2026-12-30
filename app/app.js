@@ -2463,7 +2463,7 @@ function viewSettings() {
 }
 function viewAbout() {
   chrome({ title: T.about, top: true, active: 'about' });
-  render(`<div class="titlebar"><img class="ic" src="icon.svg" alt=""><div><div class="nm">${T.app}</div><div class="sub">Monster Hunter Tri · RMHP08</div></div></div>`
+  render(`<div class="titlebar"><img class="ic" src="icon-v2.svg" alt=""><div><div class="nm">${T.app}</div><div class="sub">Monster Hunter Tri · RMHP08</div></div></div>`
     + `<div class="desc">${esc(T.aboutText)}</div>`
     + `<div class="desc">${esc(T.repoText)} <a href="${T.repoUrl}" target="_blank" rel="noopener">${esc(T.repoUrl.replace('https://', ''))}</a></div>`
     + `<div class="desc">${esc(T.styleText)}</div><div class="desc">${esc(T.legal)}</div>`

@@ -1,13 +1,13 @@
-# Renders the PNG app icons from tools/icons/*.svg and app/icon.svg with headless Edge: tools\icons\render.ps1
+# Renders the PNG app icons from tools/icons/*.svg and app/icon-v2.svg with headless Edge: tools\icons\render.ps1
 $edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
 $root = (Resolve-Path "$PSScriptRoot\..\..").Path
 $out = Join-Path $root 'app\icons'
 New-Item -ItemType Directory -Force $out | Out-Null
 $prof = Join-Path $env:TEMP 'mhtri-icon-profile'
 $jobs = @(
-  @('app\icon.svg', 'icon-192.png', 192), @('app\icon.svg', 'icon-512.png', 512),
-  @('tools\icons\maskable.svg', 'maskable-192.png', 192), @('tools\icons\maskable.svg', 'maskable-512.png', 512),
-  @('tools\icons\full.svg', 'apple-touch-icon.png', 180)
+  @('app\icon-v2.svg', 'icon-192-v2.png', 192), @('app\icon-v2.svg', 'icon-512-v2.png', 512),
+  @('tools\icons\maskable.svg', 'maskable-192-v2.png', 192), @('tools\icons\maskable.svg', 'maskable-512-v2.png', 512),
+  @('tools\icons\full.svg', 'apple-touch-icon-v2.png', 180)
 )
 foreach ($j in $jobs) {
   $svg = (Resolve-Path (Join-Path $root $j[0])).Path -replace '\\', '/'
