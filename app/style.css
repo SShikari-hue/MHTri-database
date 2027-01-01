@@ -332,6 +332,11 @@ table.dmg.ks td small { display: block; font-size: 11px; color: var(--text2); wh
 .mw-card { margin: 10px 8px; background: #fff; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.25); overflow: hidden; }
 .mw-card > .list { margin: 0; box-shadow: none; }
 .mw-card > .list .li { border-bottom: 0; background: #f3f5fa; }
+.decor-card { margin: 14px 8px; border-left: 4px solid var(--accent); }
+.decor-card > .list:first-child .li { background: var(--light-accent); }
+.decor-card > .list:first-child .nm { font-weight: 700; font-size: 17px; }
+.decor-card .sec.mini { border-top: 1px solid rgba(0,0,0,.08); }
+.decor-card .list { margin: 0; box-shadow: none; }
 table.dmg.mw th { position: static; line-height: 16px; }
 table.dmg.mw th small { font-weight: 400; }
 table.dmg.mw td:first-child a { color: inherit; text-decoration: none; display: flex; align-items: center; }

@@ -132,7 +132,7 @@ const T = {
   evNote: 'Event quests and the online Arena quests (Grudge Match) were downloaded from Capcom\'s servers and are not on the disc. These are the reconstructions of the MH3SP fan server project, rebuilt from videos of the original events: names, texts, monsters, maps and reward items are what the videos show, but the reward chances are not known (the game never shows them), so none is given here, and some requirements may differ from the originals. In English only. The supply box comes from the disc\'s supply lists.',
   evQuestNote: (f, u) => `Reconstruction by the MH3SP project (file “${esc(f)}” in <a href="${u}" target="_blank" rel="noopener">its event folder</a>), from videos of the original event: reward chances unknown, details may differ.`, decorSrc: 'The furnishing this genre gives when its research reaches 100 points',
   noSource: { 47: 'No source on the disc: none of the supply boxes on the disc holds it (its description calls it a supply item), and no other table or code that hands items over names it.' },
-  otherWays: 'Other ways to get it', comboFail: 'A failed combination', unlimited: 'Never runs out: loading it uses none (Unlimited shots)',
+  otherWays: 'Other ways to get it', or: ' or ', tpost: 'Trading Post · Loc Lac City (online)', tpostSub: c => `Only during the sandstorm (offers 11–15 of the list). Price, one of: ${c}`, tpostNote: 'The Trading Post offers come from the online server, not the disc (the game reads them from the server notice; trades 11–15 show only during the sandstorm event, and you pay one of the listed prices). This trade is the one the MH3SP project rebuilt from the <a href="https://monsterhunter.fandom.com/wiki/Loc_Lac_City" target="_blank" rel="noopener">wiki list</a> and two videos of the original servers (<a href="https://youtu.be/Ie_9lRIZF20?t=478" target="_blank" rel="noopener">1</a>, <a href="https://youtu.be/lPFQW3B1Kt0?t=84" target="_blank" rel="noopener">2</a>), where it is the 13th offer both times.', comboFail: 'A failed combination', unlimited: 'Never runs out: loading it uses none (Unlimited shots)',
   spitCook: m => `Cook ${m} on a spit`, spitStage: { 1: 'Take it off at the first stage (well done instead with BBQ Expert)', 2: 'Take it off at the right moment', 4: 'Leave it on too long' },
   farmExtra: 'Also from this section', farmFiller: 'A missed harvest gives this instead of the goods', farmTrap: t => `With ${t} as the boost, per harvest`, farmTrapSub: 'Per harvest with this boost item',
   grade3: n => ` (${n}% at grade 3)`, grade3only: ' at grade 3 only', supply: 'Supply box', supDrop: 'Supply drop during the quest', supplyIn: 'In the supply box', supMany: n => `In the supply box of ${n} quests.`, forged: 'Forged at the Smithy',
@@ -260,7 +260,7 @@ const T = {
   fleet: 'Fishing Fleet', fleetFish: 'Fishing', fleetTreasure: 'Treasure', fleetHunt: 'Hunting', days: 'days', resources: 'Resources', fleetNote: 'Each voyage brings back four draws from its table (the forecast of the day it sets out can change that: see Forecasts); the chance is per draw. Voyage Aids (%a): the first three add draws from the fishing, treasure or hunting table, three on a voyage of their own kind and one on a voyage of another kind. The table is that of the highest voyage of the aid’s kind, at or below the voyage’s level, that the fleet can pick on the day the boat comes back. The level 3 voyages open only on a “We made a few upgrades” day, so on any other day %{234} on %{v3} draws from %{v2} and %{235} on %{v7} from %{v6}; hunting has no level 3 and also skips the hunting voyages not unlocked yet.',
   fleetForecast: 'Forecasts', fcBoats3: '3 boats', fcBoats12: '1–2 boats', fcRegion: '(destination)', fcSaid: 'Forecast', fcEffectH: 'Effect', fcNote: 'Every day each boat draws one of these forecasts, with the chances of the column for the size of the fleet, and the fishermen say it. The (destination) is drawn too, among the fishing and treasure voyages the fleet can pick. The draws of a voyage depend on the forecast of the day it sets out; the level +1 also counts on the day it comes back (Voyage Aids).',
   fcEffect: ['Always 5 draws instead of 4 on a voyage to that destination', 'On a voyage to that destination: 6 draws or 3, 50% each', 'On a voyage to that destination: 20% chance of 5 draws', 'Boat level +1: the level 3 voyages (%{v3}, %{v7}) can be picked', 'The voyage takes one day less (at least one)', 'Any voyage: 20% chance of 5 draws', 'Nothing special', 'The hunting voyages can be picked'],
-  decor: 'Decor Center', offers: 'Offers', decorNote: 'The furnishing each genre gives when its research reaches 100 points; the next one is drawn in advance (MHTri-furnishings shows it from your save and helps you get the ones you are missing).', offersNote: 'The goods a genre can ask for: each research offers six of them. Base points on the right; the offer adds or removes up to the range shown (it includes the +5 of the visit bonus), and some offers also give up to %b points to another genre.',
+  decor: 'Decor Center', offers: 'Offers', decorOther: 'Elsewhere', decorOtherNote: 'Furnishings the Decor Center never gives, with where to get them instead. They do not count toward the furnishings award, which counts only the 24 of the Decor Center.', decorNote: 'The furnishing each genre gives when its research reaches 100 points; the next one is drawn in advance (MHTri-furnishings shows it from your save and helps you get the ones you are missing).', offersNote: 'The goods a genre can ask for: each research offers six of them. Base points on the right; the offer adds or removes up to the range shown (it includes the +5 of the visit bonus), and some offers also give up to %b points to another genre.',
   shardFrom: 'Polished from a shard', noRecipe: 'The game data has no forging or upgrade recipe for this piece.',
   talismans: 'Talismans', shards: 'Shards', outcomes: 'Different results', anySkill: 'Chance of this skill', notObtainable: 'no charm can give this talisman',
   myTalismans: 'My talismans', addTalisman: 'Add talisman', editTalisman: 'Edit talisman', myTalEmpty: 'No saved talismans. Add the ones you own with the + button: the Armor Set Builder can pick them and the Armor Set Search can try each of them.',
@@ -1341,6 +1341,13 @@ function viewItems(tab) {
   render('<div class="list">' + h + '</div>');
 }
 const itemRow = (id, it) => row({ h: href('item', id), icon: itemIcon(id), nm: esc(N(it.n)) + (it.r ? `<span class="badge ${it.r.toLowerCase()}">${it.r}</span>` : '') });
+// the quests whose rewards hold an item, best chance first
+function questRewardBlock(it) {
+  if (!it.qsrc || !it.qsrc.length) return '';
+  const qs = it.qsrc.filter(([qid]) => QST[qid]).sort((a, b) => (b[2] ?? -1) - (a[2] ?? -1));
+  return secH(T.questReward, qs.length) + '<div class="list">' + qs.slice(0, 60).map(([qid, r, ch]) => { const q = QST[qid];
+      return row({ h: href('quest', qid), icon: questIcon(q), nm: esc(N(q.n)), sub: `${esc(qRegion(q))} · ${esc(qRank(q))} ${stars(q.star)}${r === 3 ? ' · ' + T.mainRewards2 : r ? ' · ' + T.subquest : ''}`, val: ch == null ? `<small>${T.evNoChance}</small>` : ch + '%' }); }).join('') + '</div>';
+}
 function viewItem(id) {
   const it = DB.items[id]; if (!it) return notFound();
   chrome({ title: N(it.n), active: 'items' });
@@ -1372,11 +1379,7 @@ function viewItem(id) {
   h += argosyBlockFor(it) + mwBlockFor(it) + specialBlockFor(it, id);
   if (it.farmsrc && it.farmsrc.length && DB.farm) h += secH(T.farm) + '<div class="list">' + it.farmsrc.map(([i, p]) => row({ h: href('farm', i), icon: farmIcon(DB.farm.sections[i]), nm: esc(N(DB.farm.sections[i].n)), val: `${fmt(p)}<small>${T.resources}</small>`, cls: 'dense' })).join('') + '</div>';
   if (it.fsrc && it.fsrc.length && DB.fleet) h += secH(T.fleet, it.fsrc.length) + '<div class="list">' + it.fsrc.slice().sort((a, b) => b[1] - a[1]).map(([v, ch]) => { const x = DB.fleet.voyages.find(y => y.id === v); return x ? row({ h: href('fleet', x.kind), icon: gi('fleet'), nm: esc(N(x.n)), sub: `${x.days} ${T.days}`, val: ch + '%', cls: 'dense' }) : ''; }).join('') + '</div>';
-  if (it.qsrc && it.qsrc.length) {
-    const qs = it.qsrc.filter(([qid]) => QST[qid]).sort((a, b) => (b[2] ?? -1) - (a[2] ?? -1));
-    h += secH(T.questReward, qs.length) + '<div class="list">' + qs.slice(0, 60).map(([qid, r, ch]) => { const q = QST[qid];
-      return row({ h: href('quest', qid), icon: questIcon(q), nm: esc(N(q.n)), sub: `${esc(qRegion(q))} · ${esc(qRank(q))} ${stars(q.star)}${r === 3 ? ' · ' + T.mainRewards2 : r ? ' · ' + T.subquest : ''}`, val: ch == null ? `<small>${T.evNoChance}</small>` : ch + '%' }); }).join('') + '</div>';
-  }
+  h += questRewardBlock(it);
   if (it.supsrc && it.supsrc.length) {
     const qs = it.supsrc.filter(([qid]) => QST[qid]);
     h += secH(T.supplyIn, qs.length) + (qs.length > 30 ? `<div class="note">${T.supMany(qs.length)}</div>` : '<div class="list">' + qs.map(([qid, n, late]) => { const q = QST[qid];
@@ -1938,9 +1941,12 @@ function viewTalismanSkill(item, t) {
 }
 
 // ----- Decor Center (village research, from MHTri-furnishings)
+// furnishings (the furnishing icon, 51) that no genre gives: they come from elsewhere and do not count toward the
+// furnishings award (lb_award_check_all case 21 counts items 513-536, the 24 of the Decor Center)
+const decorElsewhere = () => { const inD = new Set(DB.decor.furn.flat()); return Object.keys(DB.items).filter(id => DB.items[id].ic === DB.items[513].ic && !inD.has(+id)).map(Number); };
 function viewDecor(tab) {
   const D = DB.decor; if (!D) return notFound();
-  const tabs = D.genres.map((g, i) => [String(i), N(g)]).concat([['offers', T.offers]]);
+  const tabs = D.genres.map((g, i) => [String(i), N(g)]).concat([['other', T.decorOther], ['offers', T.offers]]);
   if (!tabs.some(t => t[0] === tab)) tab = '0';
   chrome({ title: T.decor, top: true, tabs, tab, base: '#/decor', active: 'decor' });
   if (tab === 'offers') {
@@ -1949,6 +1955,10 @@ function viewDecor(tab) {
       icon: itemIcon(g.items[0][0]), nm: g.items.map(([id, n]) => `${iName(id)} <small class="cnt">×${n}</small>`).join(' + '),
       sub: `${T.points.charAt(0).toUpperCase() + T.points.slice(1)} ${g.pts + lo} – ${g.pts + hi}`, val: g.pts, cls: 'dense' })).join('') + '</div>');
   }
+  // one card per furnishing: the furnishing on top, its sources below under small headers
+  if (tab === 'other') return render(`<div class="note">${T.decorOtherNote}</div>` + decorElsewhere().map(id => { const it = DB.items[id];
+    return `<div class="mw-card decor-card"><div class="list">` + row({ h: href('item', id), icon: itemIcon(id), nm: iName(id), sub: esc(N(it.d) || '') }) + '</div>'
+      + (argosyBlockFor(it) + questRewardBlock(it) + specialBlockFor(it, id)).replace(/<div class="sec">/g, '<div class="sec mini">') + '</div>'; }).join(''));
   render(`<div class="note">${T.decorNote}</div><div class="list">` + D.furn[+tab].map(id => row({ h: href('item', id), icon: itemIcon(id), nm: iName(id), sub: '100 ' + T.points })).join('') + '</div>');
 }
 
@@ -2285,6 +2295,7 @@ function specialBlockFor(it, id) {
     if (k === 'trap' && DB.farm) return row({ h: '#/farm', icon: itemIcon(DB.farm.trapItem), nm: esc(T.farm) + ' · ' + iName(DB.farm.trapItem), sub: esc(T.farmTrapSub), val: trapPct(a, b), cls: 'dense' });
     if (k === 'combofail') return row({ h: '#/combos', icon: gi('combo'), nm: esc(T.comboFail), cls: 'dense' });
     if (k === 'unlimited') return row({ icon: itemIcon(53), nm: esc(T.unlimited), cls: 'dense' });
+    if (k === 'tpost') return row({ icon: gi('item'), nm: esc(T.tpost), sub: esc(T.tpostSub(a.map(([c, n]) => `${N(DB.items[c].n)} ×${n}`).join(T.or))), cls: 'dense' }) + `<div class="note">${T.tpostNote}</div>`;
     return '';
   }).join('');
   return r ? secH(T.otherWays) + '<div class="list">' + r + '</div>' : '';
